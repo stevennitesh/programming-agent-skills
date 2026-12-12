@@ -18,6 +18,16 @@ A solo review can identify a missing requirement or walk through an example.
 It cannot establish how an unaided agent would perform. Claims about better
 results, reliability, or efficiency need observed behavior.
 
+## Choose cases before rewriting
+
+Before a substantial rewrite, identify representative requests and the outcomes
+that must survive. Include a plausible mistake the instruction should prevent
+and a case where applying it would be wrong. Define success independently of
+the wording and reuse those cases for the comparison.
+
+For example, a request to draft release instructions should leave the release
+untouched. Check both the draft and any actions the agent took.
+
 ## Compare on the same task
 
 Choose the comparison that answers the question. Use ordinary execution to
@@ -25,8 +35,6 @@ test whether the method adds value, the current version to assess a revision,
 or a shorter variant to test whether detail earns its place. A migration may
 benefit from all three.
 
-Choose realistic cases and define success independently of the wording before
-comparing outputs. Include a case where applying the rule would be a mistake.
 Give each version the same essential facts, decisions, permissions, and acceptance
 criteria. Check that a baseline cannot silently load the skill under test
 through another route.
@@ -38,8 +46,9 @@ variation could change the decision or the claim extends beyond the examples.
 
 ## Judge the result
 
-- Check correctness, completion, authority, omissions, and unnecessary work.
-  Accept any valid method.
+- Inspect the resulting action or artifact for correctness, completion,
+  permissions, omissions and unnecessary work. Accept any valid method.
+  Repeating the instruction does not demonstrate compliance.
 - For discovery, try a match and a close alternative. Distinguish selection,
   loading, and execution using host evidence where available. A good answer
   alone cannot show which instructions were read.

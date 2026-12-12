@@ -1,14 +1,16 @@
 # Contributing
 
-Contributions should improve the current Astra pack without turning ordinary
-coding into a mandatory workflow.
+For a skill change, describe a request that would benefit and the decision or
+result that would change. Simplifying a workflow or consolidating two skills
+can be as useful as adding a capability.
 
 ## Start here
 
 Start with [AGENTS.md](AGENTS.md) for repository commands and constraints.
-[CONTEXT.md](CONTEXT.md) identifies source ownership and historical boundaries;
-the [Astra design brief](docs/astra/design-brief.md) governs changes to skill
-composition, discovery, or behavior.
+[CONTEXT.md](CONTEXT.md) identifies source ownership and historical boundaries.
+To reassess an existing skill, use the [one-skill audit and prompt](docs/astra/skill-audit.md).
+For a focused edit, use the [design criteria](docs/astra/design-brief.md#what-earns-a-place)
+and check the affected [selection examples](docs/astra/selection-examples.md).
 
 Maintain managed skills in `skills/astra/` and optional packages in
 `skills/extra/`. Validation covers both. Only Astra is deployed by the installer.

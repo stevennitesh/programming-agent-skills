@@ -8,7 +8,8 @@ created.
 
 | Work | Route |
 | --- | --- |
-| Astra skill design and migration | [Astra design brief](../astra/design-brief.md), based on [issue #94](https://github.com/stevennitesh/programming-agent-skills/issues/94) and subsequent decisions |
+| Decide whether to keep, improve, merge or retire a skill | [One-skill audit and reusable prompt](../astra/skill-audit.md) |
+| Astra skill design and migration | [Astra design brief](../astra/design-brief.md) |
 | Optional source distillation | [`docs/synthesis/methods/source-distillation-flow.md`](../synthesis/methods/source-distillation-flow.md) |
 | Optional source-distillation prompts | [`docs/synthesis/methods/prompts/`](../synthesis/methods/prompts/) |
 

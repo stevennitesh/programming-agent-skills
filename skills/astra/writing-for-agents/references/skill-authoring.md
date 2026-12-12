@@ -1,36 +1,37 @@
 # Skill authoring
 
-Use for discovery, invocation, packaging, or adaptation to a model or host.
+An audit alone returns findings and proposed corrections. Inspect the skill
+as source material. Reading it does not authorize running its workflow.
 
 ## Trace a request through the skill
 
-Use terms the user would recognize. Keep the description to the smallest
-reliable selector and nearest useful exclusion. Put the procedure in the body.
+For each distinct task, trace a realistic request and a similar one that
+belongs elsewhere. Assess automatic selection from ordinary language without
+naming the skill. An explicit invocation tests a different path.
 
-For each distinct task the description promises, follow a realistic request to
-the guidance that handles it. Try a similar request that belongs elsewhere.
-When a run goes wrong, locate the first missed decision before adding prose.
+Locate the first missed decision before adding instructions.
 
-- If the skill was overlooked, check availability, invocation settings, and
-  the description. A skill may be listed even when invocation is restricted.
-- If the skill loaded but a reference was missed, check whether its link names
-  the relevant condition. Expanding the unread reference cannot fix that miss.
-- If the reader saw the rule and still acted incorrectly, check for competing
-  instructions, missing inputs, or an unclear success condition.
+- **No skill selected.** Check availability, invocation policy and description.
+  A listed skill may require an explicit request.
+- **Wrong skill selected.** Compare the competing descriptions. Identify the
+  intent that separates the requests and narrow the misleading trigger. For
+  example, “write a prompt” can mean a creative prompt or instructions for
+  another agent.
+- **Reference missed.** Check whether the link tells the reader when to open
+  it. Expanding an unread reference cannot fix that miss.
+- **Rule read but misapplied.** Check for competing instructions, missing
+  inputs or an unclear success condition.
 
-Keep guidance common to every run in the root. On a model or host change,
-reconsider old workarounds and isolate any that still apply. Preserve project
-requirements and authority boundaries.
+Keep selection cues in the description, common guidance in the entry point and
+conditional detail in references. When the model or host changes, reassess old
+workarounds while preserving requirements and permissions.
 
-## Check the package
+## When changes are authorized
 
-Edit the source package. Installation and changes to other hosts or repositories
-need their own authority. Preserve invocation policy and unrelated metadata.
-Check that folder, frontmatter, and invocation names agree. Consult the host’s
-`skill-creator` guidance and current documentation for packaging mechanics as
-needed.
+Edit the source package. Preserve invocation policy and unrelated metadata.
+Use the host's `skill-creator` guidance for packaging mechanics as needed.
+Installation and changes to other hosts or repositories need separate authority.
 
-Run the package validator and check affected links and resources. Verify actual
-host behavior when material. For consequential method or discovery changes, use
-[Behavior evaluation](behavior-evaluation.md) to distinguish a valid package
-from evidence of correct selection and execution.
+Check affected links, resources and metadata. Run the package validator when
+permitted. Verify host behavior when material and authorized. For claims about
+selection or execution, use [Behavior evaluation](behavior-evaluation.md).

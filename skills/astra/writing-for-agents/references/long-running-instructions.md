@@ -1,34 +1,19 @@
 # Long-running instructions
 
-Use when later requests, interruptions, or lost context could change the
-outcome. Include only what the reader’s existing instructions leave uncertain.
+Include only what a restart or a later request could leave unclear. State
+what proves completion, which actions are authorized and what can proceed
+if one step is blocked.
 
-## Define where to continue and where to stop
+For example, if staging and release notes are authorized, the prompt could say,
+“Deploy the approved build to staging and verify the running version. After
+an interruption, check which build is live before retrying. Finish the release
+notes even if production approval is pending. Only deploy to production after
+explicit approval.”
 
-Name the accepted finish line and what would demonstrate it. A passing check
-or status update may still leave required work undone. Leave reversible choices,
-methods, and working rhythm to the agent.
+When direction changes, distinguish what the user replaced or canceled from
+what still applies. If a restart could lose decisions, verified results,
+remaining work or blockers, identify where the next agent can recover them.
+Prefer an existing plan or task record.
 
-State which consequential actions are already authorized. Identify any missing
-input, permission, or operational limit that would block a particular action.
-Keep independent work moving. Never infer publication or deployment authority
-from a request to finish.
-
-If staging and release notes are already authorized, the brief could say,
-“Deploy the approved build to staging and verify the running version. Finish
-the release notes even if production approval is pending. Only deploy to
-production after explicit approval.”
-
-## Preserve the goal through changes
-
-Treat later requests as amendments unless the user cancels or replaces the
-goal. Resolve conflicts without silently dropping earlier obligations. Use a
-different steering rule only when the receiving workflow requires it. Pair
-progress updates with continued work when authorized.
-
-If a restart or context loss could erase useful state, use the existing plan
-or tracker to preserve the goal, decisions, verified results, remaining work,
-and blockers. Avoid requiring a new record or checkpoint schedule by default.
-
-Check both directions. Could the agent stop after an intermediate success?
-Could it continue past a real boundary?
+Could the agent stop after an intermediate success or continue past a real
+limit? Clarify the relevant condition.

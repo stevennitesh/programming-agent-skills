@@ -1,16 +1,22 @@
 # Programming Agent Skills
 
-The managed source is `skills/astra/`, built primarily for GPT 6 Astra.
-[The design brief](docs/astra/design-brief.md) owns accepted pack-design decisions;
-each skill owns its execution rules. Ordinary coding needs no skill pipeline or
-general engineering-contract document.
+This repository maintains reusable skills for coding agents, primarily GPT-6
+Astra in Codex. The current priority is to review the Astra pack one skill at
+a time. Compare each skill with what an agent can already do from the request,
+project guidance and tools. A skill can also earn its place by preserving a
+user decision the agent cannot infer. Ordinary coding can proceed directly.
+
+Keep useful workflows easy to find. Improve unclear ones, consolidate overlapping
+responsibilities and retire redundant guidance. The inventory can change as
+models, tools and the user's work change. Each skill owns its execution rules.
 
 ## Sources and ownership
 
 | Concern | Owner |
 | --- | --- |
 | Working commands and repository constraints | [AGENTS.md](AGENTS.md) |
-| Skill design, composition, and migration direction | [Astra design brief](docs/astra/design-brief.md) |
+| Reviewing a single skill or resuming the review | [Skill audit and reusable prompt](docs/astra/skill-audit.md) |
+| Retention criteria, composition and migration direction | [Astra design brief](docs/astra/design-brief.md#what-earns-a-place) |
 | Initial guidance and requested setup migrations | [Repo bootstrap](skills/astra/repo-bootstrap/SKILL.md) |
 | Ongoing repository context, durable memory, and requested agent-session retrospectives | [Context hygiene](skills/astra/context-hygiene/SKILL.md) |
 | Selected agent-instruction artifacts | [Writing for agents](skills/astra/writing-for-agents/SKILL.md) |
@@ -22,13 +28,14 @@ general engineering-contract document.
 
 ## Package boundaries
 
-- **Managed Astra skills:** immediate subdirectories of `skills/astra/` containing
-  `SKILL.md` define the managed set. Derive inventory from that source.
-- **Extras:** [skills/extra/](skills/extra/) holds separately installed packages.
+- **Managed Astra skills.** Derive the inventory from immediate subdirectories
+  of [skills/astra/](skills/astra/) containing `SKILL.md`. The [catalog](README.md#find-the-right-skill)
+  and [selection examples](docs/astra/selection-examples.md) describe this set.
+- **Extras.** [skills/extra/](skills/extra/) holds separately installed packages.
   The validator checks both sources. Extras may call Astra skills. Managed
   skills must work without Extras.
-- **Installed skills:** copies at the selected host target. Edit source packages;
-  inspect installed content before assuming its version or parity.
+- **Installed skills.** Edit source packages. Inspect copies at the selected
+  host target before assuming their version or parity.
 
 The installer verifies ownership before replacement or retirement. Old custom
 manifests establish migration ownership only; modified managed copies and
@@ -38,9 +45,12 @@ owns preview, deployment, and recovery instructions.
 ## Current guidance and history
 
 Keep actual project requirements at their maintained owners. General coding
-advice does not need a separate document. Research, synthesis, transcripts,
-validation records, and retired guidance remain evidence; an explicit adopted
-decision is needed to make them current policy. The [ADR index](docs/adr/README.md)
+advice does not need a separate document. Local upstream checkouts under
+`.tmp/repos/`, when present, are optional comparison material. Check their
+revisions before relying on them. See [Acknowledgments](ACKNOWLEDGMENTS.md)
+for influences on the pack. Research, synthesis, transcripts, validation records
+and retired guidance inform decisions. Only adopted decisions govern current
+work. The [ADR index](docs/adr/README.md)
 records applicability. The [legacy source guide](docs/agents/legacy-pack-context.md)
 locates retired packages, tools and historical references in Git. The
 [research catalog](docs/research/skill-pack-composition/README.md) has its own

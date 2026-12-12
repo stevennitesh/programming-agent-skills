@@ -1,23 +1,26 @@
 # Programming Agent Skills
 
-**Steven Bangdiwala** · Python tools and 23 task-specific workflows for coding agents
+**Steven Bangdiwala** · Reusable workflows and Python tools for coding agents
 
 ![Programming Agent Skills: coding workflows, managed installation and recovery](docs/images/featured.jpg)
 
 [Implementation and evidence](#engineering-and-evidence) ·
 [Controlled demonstrations](docs/astra/engineering-demo.md) ·
 [Install](#getting-started) · [Skill catalog](#find-the-right-skill) ·
-[User guide](docs/astra/user-guide.md)
+[User guide](docs/astra/user-guide.md) · [Audit a skill](docs/astra/skill-audit.md#reusable-prompt)
 
 [![CI](https://github.com/stevennitesh/programming-agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/stevennitesh/programming-agent-skills/actions/workflows/ci.yml)
 [![Latest tagged release](https://img.shields.io/github/v/release/stevennitesh/programming-agent-skills)](https://github.com/stevennitesh/programming-agent-skills/releases/latest)
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Coding agents need project context and a clear finish line. This project supplies
-workflows for research, debugging, review and repository maintenance, plus Python
-tools to install, update and verify the workflow pack. Each skill defines the task
-it covers, when it applies and the result to return. The agent chooses its methods
-within the user's scope and repository requirements.
+This project maintains skills for coding agents, including research, debugging,
+review and repository maintenance. Each skill should help an agent make a
+decision, prevent a real mistake or follow a workflow the user cares about.
+Python tools install, update and verify the managed Astra pack.
+
+As models and tools improve, we [review one skill at a time](docs/astra/skill-audit.md)
+to decide what to keep, improve, merge or retire. The agent can handle everyday
+changes directly within the user's scope and project requirements.
 
 ## Engineering and evidence
 
@@ -93,7 +96,7 @@ covers updates, custom targets, migration and recovery.
 **Automatic when relevant** means the agent may select it when its scope matches.
 
 <details>
-<summary><strong>Full catalog: all 23 skills and their invocation rules</strong></summary>
+<summary><strong>All managed skills and their invocation rules</strong></summary>
 
 | Your task | Skill | Use |
 | --- | --- | --- |

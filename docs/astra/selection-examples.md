@@ -79,6 +79,16 @@ model-specific loop.
 No actionable findings does not imply complete required coverage; a pending
 consequential risk decision is reported as needing owner decision, not a pass.
 
+## Writing instructions for agents
+
+`Write a prompt for a coding agent to verify the dashboard's image export.`
+selects writing-for-agents. Return the prompt and leave the export untouched.
+`Write an image prompt for the dashboard's banner.` is a creative request.
+
+`Audit this skill for missed triggers and suggest corrections.` calls for
+findings and proposed wording. A follow-up of `Make those changes.` authorizes
+the source edits and relevant checks. Installation needs separate authority.
+
 ## Context-maintenance branches
 
 `Audit the Codex memories for this project and recommend which temporary states

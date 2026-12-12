@@ -162,17 +162,17 @@ requirements. A general engineering-contract file is not required or supplied
 by repo bootstrap.
 
 The [repository entry](../../AGENTS.md), [context](../../CONTEXT.md), and
-[design brief](design-brief.md) route contributors to current owners. Retained
-research and validation records describe earlier work and do not override
-current instructions.
+[design brief](design-brief.md) route contributors to current owners. To review
+whether one of this repository's skills still helps, use the
+[skill audit prompt](skill-audit.md#reusable-prompt). Retained research and
+validation records describe earlier work and do not override current instructions.
 
 ## Models and hosts
 
-The managed pack in `skills/astra/` is intended for capable coding models,
-including Astra 6.2, Sol 6.2, Opus 5.5, Fable 5.1, and Sonnet 5.5.
-The managed integration targets Codex. Other hosts need their own
-skill installation and tool integration. Package checks do not establish
-equivalent results across models.
+The managed integration targets Codex. Other hosts need their own skill
+installation and tool integration. Model-specific [authoring evidence](design-brief.md#evidence-history-and-next-evaluation)
+can suggest what to try. Check selection and results on the model and host
+you use before assuming a workflow transfers.
 
 [MLE Workflow](../../skills/extra/mle-workflow/SKILL.md) is available separately
 under `skills/extra/`. Managed installation and updates cover Astra only.
