@@ -1,50 +1,37 @@
 # GitHub review threads
 
-Read for GitHub PR feedback retrieval, comments, replies, or thread resolution.
-Choose a connector, API, or CLI exposing the needed state. Retrieval can support
-read-only review; replies and resolutions require existing authority. Technical
-assessment stays with the caller; this procedure owns forge interaction and
-verified remote state.
+Use for GitHub feedback retrieval, comments, replies and thread resolution.
+Reading feedback can support a read-only review. Respond or resolve only
+when authorized.
 
-## Establish the relevant feedback
+## Establish what was said
 
-Identify the repository, PR, and candidate head. Retrieve actual review threads,
-their replies, locations, and resolution state. Follow pagination for the scope
-requested; flat comment summaries or a first page cannot establish complete
-thread coverage. If access or tooling limits coverage, identify what remains
-unread or unavailable.
+Match the repository, PR and current head. Retrieve the requested discussion,
+review summaries and inline threads, including relevant replies, locations,
+reviewed revisions and resolution state. Follow pagination across the
+requested scope. A flat comment list cannot establish thread coverage.
+Identify any unread pages or unavailable details.
 
-Return thread identities with the comments, addressed candidate, and resolution
-state. Outdated locations and resolved threads do not establish that a technical
-issue is fixed. Include review summaries or other supplied feedback when requested.
+Keep thread and comment IDs with the feedback. Check the technical claim
+against the current change. A resolved or outdated thread can still describe
+a real defect. A valid fix can still have an open thread.
 
-## Verify corrections and authorized state changes
+## Reply or resolve
 
-Before a thread action, require a supported technical disposition against the
-current candidate. Keep that disposition separate from GitHub's resolution state.
+Before acting, check the current head and latest discussion. If either
+changed, reassess what still applies. After interruption or an uncertain
+response, look for the intended reply and new comments before trying again.
 
-For authorized replies or resolutions, make the disposition and supporting evidence
-clear. Before resolving a thread for a code fix, establish that the PR contains
-the verified correction. A local fix alone does not establish that state.
+For an authorized reply, explain the decision and cite the relevant code,
+check or reproduction. Check all public text and attachments for sensitive data.
+Preserve requested verbatim text. Include attribution only when requested
+by the user or repository, using a verified public model name or the known
+harness when the model is unknown. Check rendered formatting when it matters.
 
-For an authorized comment or reply, lead with the disposition and cite the
-relevant code, check, or reproduction. Keep the response concise and distinguish
-observation from judgment. Check the complete public text, quotes, and attachments
-for secrets or private details and inspect the rendered Markdown when formatting
-matters. Use agent attribution when the user or repository requests it, with a
-verified public model name or the known harness name if model identity is absent;
-do not impose a signature or alter text requested verbatim.
+Read back the posted reply by ID or URL before resolving a thread that
+depends on it. For a code fix, confirm the published PR contains the verified
+correction before resolving. A local repair alone leaves that step open.
 
-Verify a successful reply through the returned comment identity or URL and
-readback before resolving a thread that depends on that response. Technical
-disposition alone does not establish that the reply was posted successfully.
-
-Read back affected threads after a mutation before claiming success. If a call's
-outcome is uncertain, inspect current state before retrying. Recheck the PR head
-before concluding; if it changed, establish which assessment and verification
-still apply and what needs further review.
-
-Report remaining actionable or uncertain items and material coverage limits,
-including any mismatch between technical disposition and recorded thread state.
-Thread closure alone does not establish candidate correctness. Publication,
-merge, and branch cleanup remain with their authorized workflows.
+Read back affected threads after changes and recheck the PR head before
+concluding. Report unresolved or uncertain issues, any mismatch between the
+technical assessment and GitHub's recorded state, and coverage limits.

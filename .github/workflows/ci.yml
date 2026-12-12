@@ -53,7 +53,12 @@ jobs:
         run: >-
           python -m pytest -n 0
           tests/test_install_skills.py::test_install_lock_excludes_a_recovery_process
+          tests/test_install_skills.py::test_install_retries_windows_contention_during_claim_and_swap
+          tests/test_install_skills.py::test_install_preserves_previous_version_on_persistent_denial
+          tests/test_install_skills.py::test_rename_stops_if_a_directory_is_replaced_or_claimed
           tests/test_install_skills.py::test_recovery_handles_interruption_between_update_renames
+          tests/test_install_skills.py::test_interrupted_extra_update_recovers_only_with_the_original_target
+          tests/test_validate_skills.py::test_public_scan_includes_untracked_sources_and_ignores_private_data
           tests/test_lane_execution.py::test_readiness_uses_shared_inputs_local_outputs_and_real_imports
           tests/test_lane_execution.py::test_environment_names_follow_host_case_rules
           tests/test_lane_execution.py::test_exec_preserves_case_distinct_environment_on_supported_hosts

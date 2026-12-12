@@ -3,6 +3,8 @@
 .gitignore text eol=lf
 *.md text eol=lf
 *.py text eol=lf
+*.css text eol=lf
+*.js text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=lf
 *.toml text eol=lf
@@ -12,9 +14,3 @@
 *.yml text eol=lf
 *.txt text eol=lf
 LICENSE text eol=lf
-
-# Preserve the byte identity of installed active policy baselines.
-skills/custom/codebase-design/agents/openai.yaml text eol=crlf
-skills/custom/repo-bootstrap/agents/openai.yaml text eol=crlf
-skills/custom/skill-router/agents/openai.yaml text eol=crlf
-skills/custom/to-tickets/agents/openai.yaml text eol=crlf

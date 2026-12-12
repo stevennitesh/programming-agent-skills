@@ -1,41 +1,41 @@
 # Impact analysis
 
-Read for requested blast radius, changes to shared validation, persisted-input
-acceptance, or supported compatibility. Use it when a consequential assumption
-needs evidence beyond the direct callers.
+Identify the affected workflows and the assumptions that could change the
+verdict. Follow each far enough to confirm or rule out a failure. Use the
+applicable contract, source, focused check or running product. Reuse valid
+evidence and state which properties a substitute bypasses.
 
-The result identifies affected behavior and consumers, the assumptions on which
-compatibility or safety depends, and evidence sufficient to judge them. Follow
-representations and ownership boundaries as needed; a symbol search alone may
-miss persisted formats, generated configuration, external consumers, or lifecycle
-interactions. Keep the analysis tied to the candidate and supported workflows.
+## Follow behavior across boundaries
 
-Choose evidence suited to the claim: contracts, exact source, a traced argument,
-focused checks, or running-product evidence. There is no required sequence or
-default full-system audit. Reuse valid evidence and stop when it settles the
-material obligation; a substitute proves only the properties it preserves.
+Trace what the producer emits, what the boundary validates and what the
+consumer assumes. Consider generated configuration, stored or wire formats,
+external consumers and lifecycle ordering where a symbol search falls short.
+Both sides can declare `int | None` while a consumer turns unknown into zero.
 
-Where correctness depends on a type or data contract, trace what the producer
-actually emits, what is validated at the boundary, and what the consumer assumes.
-Check static type errors and runtime semantics as relevant. For example, both
-ends can agree on `int | None` while the consumer incorrectly turns an unknown
-value into zero.
+When several operations or states share a changed path, compare the required
+outcomes for materially different cases. For example, recovery after an
+interrupted update may need to restore the old version. Recovery after a
+committed update may need to keep the new version and finish cleanup.
+A success status alone cannot tell which version survived.
 
-For a material test claim, name a plausible failure and check whether the test is
-collected, exercises the relevant mechanism, and asserts its observable result.
-A test that only checks the number of attempts can pass while a retry writes a
-duplicate record. Existing focused coverage is sufficient if it would catch the
-failure. When further proof is needed, choose the smallest faithful check.
+## Shared validation and stored inputs
 
-For shared validation, check affected callers and distinguish integrity rules
-from operation-specific eligibility. For persisted-input changes, establish which
-previously supported inputs remain accepted and which require migration. If test
-fixtures were updated to satisfy a stricter contract, determine whether they
-represented supported existing data. Require a distinguishing compatibility
-regression case using the previous input wherever that workflow remains supported;
-passing only migrated fixtures does not establish compatibility.
+Check affected callers. Separate rules about data integrity from eligibility
+for a particular operation. Establish which previously supported inputs must
+still work and which need migration.
 
-Report confirmed risks, consequential assumptions checked and cleared, and facts
-that remain unresolved. Admit candidate-caused problems under
-[Finding standards](finding-standards.md); an unproved assumption may instead be a
-coverage limit.
+If fixtures changed to satisfy stricter validation, check whether they
+represented supported data. Where that workflow remains supported, require
+a regression case using the previous input that would expose the break.
+Passing only migrated fixtures leaves compatibility unverified.
+
+## Evaluate the evidence
+
+For a material test claim, check that the test runs in the relevant setting,
+exercises the mechanism and asserts the required effect. Counting retries
+can miss a duplicate write. Request the smallest faithful check that would
+distinguish the outcomes if existing evidence falls short.
+
+Report confirmed risks, important assumptions checked and cleared, and
+unresolved questions. Use [Finding standards](finding-standards.md) to
+distinguish supported findings from coverage limits.

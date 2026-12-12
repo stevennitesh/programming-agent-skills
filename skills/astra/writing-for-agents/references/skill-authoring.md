@@ -1,33 +1,37 @@
 # Skill authoring
 
-Use for changes to discovery, invocation, packaging, or model/host adaptation.
-Use the available host's `skill-creator` guidance and current documentation for
-schemas and packaging mechanics when needed; this reference adds the pack's
-authoring boundaries. Do not create a second packaging standard.
+An audit alone returns findings and proposed corrections. Inspect the skill
+as source material. Reading it does not authorize running its workflow.
 
-## Discovery and ownership
+## Trace a request through the skill
 
-Keep the description to the smallest reliable task selector and nearest useful
-exclusion. Test the intended boundary against realistic requests when it changes;
-put procedure and rationale in the body or relevant reference.
+For each distinct task, trace a realistic request and a similar one that
+belongs elsewhere. Assess automatic selection from ordinary language without
+naming the skill. An explicit invocation tests a different path.
 
-Preserve invocation policy and unrelated metadata. Keep folder, frontmatter, and
-invocation names consistent. Verify host behavior when material: listed metadata
-does not establish that a skill loaded, and invocation settings do not necessarily
-hide its description.
+Locate the first missed decision before adding instructions.
 
-Edit the source package under its installation owner's rules. A source edit does
-not install the change or authorize changes to other repositories or hosts.
+- **No skill selected.** Check availability, invocation policy and description.
+  A listed skill may require an explicit request.
+- **Wrong skill selected.** Compare the competing descriptions. Identify the
+  intent that separates the requests and narrow the misleading trigger. For
+  example, “write a prompt” can mean a creative prompt or instructions for
+  another agent.
+- **Reference missed.** Check whether the link tells the reader when to open
+  it. Expanding an unread reference cannot fix that miss.
+- **Rule read but misapplied.** Check for competing instructions, missing
+  inputs or an unclear success condition.
 
-## Receiver and evidence
+Keep selection cues in the description, common guidance in the entry point and
+conditional detail in references. When the model or host changes, reassess old
+workarounds while preserving requirements and permissions.
 
-Design for the actual receiver. On a model upgrade, consider subtracting obsolete
-scaffolding before adding more. Keep any still-needed model or host adaptations
-conditional so they do not constrain other receivers. Preserve project meaning
-and real authority boundaries regardless of model capability.
+## When changes are authorized
 
-Use the package's validator and check affected links and resources. For a
-consequential method or discovery change, use
-[Behavior evaluation](behavior-evaluation.md) to decide what behavioral evidence
-would support the claim. A valid package alone establishes neither useful
-behavior nor reliable selection.
+Edit the source package. Preserve invocation policy and unrelated metadata.
+Use the host's `skill-creator` guidance for packaging mechanics as needed.
+Installation and changes to other hosts or repositories need separate authority.
+
+Check affected links, resources and metadata. Run the package validator when
+permitted. Verify host behavior when material and authorized. For claims about
+selection or execution, use [Behavior evaluation](behavior-evaluation.md).

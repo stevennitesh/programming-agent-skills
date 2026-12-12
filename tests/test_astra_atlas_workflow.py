@@ -13,7 +13,7 @@ import pytest
 
 from test_astra_atlas import SCRIPT, analysis_manifest, atlas, audit_manifest, candidate, elements, finding, identity, publish, report, sha
 from test_astra_atlas_maintenance import event, outcomes, reconcile, started, state
-from test_astra_atlas_usability import mapped
+from test_astra_atlas_usability import cli, mapped
 
 
 def prepared_audit(root: Path, sid: str, output: str | None = None, append: bool = False) -> dict:
@@ -36,7 +36,8 @@ def add_gap_finding(root: Path) -> dict:
     gap = finding()
     for key in ("severity", "scenario"):
         gap.pop(key)
-    gap.update(id="scope-gap", kind="gap", missing_evidence="A runtime trace is needed.")
+    gap.update(id="scope-gap", kind="gap", missing_evidence="A runtime trace is needed.",
+               reentry="Revisit when the full fixture is available.")
     packet.update(findings=[gap], source_trace={"summary": "Inspected the shared uncertainty."})
     publish(root, "append-findings", packet)
     return gap
@@ -1025,6 +1026,37 @@ def test_gap_dispositions_do_not_rewrite_audit_or_fix_status(tmp_path: Path) -> 
     assert atlas.status_report(repo_root=tmp_path, report=report(tmp_path), gaps=True)["gaps"][0]["disposition"] == "open"
 
 
+def test_finding_reentry_follows_current_gap_in_status_and_html(tmp_path: Path) -> None:
+    started(tmp_path)
+    gap = add_gap_finding(tmp_path)
+    path = report(tmp_path)
+
+    def check_gap(disposition: str, expected: str) -> None:
+        code, result = cli(tmp_path, "status", "--gaps", "--finding", gap["id"])
+        assert code == 0, result
+        row, = result["gaps"]
+        assert row["disposition"] == disposition and row["revisit_when"] == expected
+        # The original finding and history can still contain superseded text.
+        section = path.read_text(encoding="utf-8").split('id="gaps"', 1)[1].split("</section>", 1)[0]
+        if expected:
+            assert expected in section
+        if disposition != "open":
+            assert gap["reentry"] not in section
+
+    check_gap("open", gap["reentry"])
+    for disposition, question, trigger in (
+        ("deferred", "How long does the import take?", "After access to the trace is approved."),
+        ("closed", "", ""),
+    ):
+        prepared = atlas.prepare_gaps(repo_root=tmp_path, report=path, findings=[gap["id"]],
+                                      output=Path(f"{disposition}.json"))
+        packet = json.loads(Path(prepared["packet"]).read_text(encoding="utf-8"))
+        packet["gaps"][0].update(disposition=disposition, remaining_question=question, revisit_when=trigger,
+                                 summary=f"Trace investigation {disposition}.", evidence=["Reviewed trace availability."])
+        publish(tmp_path, "record-gaps", packet)
+        check_gap(disposition, trigger)
+
+
 def test_compact_gap_status_omits_evidence_without_losing_selected_detail(tmp_path: Path) -> None:
     started(tmp_path)
     prepared = atlas.prepare_gaps(repo_root=tmp_path, report=report(tmp_path), lenses=["alpha:performance"])
@@ -1086,3 +1118,50 @@ def test_verify_cli_keeps_snapshots_in_report_and_propagates_failed_command(tmp_
     assert "fingerprints" not in result.stdout and summary["check"]["source_paths_total"] == 3
     receipt = state(tmp_path)["checks"][0]
     assert receipt["source_identity"]["fingerprints"] and (tmp_path / receipt["log"]["path"]).is_file()
+
+
+@pytest.mark.parametrize("command,flag,first,second,filename", [
+    ("prepare-audit", "--subsystem", "alpha", "beta", "audit-{}.json"),
+    ("prepare-analysis", "--candidate", "alpha-fix", "beta-fix", "analysis-{}.json"),
+])
+def test_prepare_multiple_checks_all_selections_and_existing_drafts_before_writing(
+    tmp_path, command, flag, first, second, filename,
+):
+    independent_findings(tmp_path)
+    folder = report(tmp_path).parent
+    first_path = folder / filename.format(first)
+    # The audit setup already produced both drafts. Use an unoccupied name for the first.
+    if first_path.exists():
+        first_path.rename(first_path.with_suffix(".original"))
+    code, _ = cli(tmp_path, command, flag, first, flag, "missing")
+    assert code == 2 and not first_path.exists()
+    second_path = folder / filename.format(second)
+    second_path.write_text("retained judgment", encoding="utf-8")
+    code, error = cli(tmp_path, command, flag, first, flag, second)
+    assert code == 2 and "already exists" in error["error"]
+    assert not first_path.exists()
+    assert second_path.read_text(encoding="utf-8") == "retained judgment"
+
+
+def test_multi_audit_keeps_one_report_revision_during_an_intervening_edit(tmp_path, monkeypatch, capsys):
+    mapped(tmp_path)
+    path = report(tmp_path)
+    initial = sha(path)
+    write = atlas._write_packet
+
+    def write_then_edit(*args, **kwargs):
+        result = write(*args, **kwargs)
+        if result["subsystem_id"] == "alpha":
+            atlas.edit_presentation(repo_root=tmp_path, report=path, kind="subsystem",
+                                    identifier="beta", title="Revised label")
+        return result
+
+    monkeypatch.setattr(atlas, "_write_packet", write_then_edit)
+    assert atlas.main(["prepare-audit", "--repo-root", str(tmp_path), "--report", str(path),
+                       "--subsystem", "alpha", "--subsystem", "beta"]) == 0
+    packets = json.loads(capsys.readouterr().out)["packets"]
+    assert sha(path) != initial
+    assert [row["subsystem_id"] for row in packets] == ["alpha", "beta"]
+    for row in packets:
+        draft = json.loads(Path(row["packet"]).read_text(encoding="utf-8"))
+        assert draft["expected_report_sha256"] == row["report_sha256"] == initial

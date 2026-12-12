@@ -51,8 +51,8 @@ local configurations, the retry used exact, command-scoped `safe.directory`
 entries. It changed neither filesystem ownership nor global Git configuration.
 
 Full SHAs, origins, timestamps, status, and target parity are in
-[before.json](../../.tmp/upstream-refresh-2026-10-06/before.json) and
-[after.json](../../.tmp/upstream-refresh-2026-10-06/after.json). The same local
+`.tmp/upstream-refresh-2026-10-06/before.json` and
+`.tmp/upstream-refresh-2026-10-06/after.json`. The same local
 evidence directory holds complete commit lists, changed paths, diff statistics,
 and fetch/update logs for every clone. Those ignored local files accompany this
 working copy; the pinned public links below allow independent source inspection.

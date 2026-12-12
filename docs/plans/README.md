@@ -8,7 +8,8 @@ created.
 
 | Work | Route |
 | --- | --- |
-| Astra skill design and migration | [Astra design brief](../astra/design-brief.md), based on [issue #94](https://github.com/stevennitesh/programming-agent-skills/issues/94) and subsequent decisions |
+| Decide whether to keep, improve, merge or retire a skill | [One-skill audit and reusable prompt](../astra/skill-audit.md) |
+| Astra skill design and migration | [Astra design brief](../astra/design-brief.md) |
 | Optional source distillation | [`docs/synthesis/methods/source-distillation-flow.md`](../synthesis/methods/source-distillation-flow.md) |
 | Optional source-distillation prompts | [`docs/synthesis/methods/prompts/`](../synthesis/methods/prompts/) |
 
@@ -18,13 +19,9 @@ concepts and usable techniques rather than drafting or deploying a skill.
 
 ## Legacy methods and historical plans
 
-The [Deploy Campaign method](../synthesis/methods/deploy-prompts.md) is retained
-for explicitly requested legacy custom-pack synthesis work. It is not a current
-Astra runbook or prerequisite.
-
-[Engineering vocabulary reconciliation](../../.archive/docs/plans/engineering-vocabulary-reconciliation.md)
-is archived completed legacy work. Its old baseline and delivery deferrals are
-historical, not pending Astra tasks. Current direction comes from the brief above.
+The [legacy source guide](../agents/legacy-pack-context.md) links to completed
+plans, the retired composition and deployment procedures, and their original
+source files. Use the current brief above to decide what work remains.
 
 ## Rules
 

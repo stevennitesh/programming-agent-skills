@@ -1,100 +1,72 @@
 ---
 name: audit-codebase
-description: Discover evidence-backed codebase improvements through focused assessments or an atlas for systematic audits. Exclude pending-diff review and unrequested fixes.
+description: Find evidence-backed improvements in an existing codebase. Answer a focused audit question, map systems and dependencies, or conduct a resumable whole-repository audit with an interactive HTML atlas. Exclude review of a specific change and unrequested implementation.
 ---
 
 # Audit codebase
 
-Discover worthwhile improvements through source evidence. Choose boundaries,
-hypotheses, methods, and depth for the request. Atlas work can write the managed
-report and invocation-owned temporary files. Product changes, revised product
-meaning, tracker publication, merge, release, and deployment require existing
-authority. For combined analysis-and-fix requests, complete and verify the
-authorized set, recording outcomes in the atlas when used.
-
 ## Choose chat or an atlas
 
-Honor the requested output and scope. Use chat for a bounded question that a
-focused trace or check can answer and that needs no durable map or audit record.
-Give the conclusion, decisive evidence, and material limits. Keep text-only or
-no-write assessments in chat.
+Honor the requested scope and output. Answer bounded questions in chat when
+a focused check suffices. Keep text-only or no-write assessments in chat,
+including whole-repository audits. For a fixed diff or PR, use
+[change-review](../change-review/SKILL.md).
 
-Use the atlas for a codebase map, guided exploration across systems, a
-whole-codebase audit, or work that needs to resume with coverage, findings, and
-improvement candidates intact. Map meaningful ownership and dependencies so the
-user can navigate the codebase and track coverage over successive audits.
+Use an atlas for maps, guided exploration, whole-repository audits or work
+that needs a durable record. Atlas writes cover the managed report and this
+invocation's temporary files. Product changes, revised requirements, tracker
+publication, commits, merges, releases and deployment require their own authority.
 
-For a new atlas, follow [Map](references/atlas.md#map). To resume an atlas, use
-[Inspect the relevant work](references/maintenance.md#inspect-the-relevant-work)
-with compact `status` and filtered `inspect`.
+- For a new atlas, [map ownership and dependencies](references/atlas.md#map).
+- To resume, [inspect the relevant work](references/maintenance.md#inspect-the-relevant-work).
+  Check ownership drift and changed evidence before reusing conclusions.
+- For a selected proposal, [analyze the candidate](references/atlas.md#analyze-one-selected-candidate).
+  Analysis alone authorizes no implementation.
 
 ## Investigate the selected scope
 
-Use a supplied or delegated scope directly. Before investigating a subsystem
-for atlas publication, prepare the source-bound inputs with
-[Audit packet](references/audit-packet.md). The helper owns validation and
-publication. The agent owns judgments and evidence.
+Use a supplied or delegated scope directly. For atlas publication, prepare
+the [audit packet](references/audit-packet.md) before investigating a subsystem.
+Recent changes can help prioritize investigation within scope. For authorized
+delegation, separate hypotheses or owners and retain attributable evidence.
 
-Trace accepted behavior, implicated owners/callers, and concrete consequences.
-Treat complexity, duplication, coordination costs, and suspected bottlenecks as
-hypotheses until supported. Seek counterexamples, use discriminating probes when
-needed, and reuse valid checks. Follow shared owners far enough to establish the
-affected set before calling a problem systemic. Extra files or unfamiliar design
-alone prove no avoidable complexity; preserve justified policy and lifecycle.
+Trace accepted behavior through actual callers. Establish the affected set
+before calling a problem systemic. Check counterexamples and distinguish
+observations, measurements and predicted benefits. For systematic coverage,
+consider reliability, domain, design, simplification, coding practice and
+performance. Use [quality questions](references/quality-questions.md) where
+useful. Record only what you inspected.
 
-For systematic audits, use reliability, domain, design, simplification, coding
-practice, and performance as coverage prompts. Use
-[Quality questions](references/quality-questions.md) when a lens needs more
-detail. Record actual coverage and gaps. For bounded questions, follow the
-evidence the question needs.
-For authorized delegation, split distinct hypotheses/owners and collect attributable
-evidence and limits without duplicate investigation.
+## Which improvements are supported?
 
-## Record supported findings and candidates
+Separate broken expectations, demonstrated avoidable costs, complexity that
+protects requirements and missing evidence. Group related findings by cause
+or remedy. Explain the consequence of leaving each problem in place.
 
-Distinguish defects violating accepted expectations, opportunities with demonstrated
-avoidable cost, retained complexity protecting requirements, and evidence gaps.
-Keep observations, reproduced/measured results, inference, and expected benefit
-distinct. A material gap needs its smallest deciding observation, usable evidence,
-missing input/authority, and revisit condition; pursue closure within scope.
-
-Group findings only by a coherent causal owner or improvement direction. Candidates
-link findings and add a useful direction, qualitative strength, risks, and required
-proof where material; the helper derives counts and scope. Do not optimize for
-finding count, deleted lines, or novelty.
-
-For selected analysis, revalidate source and constraints and compare materially
-different options only. [Codebase-design](../codebase-design/SKILL.md) owns an
-unresolved ownership/migration choice; [prototype](../prototype/SKILL.md) obtains
-a needed new observation. Return a supported recommendation, disproved proposal,
-or exact blocker. Analysis alone starts no implementation.
+Pursue the smallest deciding check available within scope. For each material
+gap, explain what remains unknown, why work stopped, who deferred it and
+what would reopen it. Distinguish a measurement you could run locally from
+missing access, original evidence or an owner decision.
 
 ## Publish and verify atlas updates
 
-Publish meaningful scope batches through guarded operations and retain stable IDs,
-source identities, and readback. Use [Prepared work and verification](references/workflow.md)
-for coordinated batches, narrow follow-ups, check receipts, and gap dispositions;
-no universal operation sequence is required. Use `edit-presentation` for display
-changes rather than another audit.
-
-Use [Atlas maintenance](references/maintenance.md) for resumed or changed source,
-ownership, and fix/delivery records. Inspect relevant deltas without reopening all
-history or erasing original evidence of verified work.
-
-After publication, follow
-[Check and preview](references/maintenance.md#check-and-preview-the-report).
-Return the report path and selectable IDs for atlas work. HTML controls
-navigate/copy selections; they never execute workflows.
+Use [guarded batches](references/workflow.md#publish-independent-results-once)
+for independent results and [append findings](references/workflow.md#append-a-narrow-follow-up)
+for narrow additions. Record [gap decisions](references/workflow.md#record-evidence-gap-decisions)
+separately from [fixes and delivery](references/maintenance.md#record-fixes-and-delivery).
+For display labels alone, [edit presentation](references/maintenance.md#edit-presentation-without-another-audit).
+[Check and preview](references/maintenance.md#check-and-preview-the-report) the
+published report. Its controls navigate or copy selections without executing them.
 
 ## Finish the requested scope
 
-In guided exploration, stop and hand back when the user has enough to choose
-what to inspect next. A readable map with ownership, dependencies, and coverage
-can be enough for the first choice. After an audit, show the strongest findings,
-selectable candidates, and any evidence gap that would affect the choice. Give
-the report path and relevant IDs. Continue deeper analysis when selected or
-delegated.
+- For guided exploration, hand back once the user can choose the next scope.
+- For a whole-repository audit, account for every mapped subsystem and review
+  exclusions. Continue without another selection. Distinguish current inspection,
+  unaudited areas, unexamined dimensions, changed evidence and unresolved gaps.
+- For authorized fixes, complete and verify the selected work. Identify any
+  outstanding implementation or delivery separately from evidence gaps.
 
-For an already-selected whole-codebase or narrower audit, continue through the
-requested scope and make remaining coverage gaps visible. Complete authorized
-fixes and verification, and report pending delivery or blockers.
+Lead with the strongest supported recommendation and why it comes first,
+or explain why no change is justified. Give decisive evidence and limits.
+For atlas work, include the report path and relevant selectable IDs.

@@ -8,6 +8,16 @@ I did not invent every good idea in this pack. It draws on public work from:
 - [pstack by poteto](https://github.com/cursor/plugins/tree/main/pstack),
   especially its focus on understanding code deeply, designing from clear data
   shapes, keeping interfaces small, and proving behavior through real callers.
+  Its [Unslop guidance](https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/unslop/SKILL.md)
+  inspired the check for portfolio prose that could describe any project.
+- [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/about_STE.html)
+  informed the use of plain explanations and precise terminology in portfolio work.
+- [gstack's design review](https://github.com/garrytan/gstack/blob/15c8500e8dfd88ab857821c0c7e93c43171f8a48/design-review/SKILL.md)
+  inspired the first-impression check for portfolio readers.
+  Its [GBrain setup](https://github.com/garrytan/gstack/blob/15c8500e8dfd88ab857821c0c7e93c43171f8a48/setup-gbrain/SKILL.md)
+  illustrates why Wizard checks endpoint overrides before credential entry.
+- [ECC's agent security guidance](https://github.com/affaan-m/ECC/blob/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/skills/agent-security-hardening/SKILL.md)
+  inspired Wizard's use of a distinctive dummy secret to check for leaks.
 - [Ponytail by Dietrich Gebert](https://github.com/DietrichGebert/ponytail),
   especially its YAGNI ladder: avoid building when possible, reuse the
   codebase, prefer language and platform capabilities, and write only the code

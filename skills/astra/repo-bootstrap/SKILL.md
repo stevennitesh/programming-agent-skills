@@ -1,55 +1,53 @@
 ---
 name: repo-bootstrap
-description: Establish repository agent guidance or migrate its setup. Exclude ongoing context maintenance, isolated instruction edits, and environment installation.
+description: Set up or migrate agent guidance for a repository or package. Exclude routine context maintenance, isolated instruction rewrites and environment installation.
 ---
 
 # Repo bootstrap
 
-Establish initial repository guidance or perform a requested setup migration.
-Leave a fresh agent able to start useful work with accurate commands, non-obvious
-local constraints, accepted decisions, and discoverable owners. An inspection
-alone returns findings without edits.
+Pick a representative task for a fresh agent. Identify where the agent
+starts and whether setup covers the whole repository or one package.
+Make the working directory, prerequisites, command and signs of success
+easy to find from there. Point to local constraints and accepted decisions
+before the agent needs them.
 
-Ongoing context maintenance belongs to [context-hygiene](../context-hygiene/SKILL.md);
-a selected instruction rewrite belongs to [writing-for-agents](../writing-for-agents/SKILL.md).
-Choose by the requested work, not the filename being edited.
+An inspection alone returns findings. For upkeep of existing guidance, use
+[context-hygiene](../context-hygiene/SKILL.md). For a selected instruction
+rewrite, use [writing-for-agents](../writing-for-agents/SKILL.md).
 
-## Establish the reading path
+## Set up the reading path
 
-Use verified sources and existing owners. Preserve deliberate local policy,
-project meaning, exceptions, unrelated work, and useful history. Templates are
-optional seeds, not synchronization contracts; missing preferred files or different
-wording alone do not justify changes or block coding.
+For a new repository, prefer one compact root `AGENTS.md`. Reuse existing
+guides and add only what the agent would otherwise miss. Verify commands and
+their effects against actual configuration. Document non-obvious limits
+from the user or project separately from what the tools enforce. Keep
+technical safeguards in place.
 
-For existing guidance, use the shared
-[Repository guidance reconciliation](../context-hygiene/references/audit-and-changes.md)
-method. Reading it does not select a maintenance workflow or require another phase.
-Record authority from the user and applicable repository policy. Use actual
-configuration and enforcement to verify what a command can access or change.
-Keep technical safeguards at their existing owners.
+When setup touches existing guidance, use
+[Repository guidance reconciliation](../context-hygiene/references/audit-and-changes.md).
+Update relevant sections in place unless the migration requires a move.
+Preserve local exceptions and surrounding edits. An equivalent setup needs
+no change.
 
-Read conditional setup details only when needed:
+- For instruction scope, domain decisions, pack availability or expressly
+  requested global guidance, see [Agent instruction files](references/agent-instructions.md).
+- To configure a tracker on request or document an existing one, see
+  [Tracker setup](references/tracker-setup.md).
+- For requested parallel setup or a concrete prerequisite gap, see
+  [Parallel support](references/parallel-support.md).
 
-- [Setup defaults](references/setup-defaults.md): optional layout and domain route.
-- [Agent instruction files](references/agent-instructions.md): instruction scope,
-  pack availability in the intended host, or explicitly requested global guidance.
-- [Tracker setup](references/tracker-setup.md): requested tracker configuration
-  or guidance for established tracking.
-- [Parallel support](references/parallel-support.md): requested setup or a concrete
-  prerequisite gap; execution still owns workers and lane lifecycle.
+Apply authorized changes. Ask only about consequential unresolved choices
+or permissions and continue independent work. Installing dependencies,
+adding tools, changing tracker state, editing global files, dispatching
+workers, committing and publishing require separate authority.
 
-## Finish the authorized setup
+## Check the first action
 
-Apply settled changes without another approval cycle. Ask only for consequential
-policy or authority that remains unresolved; continue independent work. Setup
-alone grants no dependency installation, new tooling, tracker mutations, global
-edits, worker dispatch, commits, or publication.
+Start at the intended entry point and follow the guidance to the task. Check
+that the applicable rules are reachable before they matter. When practical
+and authorized, run a safe first action and check the result. If nothing is
+runnable, tracing the reading path is enough.
 
-Follow the intended agent's reading path to verify that it reaches current
-commands, constraints, and owners, with local exceptions preserved and displaced
-rules retired. If there is a runnable target, choose a safe representative first
-action and exercise it when practical and authorized. For a repo without a
-runnable target, verifying the reading path is enough. Report changes and
-preserved exceptions. Distinguish commands found in source from checks that ran,
-and name the exact prerequisite for any material blocked check. An equivalent
-repeat migration needs no edit.
+Report changes and preserved exceptions. Distinguish commands found in source
+from checks that ran. Identify the missing prerequisite for any material
+check you could not run.

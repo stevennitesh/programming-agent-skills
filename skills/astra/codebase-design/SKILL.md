@@ -1,63 +1,61 @@
 ---
 name: codebase-design
-description: Choose or simplify a technical design when ownership, interfaces, dependencies, reuse, or migration materially affect the work. Exclude product and domain decisions, settled implementation, and whole-codebase audits.
+description: Choose how to reuse, extend, consolidate, replace or retire code when ownership, interfaces, dependencies or compatibility affect the design. Exclude product and domain decisions, settled implementation and repository-wide audits.
 ---
 
 # Codebase design
 
-Choose the simplest complete design that preserves accepted behavior. Use the
-repository's existing capabilities and put each guarantee where it can be enforced.
+Start with the requirement or cost driving the decision. Compare credible
+options under the same requirements, including keeping the current design
+or making the smallest useful extension. What gets simpler and for whom?
 
-## Establish the decision
+## Follow a real caller
 
-Identify the accepted requirement or concrete cost driving the choice. Inspect
-existing capabilities and their actual callers, state, and dependencies before
-proposing another implementation. Use the current design or smallest sound
-extension as the baseline. A retain decision is valid; one awkward caller or an
-audit suggestion alone does not prove a systemic problem.
+Trace how an existing caller uses the code. Include errors, ordering, side
+effects and state transitions that matter to the caller. Distinguish supported
+behavior from accidental dependencies. Put each rule where it can be enforced.
 
-Distinguish required guarantees from accidental dependence. An interface includes
-errors, ordering, effects, state transitions, and supported behavior, not just its
-signature. Put invariants where an owner can enforce them under real operating
-conditions. Stronger recovery, compatibility, or scale guarantees need a supported
-workflow requirement.
+Imagine removing the abstraction under consideration. What work disappears?
+Which decisions, checks or coordination would move into callers?
+A single caller can justify a boundary that protects an invariant or isolates
+an external dependency.
 
-## Choose ownership and evidence
+Consolidate rules that must change together. Similar code can stay separate
+when the policies differ. Test the distinction against a plausible failure
+or the next likely change. Compare the work across callers, state,
+configuration, dependencies, failure handling and verification. A smaller
+diff can still leave more work for every caller.
 
-Trace a real caller through the proposed boundary. When it can change the choice,
-walk through a consequential failure or the next realistic change. See where the
-rule is enforced, which details callers still have to coordinate, and where
-changes would land. Favor a boundary that reduces coordination across the system
-and preserves caller behavior. Similar code can have different policies. Ground
-representation choices in actual access and material scale or consistency needs.
+## Check what each operation requires
 
-Before strengthening shared validation, inspect its real callers and distinguish
-integrity checks from operation-specific eligibility. If it reads persisted
-artifacts, state which existing artifacts remain readable and which require
-migration before new execution. Identify a focused regression test through the
-affected caller that distinguishes those obligations.
+Before tightening shared validation, trace each affected caller. Separate
+data integrity rules from the requirements of each operation. For example,
+a migration tool may need to read an older record that a new run must reject.
+Both should reject a record with a malformed checksum.
 
-Compare credible alternatives under the same accepted behavior, focusing on the
-tradeoff that changes the decision; do not manufacture alternatives. Use the
-relevant [Integration decisions](references/integration-decisions.md) branch for
-cross-system state, trust boundaries, external interfaces, replacement, or
-compatibility-sensitive migration.
+When validation affects stored data, identify which inputs remain readable
+and which require conversion. Name a regression check through the affected
+callers using a previously supported input. Testing only converted data can
+hide a compatibility break.
 
-Reuse still-valid evidence. When an empirical fact remains unknown, identify the
-deciding observation and use [prototype](../prototype/SKILL.md) within authority.
-Its result proves only the conditions exercised. Return to the product/domain
-owner only when the choice would change accepted behavior, scope, risk tolerance,
-or another owner-held guarantee; keep unresolved assumptions explicit.
+For shared state, caches, access controls, external interfaces, stored data,
+replacement or migration, use the relevant section of
+[Integration decisions](references/integration-decisions.md).
+
+Reuse evidence that still applies. If a missing observation could change the
+choice, use [prototype](../prototype/SKILL.md) within scope. Limit conclusions
+to the conditions exercised. Involve the product or domain owner when a
+choice would change agreed behavior, scope, risk tolerance or guarantees.
 
 ## Use or return the decision
 
-During authorized implementation, apply the decision and continue. Surface a
-decisive tradeoff or material assumption in the task's normal response. For a
-design-only request, return the recommendation, case for retaining the current
-design, or exact unresolved choice, with the reason and affected guarantees.
-Keep implementation edits within separately authorized work.
-Include migration, retirement, compatibility, or verification details where they
-affect the decision or delivery. If a superseded path must remain, say why.
+For design alone, recommend a change, explain why the current design should
+stay or identify the precise unresolved choice. Leave code untouched. During
+authorized implementation, apply the decision and continue.
 
-Reuse the caller's artifact. For requested durable capture, use shape-work's
+Explain the decisive tradeoff and material assumptions. Include affected
+callers, migration, retirement and verification where relevant. Justify any
+old path that must remain.
+
+Use the existing deliverable. To record a settled decision on request, use
 [Domain meaning and decision records](../shape-work/references/domain-modeling.md).

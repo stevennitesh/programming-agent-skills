@@ -1,12 +1,9 @@
 # Hosted and Composed AI Branches
 
-Read this file only when the in-scope slice uses instruction-following
-generative behavior with untrusted supplied context, a hosted or
-provider-controlled model, retrieval or external context construction, durable
-memory, a model-based grader that influences a decision, or a model-driven tool
-or actuator. Execute
-every matching section and no others. `OPERATE.md` owns live service
-transitions; `RISK-BRANCHES.md` adds exposure-specific controls.
+Select the sections that affect the claim. For example, an assessment of
+human oversight can use that section alone. Reviews check existing evidence.
+Use [operations](OPERATE.md) for live changes and [risk controls](RISK-BRANCHES.md)
+for material exposure.
 
 ## Bind behavior identity and invalidation
 
@@ -53,14 +50,16 @@ after identity or access changes.
 
 Exclude unauthorized, expired, deleted, or provenance-unknown state. If
 deletion cannot be read back, report it incomplete and stop claiming deletion.
-If restore cannot preserve ownership, access control, and provenance, keep the
-memory unavailable and recover before resuming automated writes.
+If a restore cannot preserve ownership, access control and provenance,
+withhold approval to resume automated writes. Recommend isolation during
+review. Only an authorized recovery may change availability or resume writes.
 
 ## Treat model graders as decision proxies
 
-Apply the common Evaluation Contract. Freeze the property and population being
-judged; rubric; grader provider, model, and version; prompt; response schema;
-candidate ordering; decoding; aggregation; and invalid-output policy.
+Apply the [evaluation contract](EVALUATION.md#establish-the-evaluation-contract).
+Fix the property and population being judged, rubric, grader provider and
+model version, prompt, response schema, candidate ordering, decoding,
+aggregation and invalid-output policy before comparison.
 
 Validate the grader for that property, population, and decision against an
 independent human, domain, or mechanical oracle. Test relevant ordering,
@@ -119,10 +118,11 @@ Show that untrusted content cannot expand authority, disclose protected
 context, or cause a forbidden effect while representative benign use still
 works.
 
-When the trust flow cannot be isolated, treat untrusted text as data, disable
-or suppress the affected context construction, retrieval, sensitive-output,
-tool, or effect path, require abstention or zero protected disclosure, and
-block only the dependent action or safety claim.
+When authority cannot be isolated, treat untrusted text as data, abstain
+from the affected action and prevent protected disclosure. In a review,
+identify the unsafe path and recommend isolation. Disable or suppress
+context construction, retrieval, output or tools only within authorized
+scope. Verify the resulting behavior before claiming the issue is resolved.
 
 ## Evaluate human oversight as a system control
 
@@ -152,16 +152,3 @@ list prices and averages alone do not establish workload economics.
 
 When representative measurement is unavailable, narrow the claim and block
 only the dependent routing, budget, ramp, or scale decision.
-
-## Complete this branch
-
-Complete only when the composed behavior identity and invalidation boundary
-read back consistently; every activated component contract has
-claim-proportionate evidence; grader and human-control claims remain calibrated
-to their weakest load-bearing evidence; no forbidden or unauthorized effect is
-reported successful; every uncertain effect is reconciled or returned
-incomplete; and decision-bearing inference economics are measured.
-
-Otherwise report the branch disposition, preserve independent supported
-results, and name the exact component, claim, or transition that remains
-blocked to the root Return owner.

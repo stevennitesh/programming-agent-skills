@@ -1,23 +1,26 @@
 # Programming Agent Skills
 
-**Steven Bangdiwala** · Python tools and 23 task-specific workflows for coding agents
+**Steven Bangdiwala** · Reusable workflows and Python tools for coding agents
 
 ![Programming Agent Skills: coding workflows, managed installation and recovery](docs/images/featured.jpg)
 
 [Implementation and evidence](#engineering-and-evidence) ·
 [Controlled demonstrations](docs/astra/engineering-demo.md) ·
 [Install](#getting-started) · [Skill catalog](#find-the-right-skill) ·
-[User guide](docs/astra/user-guide.md)
+[User guide](docs/astra/user-guide.md) · [Audit a skill](docs/astra/skill-audit.md#reusable-prompt)
 
 [![CI](https://github.com/stevennitesh/programming-agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/stevennitesh/programming-agent-skills/actions/workflows/ci.yml)
 [![Latest tagged release](https://img.shields.io/github/v/release/stevennitesh/programming-agent-skills)](https://github.com/stevennitesh/programming-agent-skills/releases/latest)
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Coding agents need project context and a clear finish line. This project supplies
-workflows for research, debugging, review and repository maintenance, plus Python
-tools to install, update and verify the workflow pack. Each skill defines the task
-it covers, when it applies and the result to return. The agent chooses its methods
-within the user's scope and repository requirements.
+This project maintains skills for coding agents, including research, debugging,
+review and repository maintenance. Each skill should help an agent make a
+decision, prevent a real mistake or follow a workflow the user cares about.
+Python tools install, update and verify the managed Astra pack.
+
+As models and tools improve, we [review one skill at a time](docs/astra/skill-audit.md)
+to decide what to keep, improve, merge or retire. The agent can handle everyday
+changes directly within the user's scope and project requirements.
 
 ## Engineering and evidence
 
@@ -93,42 +96,48 @@ covers updates, custom targets, migration and recovery.
 **Automatic when relevant** means the agent may select it when its scope matches.
 
 <details>
-<summary><strong>Full catalog: all 23 skills and their invocation rules</strong></summary>
+<summary><strong>Astra skills and their invocation rules</strong></summary>
 
 | Your task | Skill | Use |
 | --- | --- | --- |
 | Implement a clear, bounded change | Ask Codex to implement and verify using repository guidance | Direct |
-| Develop an idea into an agreed spec, or reconcile domain meaning and decision records | [$shape-work](skills/astra/shape-work/SKILL.md) | Request explicitly |
+| Explore an idea, agree on behavior, write a spec or record a decision | [$shape-work](skills/astra/shape-work/SKILL.md) | Request explicitly |
 | Resolve code reuse, ownership, simplification, or integration decisions | [$codebase-design](skills/astra/codebase-design/SKILL.md) | Automatic when relevant |
-| Test an uncertain approach with a runnable experiment | [$prototype](skills/astra/prototype/SKILL.md) | Automatic when relevant |
-| Create or improve reusable tools for agents to exercise and verify product interfaces | [$verification-harness](skills/astra/verification-harness/SKILL.md) | Request explicitly |
-| Research a question or compare options using sources | [$research](skills/astra/research/SKILL.md) | Automatic when relevant |
-| Find the root cause of a difficult bug | [$diagnosing-bugs](skills/astra/diagnosing-bugs/SKILL.md) | Automatic when relevant |
-| Discover codebase improvements through an HTML map and scoped audits | [$audit-codebase](skills/astra/audit-codebase/SKILL.md) | Request explicitly |
-| Optimize a measurable outcome through experiments | [$hillclimb](skills/astra/hillclimb/SKILL.md) | Request explicitly |
-| Review a code change for correctness and maintainability | [$change-review](skills/astra/change-review/SKILL.md) | Automatic when relevant |
-| Create or update a PR, check its status, or carry requested review and CI follow-through to an authorized endpoint | [$pr-delivery](skills/astra/pr-delivery/SKILL.md) | Automatic when relevant |
-| Adopt and finish another actor's PR, branch, or agent work while preserving intent, custody, and contributor credit | [$takeover](skills/astra/takeover/SKILL.md) | Request explicitly |
-| Remove low-value tests; consolidate, organize, and streamline useful coverage | [$test-cleanup](skills/astra/test-cleanup/SKILL.md) | Request explicitly |
-| Assess or reconcile tracked work, or turn clear ideas into bounded tickets | [$ticketing](skills/astra/ticketing/SKILL.md) | Request explicitly |
+| Resolve a design question with a focused experiment or interactive demo | [$prototype](skills/astra/prototype/SKILL.md) | Automatic when relevant |
+| Build reusable tools for agents to verify UI, CLI, API or MCP behavior | [$verification-harness](skills/astra/verification-harness/SKILL.md) | Request explicitly |
+| Answer a question or compare options using existing documents, code, data or historical evidence | [$research](skills/astra/research/SKILL.md) | Automatic when relevant |
+| Explain a difficult failure, flaky test or performance regression | [$diagnosing-bugs](skills/astra/diagnosing-bugs/SKILL.md) | Automatic when relevant |
+| Find codebase improvements with a focused assessment or a resumable HTML atlas | [$audit-codebase](skills/astra/audit-codebase/SKILL.md) | Request explicitly |
+| Improve speed, cost, accuracy, reliability or quality through measured experiments | [$hillclimb](skills/astra/hillclimb/SKILL.md) | Request explicitly |
+| Review a code change for regressions or unmet requirements, or assess reviewer feedback | [$change-review](skills/astra/change-review/SKILL.md) | Automatic when relevant |
+| Open or refresh a PR, check status, follow CI and review, prepare for human merge or merge when authorized | [$pr-delivery](skills/astra/pr-delivery/SKILL.md) | Automatic when relevant |
+| Finish another person's or agent's work from a PR, branch or conversation | [$takeover](skills/astra/takeover/SKILL.md) | Request explicitly |
+| Audit or simplify a test suite while preserving regression coverage | [$test-cleanup](skills/astra/test-cleanup/SKILL.md) | Request explicitly |
+| Assess or clean up existing issues, draft tickets or publish tracker changes | [$ticketing](skills/astra/ticketing/SKILL.md) | Request explicitly |
 | Coordinate active branches or worktrees and verify the combined result | [$parallel-implement](skills/astra/parallel-implement/SKILL.md) | Request explicitly |
-| Delegate through one primary worker and limited support while the lead retains decisions and acceptance | [$controlled-delegation](skills/astra/controlled-delegation/SKILL.md) | Request explicitly |
-| Route subagent models alongside native Ultra and review before PR delivery | [$ultra-model-routing](skills/astra/ultra-model-routing/SKILL.md) | Request explicitly |
-| Resolve an active Git merge or rebase conflict | [$resolving-merge-conflicts](skills/astra/resolving-merge-conflicts/SKILL.md) | Automatic when relevant |
-| Assess branches and worktrees, integrate worthwhile work when requested, and clean up safely | [$git-cleanup](skills/astra/git-cleanup/SKILL.md) | Request explicitly |
-| Make a project's portfolio artifacts coherent, understandable, and supported by evidence | [$portfolio-presentation](skills/astra/portfolio-presentation/SKILL.md) | Request explicitly |
-| Establish repository agent guidance or migrate its setup | [$repo-bootstrap](skills/astra/repo-bootstrap/SKILL.md) | Request explicitly |
+| Give one primary worker a change while the lead waits and reviews the complete result | [$controlled-delegation](skills/astra/controlled-delegation/SKILL.md) | Request explicitly |
+| Route child models under native Ultra and review before opening an authorized PR | [$ultra-model-routing](skills/astra/ultra-model-routing/SKILL.md) | Request explicitly |
+| Inspect or resolve an active Git conflict during a merge, rebase, cherry-pick or revert | [$resolving-merge-conflicts](skills/astra/resolving-merge-conflicts/SKILL.md) | Automatic when relevant |
+| Decide which branches and worktrees to keep, retire or integrate | [$git-cleanup](skills/astra/git-cleanup/SKILL.md) | Request explicitly |
+| Audit or improve how a project's README, reports, charts or demos show external readers what the author built and what the evidence supports | [$portfolio-presentation](skills/astra/portfolio-presentation/SKILL.md) | Request explicitly |
+| Set up or migrate agent guidance for a repository or package | [$repo-bootstrap](skills/astra/repo-bootstrap/SKILL.md) | Request explicitly |
 | Write or audit reusable agent guidance, a consequential assignment, or a handoff | [$writing-for-agents](skills/astra/writing-for-agents/SKILL.md) | Automatic when relevant |
 | Maintain repository context and durable memory, or analyze agent sessions for reusable context and harness improvements | [$context-hygiene](skills/astra/context-hygiene/SKILL.md) | Automatic when relevant |
-| Guide a private human step through the terminal and safely hand control back | [$wizard](skills/astra/wizard/SKILL.md) | Request explicitly |
+| Guide a private sign-in, prepare a credential-entry script or resume work after a human-only step | [$wizard](skills/astra/wizard/SKILL.md) | Request explicitly |
 
 </details>
 
 For matching requests and realistic near-misses, see
 [selection examples](docs/astra/selection-examples.md). Current workflow rules live
 in each `skills/astra/*/SKILL.md`; the [design brief](docs/astra/design-brief.md)
-explains composition and evidence boundaries. Historical packages and evaluation
-records remain available without overriding the current pack.
+explains composition and evidence boundaries.
+
+[Machine Learning Engineering](skills/extra/mle-workflow/SKILL.md) is an
+optional, explicitly invoked skill for reproducible experiments and production
+ML systems. Repository validation covers it alongside Astra.
+[Install or update it separately](INSTALLATION.md#install-one-extra) with
+`--extra mle-workflow`. The [legacy source guide](docs/agents/legacy-pack-context.md)
+links to retired packages and tools in Git history.
 
 ## Sources and contributing
 

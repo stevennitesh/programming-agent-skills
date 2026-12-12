@@ -1,66 +1,44 @@
 # Telemetry
 
-Read when a usage or cost budget materially affects the work, or when the user
-requests measurement or a route comparison.
+## Before dispatch
 
-Measure total cost or coordination work for the same accepted outcome. Agent
-count and lead activity are inputs to that comparison.
+For a requested measurement, route comparison or material budget, establish
+the outcome, actors, starting observation and stopping condition. Check
+what the host can measure or enforce. If a required hard limit cannot be
+enforced, disclose that before incurring the affected cost.
 
-## Measure bounded actors and runs
+Prefer host usage, timing and cost metadata. Distinguish requested settings
+from observed ones. Keep unavailable measurements explicit.
 
-Prefer usage, model, effort, timing, and cost metadata exposed directly by the
-host. Bind observations to explicit run and actor boundaries and distinguish
-requested settings from observed settings.
+## Interpret the fallback
 
-When available, track separately:
+If the host lacks direct telemetry and local session metadata is available,
+use the [read-only helper](../scripts/telemetry.py) with `--thread-id` or
+`CODEX_THREAD_ID`. Supply `--session` for an exact file when bounded lookup
+cannot locate it. Inspect the JSON status and warnings even on a successful
+command.
 
-- selected lead input/output or reasoning usage, including activity while a worker
-  was active;
-- primary-worker usage, with its actual model and effort;
-- supporting-agent usage by assignment, distinguishing routine work, architecture
-  advice, and review under [Shared model routing](model-policy.md);
-- total usage;
-- number and approximate size of lead-worker handoffs;
-- correction or replacement cycles;
-- lead repository/tool activity during delegated implementation; and
-- accepted completion and material verification quality.
+- `context` and `usage` are separate observations from a bounded tail.
+  `usage.preceding_turn_id` identifies the last context visible before
+  those counters, or is null when unknown.
+- `usage_precedes_latest_context` means a newer context appeared without
+  fresh counters. The earlier snapshot remains available with `partial`
+  status. Do not attribute it to the newer turn or model.
+- A cumulative total can span turns. Never add successive totals, cached
+  subsets or last-use counters together. Record order alone cannot prove
+  per-turn usage, actual charges or budget compliance.
 
-A controlled run should leave the lead mostly dormant during implementation.
-Repeated lead turns, large intermediate worker summaries, or frequent lead
-repository inspection are evidence that coordination overhead may be defeating the
-routing objective.
+## Compare equivalent outcomes
 
-Missing telemetry is a coverage limit. Do not spend substantial lead context
-reconstructing optional usage data.
+Compare the same work, acceptance and review obligations under direct,
+controlled or native Ultra execution. Include failed attempts, replacement
+and repair cycles. Separate lead, primary and support usage when available.
+Look for repeated lead activity, checkout inspection or large handoffs
+while the worker owned implementation. Report elapsed time separately from
+overlapping actor durations and distinguish quota usage from estimated
+API cost.
 
-If direct host telemetry is unavailable and the bundled
-[telemetry helper](../scripts/telemetry.py) still supports the runtime, use its
-current interface for a bounded observation. Treat helper output as best-effort
-evidence, not an invoice or proof that a hard budget can be enforced.
-
-Do not sum cumulative snapshots, cached-token subsets, overlapping actor durations,
-or other counters unless their semantics are established.
-
-## Make efficiency claims honestly
-
-A savings claim requires a comparable route with the same accepted outcome and
-materially equivalent task conditions. Choose the baseline for the question:
-direct work by the same selected lead, controlled delegation, or native Ultra
-delegation with equivalent acceptance and review obligations. State differences
-that prevent a fair comparison.
-
-Include failed and abandoned attempts when they consumed the measured budget.
-Report wall time separately from summed actor work when actors overlap, and
-distinguish subscription/quota observations from API-equivalent price estimates.
-
-If the host cannot expose or enforce a requested hard budget boundary, state that
-constraint rather than presenting an estimate as enforcement.
-
-## Compare review routes
-
-For a requested comparison, use a small set of identical candidate snapshots
-with the same acceptance criteria. Include clean changes and defects with known
-later fixes. Keep those fixes out of the reviewers' context and verify findings
-against the candidate. Compare model or effort settings, or measure the
-incremental coverage from a focused second review. Track unique verified
-findings by severity, disproved findings, repair time, and available usage.
+For review comparisons, use identical snapshots with clean cases and known
+defects. Keep later fixes out of reviewer context. Compare unique verified
+findings by severity, disproved findings, repair time and available usage.
+Explain any differences that limit a quality or savings claim.

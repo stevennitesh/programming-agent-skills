@@ -1,38 +1,19 @@
 # Long-running instructions
 
-Use when continuation, steering, or loss of context could materially affect the
-run. Include only the rules the receiver needs beyond its existing instructions.
+Include only what a restart or a later request could leave unclear. State
+what proves completion, which actions are authorized and what can proceed
+if one step is blocked.
 
-## Completion and authority
+For example, if staging and release notes are authorized, the prompt could say,
+“Deploy the approved build to staging and verify the running version. After
+an interruption, check which build is live before retrying. Finish the release
+notes even if production approval is pending. Only deploy to production after
+explicit approval.”
 
-State the accepted finish line and the concrete missing input, authority, or
-operational boundary that would block progress. Keep routine choices within the
-agent's discretion. Intermediate results, passing checks, and status reports do
-not complete an unfinished assignment.
+When direction changes, distinguish what the user replaced or canceled from
+what still applies. If a restart could lose decisions, verified results,
+remaining work or blockers, identify where the next agent can recover them.
+Prefer an existing plan or task record.
 
-Make already-granted authority clear when needed for predictable effects. Do not
-manufacture permission to avoid a later question; publication, deployment, and
-other separately governed effects retain their actual authorization boundaries.
-
-## Continuation and steering
-
-Continue authorized work through non-blocking findings and reversible choices.
-Stop dependent work when required input, authority, or a hard boundary prevents
-progress; continue useful independent work within scope. When updates are useful,
-pair them with continued action rather than an unnecessary handoff to the user.
-
-Treat later constraints and requests as amendments to the active objective unless
-the user replaces or cancels it. Resolve conflicting direction without silently
-dropping earlier obligations. Define a different steering policy only when the
-receiving workflow requires it.
-
-## Continuity
-
-Use durable progress only when compaction or a fresh receiver could lose useful
-state. Prefer an existing authoritative plan or tracker; keep the accepted
-objective, decisions, completed and remaining work, and blockers available.
-Routine work does not need a progress artifact or prescribed checkpoint cadence.
-
-Check that the final instruction avoids both premature stopping and continuation
-beyond its authority. Let the agent choose the organization and working rhythm
-within the receiving workflow's constraints.
+Could the agent stop after an intermediate success or continue past a real
+limit? Clarify the relevant condition.

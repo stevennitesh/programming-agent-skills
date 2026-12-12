@@ -1,63 +1,47 @@
 # Domain meaning and decision records
 
-Use for a direct domain clarification, reconciliation of accepted meaning, or
-capture of a settled decision, including a technical ADR. This branch needs no
-feature interview, specification, ticket graph, or implementation.
+Use for a disputed term, a change in meaning or a settled decision worth
+recording. A direct request can end here without a feature interview,
+specification or tickets.
 
-## Establish the meaning or decision
+## Identify what governs the decision
 
-Read the relevant domain route, accepted decisions, supplied design, and other
-sources that govern the question. Code and tests show current behavior, not
-automatically intended meaning. Do not redefine the domain merely to excuse an
-implementation conflict.
+Follow the project's domain guidance and accepted decisions. Compare them
+with the request and the behavior shown by code or tests. If they disagree,
+explain the consequence. Implementation alone cannot settle intended meaning.
 
-For settled input, capture it without reopening the choice. Ask only about a
-consequential unresolved meaning or contradiction. If the technical choice itself
-is unresolved, use [codebase-design](../../codebase-design/SKILL.md); recording its
-settled result does not require repeating that analysis.
+Reuse a settled choice. Ask only about contradictions or missing decisions
+that would change the result. Use [codebase-design](../../codebase-design/SKILL.md)
+when the technical choice itself is still open.
 
-## Model distinctions that affect behavior
+## Clarify a term through behavior
 
-Keep the project language, defining behavior, invariants, responsibilities, and
-relationships future agents would otherwise misapply. Concrete inclusion,
-exclusion, transition, or failure scenarios can clarify an overloaded term.
+Find a case where the competing definitions give different answers. For
+example, an import can finish processing every row while rejecting some.
+Does “complete” mean processing ended, every row was accepted, or the user
+can safely start the next step? Check which actions depend on the answer.
 
-Use consistent terms within a context, preserving independent meanings across
-contexts unless an accepted shared model joins them. Context boundaries follow
-meaning and responsibility rather than directory or service layout. Use a state
-table, schema, diagram, or prose when it makes the consequential distinction clear;
-no modeling framework or context map is required.
+Keep the project's terms consistent within each context. Preserve distinct
+meanings across contexts when responsibilities differ, even in the same
+codebase. State the rules, relationships and permitted transitions needed
+to apply a definition. Prefer a short example or state table when clearer.
 
-Prefer updating an existing definition over adding a parallel one. Keep commands,
-execution state, and decision history at their own owners. Make relevant invariants
-and valid transitions clear enough to preserve without prescribing implementation
-structure unless that structure is an accepted constraint.
+## Capture a consequential choice
 
-## Record consequential rationale
+Use an architecture decision record (ADR) when the rationale will matter
+later, such as a tradeoff that is costly to reverse. Routine terminology
+can stay in its current definition.
 
-Use an ADR when a settled consequential choice and its rationale will matter to
-future work, such as a meaningful tradeoff or a decision costly to reverse.
-Routine implementation details and ordinary terminology need no ADR.
+Record the context, decision, reasons, consequences and where the choice
+applies. Include alternatives only when they explain the choice. Distinguish
+a proposal from an accepted constraint. Avoid making incidental details
+permanent.
 
-Capture the context, decision, decisive rationale, consequences, and applicability
-at the level the repository needs. Include alternatives when they explain the
-choice; do not manufacture an option comparison. Distinguish proposals from
-accepted decisions using repository conventions.
+## Return or update
 
-Reconcile an existing record rather than duplicating it. Preserve predecessor
-rationale and make current applicability, partial replacement, or supersession
-clear. A decision record can preserve an accepted technical constraint without
-making every incidental implementation detail permanent.
-
-## Reconcile and return
-
-Use [Durable decisions](durable-decisions.md) for persistence and
-[Document reconciliation](document-reconciliation.md) for conflicts or displaced
-current sources. Changed definitions or decisions should not leave contradictory
-acceptance or guidance. If active work depends on the old meaning, use
-[Active delivery revisions](active-delivery-revisions.md).
-
-Apply the requested local update within authority. For an analysis-only request,
-return the resolved distinction or recommendation, proposed owner, and remaining
-uncertainty. A domain or ADR request can finish here; broader shaping can reuse the
-result without another interview.
+For analysis alone, explain the recommended meaning, where it belongs and
+what remains unresolved. Before changing meaning that active work or prior
+verification depends on, use [Active delivery revisions](active-delivery-revisions.md).
+For contradictions or superseded decisions, use
+[Document reconciliation](document-reconciliation.md). For a requested
+update, follow the saving guidance in [Durable decisions](durable-decisions.md).

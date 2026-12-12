@@ -10,15 +10,11 @@ addopts = [
     "10",
 ]
 testpaths = ["tests"]
-markers = [
-    "focused: narrow checks used by the focused-run wrapper",
-]
 norecursedirs = [
     ".git",
     ".venv",
     ".tmp",
     ".scratch",
-    ".archive",
     "node_modules",
     "dist",
     "build",

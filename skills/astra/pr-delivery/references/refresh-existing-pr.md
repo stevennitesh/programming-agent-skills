@@ -1,62 +1,52 @@
 # Refresh an existing PR
 
-Read when asked to rebase, modernize, or bring an existing PR up to date. Assess
-whether its goal and implementation remain appropriate before replaying commits.
-A conflict-free rebase alone does not establish that the change should land.
+Before replaying commits, establish whether the goal still matters and
+whether the implementation fits the current base.
 
-## Establish intent and change since divergence
+## Compare the original change with current behavior
 
-Identify the actual PR repository, author, base, head repository and branch,
-observed head, checks, and review state. Read enough of its description, linked
-requirements, commits, feedback, and complete diff to establish the smallest
-coherent goal. Inspect dirty work and write ownership before using a checkout;
-isolate the refresh when another task owns it.
+Identify the author, PR, base and source repositories, branches, observed
+head, checks and reviews. Use the description, accepted requirements,
+commits, feedback and complete diff to establish intent.
 
-For an assessment-only request, use available read-only remote evidence. For an
-authorized refresh, fetch the intended base and PR head and preserve their
-identities plus the common base. Compare the original change separately from
-what landed on the base since divergence. Inspect related open or merged changes
-when the code or requirements suggest a replacement or competing implementation.
+For assessment alone, use available read-only evidence and return the
+recommendation without updating refs or changing the PR. For an authorized
+refresh, inspect local work and who owns it. Isolate the work if needed.
+Fetch the actual base and PR head and record both revisions and their common
+ancestor.
 
-Look beyond overlapping lines: the problem may already be solved; APIs, schemas,
-dependencies, or invariant ownership may have changed; deleted behavior may have
-been deliberately retired. Check that landing the old work would not restore an
-obsolete behavior or create a competing owner. Age and sunk effort do not decide
-whether the work remains useful.
+Compare the original change with what landed on the base since divergence.
+Look for replacement work, changed APIs or schemas, new dependencies and
+deliberately retired behavior. Inspect related PRs when they could affect
+the decision. A conflict-free replay can still restore obsolete behavior.
 
-## Choose and carry the supported disposition
+## Decide what should happen
 
-- **Refresh:** the goal remains useful and the approach still fits. Perform the
-  authorized base update, resolve conflicts, and verify the combined result.
-- **Rework:** the goal remains useful but a mechanical replay would retain the
-  wrong design. Identify the smallest suitable change and continue if the user's
-  existing scope covers it. Otherwise preserve the candidate and surface the
-  consequential scope or design decision before dependent mutation.
-- **Recommend retirement:** concrete evidence shows the work is superseded,
-  obsolete, or no longer justified. Explain that evidence without rebasing merely
-  to produce activity. A recommendation does not itself authorize closing the PR
-  or removing its branch.
+- **Refresh** when the goal remains useful and the approach fits.
+- **Rework** when the goal survives but the approach no longer fits.
+  Identify the smallest useful revision. Continue within scope or explain
+  the decision needed before changing the implementation.
+- **Recommend retirement** when evidence shows the work is obsolete or
+  superseded. Explain why. Closing the PR or removing its branch requires
+  separate authority.
 
-Use [codebase-design](../../codebase-design/SKILL.md) for an unresolved ownership
-or integration choice. [Git cleanup](../../git-cleanup/SKILL.md) owns requested
-branch and worktree disposition; a PR refresh does not initiate cleanup.
+Use [codebase-design](../../codebase-design/SKILL.md) for unresolved ownership
+or integration decisions and [Git cleanup](../../git-cleanup/SKILL.md) for
+requested branch or worktree cleanup.
 
-For a refresh, preserve a recoverable pre-update tip. Use the repository's
-authorized merge or rebase method and the actual base, rather than assuming the
-default branch. Active conflicts belong to
+## Verify an authorized update
+
+Preserve a recoverable pre-update tip. Merge or rebase against the actual
+base using the authorized method. For active conflicts, use
 [resolving-merge-conflicts](../../resolving-merge-conflicts/SKILL.md).
+Inspect the resulting diff and compare commit series with `git range-diff`
+when applicable. Verify the intended behavior on the combined version and
+check for restored obsolete behavior or duplicated work.
 
-Inspect the resulting diff and compare the pre- and post-rebase series with
-`git range-diff` when applicable. Confirm intended behavior survived and already
-landed or deliberately retired behavior was not reintroduced. Verify affected
-combined workflows; old checks on either side alone do not prove integration.
+Publish only when authorized. If an authorized rewrite is necessary, use
+a lease tied to the previously observed remote head. On a failed lease,
+refresh and reassess the new work. Never force the update unconditionally.
 
-Publish only within existing authority. If an authorized rebase requires history
-rewriting, use a lease tied to the previously observed remote head. A failed lease
-requires refreshing and reassessing the new work, never an unconditional force
-push. Do not infer rewrite authority from a read-only modernization assessment.
-
-Return the disposition, meaningful base changes, resulting candidate and update
-status, verification, and remaining decision. A requested delivery continuation
-resumes the main skill's current-head checks and review; refresh alone authorizes
-neither merge nor closure.
+Report the recommendation, relevant base changes, resulting revision,
+publication state, verification and remaining decisions. Resume any requested
+delivery checks on the updated head. Refresh alone grants no merge authority.

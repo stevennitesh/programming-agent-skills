@@ -25,6 +25,10 @@ COMMIT_ID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 REGISTRATION_MARKER = "parallel-implement-id"
 CLEANUP_RECEIPT_FORMAT = 3
 LANE_SCHEMA_VERSION = 2
+RUNTIME_DIRECTORIES = {
+    "runtime_root": ".", "temp_root": "tmp", "cache_root": "cache",
+    "pytest_basetemp": "pytest", "pytest_cache": "pytest-cache",
+}
 TRANSIENT_WINDOWS_ERRORS = {5, 32}
 RETRY_DELAYS = (0.25, 0.5, 1.0, 2.0)
 
@@ -79,6 +83,10 @@ def valid_name(name: str) -> bool:
     )
 
 
+def valid_lane_name(name: str) -> bool:
+    return valid_name(name) and not name.casefold().endswith((".", ".cleanup.json"))
+
+
 def contained(path: Path, root: Path) -> bool:
     try:
         path.relative_to(root)
@@ -120,7 +128,7 @@ def valid_lane_binding(payload: dict[str, Any]) -> bool:
         return False
     run_name = payload.get("run")
     if "run" not in payload or (run_name is not None and (
-        not isinstance(run_name, str) or not LANE_NAME.fullmatch(run_name)
+        not isinstance(run_name, str) or not valid_name(run_name)
     )):
         return False
     identity = payload.get("worktree_identity")
@@ -245,15 +253,15 @@ def lane_manifest(root: Path, name: str) -> Path:
     return lane_state(root, name) / "lane.json"
 
 
-def state_paths(root: Path, name: str) -> tuple[Path, Path, Path, Path, Path]:
-    state = lane_state(root, name)
-    state.parent.mkdir(parents=True, exist_ok=True)
-    if is_reparse_point(state.parent):
-        raise LaneError(f"lane state container is a reparse point: {state.parent}")
-    paths = state / "tmp", state / "cache", state / "pytest", state / "pytest-cache"
-    for path in paths:
-        path.mkdir(parents=True, exist_ok=True)
-    return state, *paths
+def manifest_paths(repo: Path, root: Path, worktree: Path) -> dict[str, str]:
+    state = lane_state(root, worktree.name)
+    return {
+        "repository": str(repo),
+        "worktree": str(worktree),
+        **{key: str(state / child) for key, child in RUNTIME_DIRECTORIES.items()},
+        "lane_manifest": str(lane_manifest(root, worktree.name)),
+        "cleanup_receipt": str(cleanup_receipt(root, worktree.name)),
+    }
 
 
 def probe_directory(path: Path) -> None:
@@ -269,30 +277,17 @@ def probe_directory(path: Path) -> None:
         probe.unlink(missing_ok=True)
 
 
-def manifest_payload(
-    repo: Path,
-    root: Path,
-    worktree: Path,
-    base: str,
-    runtime_root: Path,
-    temp_root: Path,
-    cache_root: Path,
-    pytest_basetemp: Path,
-    pytest_cache: Path,
-) -> dict[str, Any]:
-    return {
-        "schema_version": LANE_SCHEMA_VERSION,
-        "repository": str(repo),
-        "worktree": str(worktree),
-        "base": base,
-        "runtime_root": str(runtime_root),
-        "temp_root": str(temp_root),
-        "cache_root": str(cache_root),
-        "pytest_basetemp": str(pytest_basetemp),
-        "pytest_cache": str(pytest_cache),
-        "lane_manifest": str(lane_manifest(root, worktree.name)),
-        "cleanup_receipt": str(cleanup_receipt(root, worktree.name)),
-    }
+def read_json(path: Path, label: str) -> Any:
+    """Reject ambiguous metadata before the JSON decoder can discard evidence."""
+    def unique_members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate {label} key: {key}")
+            result[key] = value
+        return result
+
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_members)
 
 
 def read_lane_manifest(
@@ -306,20 +301,10 @@ def read_lane_manifest(
             return None, "lane manifest is a reparse point"
         if not manifest.is_file():
             return None, "lane manifest is not a regular file"
-        payload = json.loads(manifest.read_text(encoding="utf-8"))
+        payload = read_json(manifest, "lane manifest")
     except (OSError, ValueError):
         return None, "lane manifest is unreadable"
-    expected_paths = {
-        "repository": str(repo),
-        "worktree": str(worktree),
-        "runtime_root": str(lane_state(root, worktree.name)),
-        "temp_root": str(lane_state(root, worktree.name) / "tmp"),
-        "cache_root": str(lane_state(root, worktree.name) / "cache"),
-        "pytest_basetemp": str(lane_state(root, worktree.name) / "pytest"),
-        "pytest_cache": str(lane_state(root, worktree.name) / "pytest-cache"),
-        "lane_manifest": str(manifest),
-        "cleanup_receipt": str(cleanup_receipt(root, worktree.name)),
-    }
+    expected_paths = manifest_paths(repo, root, worktree)
     if (not isinstance(payload, dict) or type(payload.get("schema_version")) is not int
             or payload["schema_version"] not in (1, LANE_SCHEMA_VERSION)):
         return None, "lane manifest schema is invalid"
@@ -387,7 +372,7 @@ def read_cleanup_receipt(
             return None, "cleanup receipt is a reparse point"
         if not receipt.is_file():
             return None, "cleanup receipt is not a regular file"
-        payload = json.loads(receipt.read_text(encoding="utf-8"))
+        payload = read_json(receipt, "cleanup receipt")
     except (OSError, ValueError):
         return None, "cleanup receipt is unreadable"
     if (not isinstance(payload, dict) or type(payload.get("format")) is not int
@@ -687,15 +672,21 @@ def run_inventory(
     if is_reparse_point(path):
         raise LaneError("run inventory is a reparse point")
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = read_json(path, "run inventory")
     except (OSError, ValueError) as error:
         raise LaneError(f"run inventory is unreadable: {path}") from error
-    if (not isinstance(payload, dict)
+    if (not isinstance(payload, dict) or type(payload.get("schema_version")) is not int
             or any(payload.get(key) != value for key, value in expected.items())
             or not isinstance(payload.get("lanes"), dict)):
         raise LaneError("run inventory does not match this repository and run")
-    for lane, item in payload["lanes"].items():
-        if (not LANE_NAME.fullmatch(lane) or not isinstance(item, dict)
+    # JSON keys are case-sensitive even on hosts where two names denote one path.
+    lanes = payload["lanes"]
+    if not lanes:
+        raise LaneError("run inventory contains no lanes")
+    if len({Path(lane) for lane in lanes}) != len(lanes):
+        raise LaneError("run inventory contains ambiguous worktree paths")
+    for lane, item in lanes.items():
+        if (not valid_lane_name(lane) or not isinstance(item, dict)
                 or item.get("worktree") != str(root / lane)
                 or not isinstance(item.get("base"), str)
                 or not COMMIT_ID.fullmatch(item["base"])
@@ -715,10 +706,14 @@ def select_lanes(args: argparse.Namespace, repo: Path, root: Path, values: list[
         return validate_completed(root, values)
     _, inventory = run_inventory(repo, root, name)
     owned = [Path(item["worktree"]) for item in inventory["lanes"].values()]
-    selected = validate_completed(root, values) if values else owned
-    if any(lane not in owned for lane in selected):
+    if not values:
+        return owned
+    selected = validate_completed(root, values)
+    # Match by host path rules, then use the recorded spelling for manifests and retries.
+    recorded = {path: path for path in owned}
+    if any(lane not in recorded for lane in selected):
         raise LaneError("selected lane is not owned by the named run")
-    return selected
+    return [recorded[lane] for lane in selected]
 
 
 def run_ownership_blocker(args: argparse.Namespace, snapshot: dict[str, Any]) -> dict[str, str] | None:
@@ -740,6 +735,18 @@ def mark_run_cleaned(args: argparse.Namespace, repo: Path, root: Path, lane: Pat
     write_json(path, inventory)
 
 
+def cleaned_lane_integrated(repo: Path, item: dict[str, Any], head: str) -> bool | None:
+    """Check both the recorded integration and the current destination."""
+    candidate = item["lane_head"]
+    original = item["integration_head"]
+    if candidate != head and not is_commit_object(repo, candidate):
+        return None
+    if original != head and original != candidate:
+        if not is_commit_object(repo, original) or integration_state(repo, candidate, original) is not True:
+            return None
+    return integration_state(repo, candidate, head)
+
+
 def completed_in_run(args: argparse.Namespace, repo: Path, root: Path, lane: Path,
                      repo_head: str) -> bool:
     if not getattr(args, "run", None):
@@ -751,7 +758,7 @@ def completed_in_run(args: argparse.Namespace, repo: Path, root: Path, lane: Pat
         and not any(path_present(path) for path in (
             lane, lane_state(root, lane.name), cleanup_receipt(root, lane.name)
         ))
-        and integration_state(repo, item["lane_head"], repo_head) is True
+        and cleaned_lane_integrated(repo, item, repo_head) is True
     )
 
 
@@ -760,7 +767,7 @@ def prepare(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         raise LaneError("--name must contain only letters, digits, dot, dash, or underscore")
     if not valid_name(args.name):
         raise LaneError("--name is a reserved Windows device name")
-    if args.name.casefold().endswith((".", ".cleanup.json")):
+    if not valid_lane_name(args.name):
         raise LaneError("--name must not end with a dot or a reserved cleanup receipt suffix")
     if getattr(args, "run", None) is not None and not valid_name(args.run):
         raise LaneError("invalid run name")
@@ -797,20 +804,15 @@ def prepare(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             )
         if manifest.get("run") != getattr(args, "run", None):
             raise LaneError("existing lane belongs to a different run; preserve its ownership")
-        for key in (
-            "runtime_root",
-            "temp_root",
-            "cache_root",
-            "pytest_basetemp",
-            "pytest_cache",
-        ):
-            path = Path(manifest[key])
-            if not path_present(path) or not path.is_dir() or is_reparse_point(path):
-                raise LaneError(f"registered lane runtime is invalid: {path}")
+        _, valid = runtime_inventory(manifest)
+        if not valid:
+            raise LaneError(f"registered lane runtime is invalid: {worktree}")
     inventory_path = None
     if getattr(args, "run", None):
         inventory_path, inventory = run_inventory(repo, root, args.run, create=True)
         previous = inventory["lanes"].get(args.name)
+        if previous is None and any(root / lane == worktree for lane in inventory["lanes"]):
+            raise LaneError("run already owns this worktree under another spelling")
         if previous and (previous["base"] != base or previous["state"] == "cleaned"):
             raise LaneError("run lane identity cannot be reused for a different candidate")
         inventory["lanes"][args.name] = {
@@ -847,10 +849,13 @@ def prepare(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             raise LaneError("worktree is not clean")
         if hidden := hidden_tracked_path(worktree):
             raise LaneError(f"Git index flags can hide changes to {hidden}")
-        runtime_root, temp_root, cache_root, pytest_basetemp, pytest_cache = (
-            state_paths(root, args.name)
-        )
-        for path in (worktree, runtime_root, temp_root, cache_root, pytest_basetemp, pytest_cache):
+        paths = manifest_paths(repo, root, worktree)
+        probe_directory(worktree)
+        for key in RUNTIME_DIRECTORIES:
+            path = Path(paths[key])
+            path.mkdir(parents=True, exist_ok=True)
+            if is_reparse_point(path) or is_reparse_point(path.parent):
+                raise LaneError(f"lane runtime is a reparse point: {path}")
             probe_directory(path)
         if worktree_status(worktree).stdout.strip():
             raise LaneError("worktree probe did not restore a clean checkout")
@@ -864,18 +869,7 @@ def prepare(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         if binding is not None:
             if error := registration_error(worktree, binding):
                 raise LaneError(error)
-            manifest = manifest_payload(
-                repo,
-                root,
-                worktree,
-                base,
-                runtime_root,
-                temp_root,
-                cache_root,
-                pytest_basetemp,
-                pytest_cache,
-            )
-            manifest.update(binding)
+            manifest = {"schema_version": LANE_SCHEMA_VERSION, "base": base, **paths, **binding}
             write_json(Path(manifest["lane_manifest"]), manifest)
         if inventory_path:
             inventory["lanes"][args.name]["state"] = "prepared"
@@ -982,7 +976,7 @@ def validate_completed(root: Path, values: list[str]) -> list[Path]:
             raise LaneError(
                 f"completed worktree is not a direct child of the configured root: {worktree}"
             )
-        if not LANE_NAME.fullmatch(worktree.name):
+        if not valid_lane_name(worktree.name):
             raise LaneError(
                 f"completed worktree name does not match prepare lane naming: {worktree}"
             )
@@ -1038,13 +1032,7 @@ def runtime_inventory(manifest: dict[str, Any] | None) -> tuple[dict[str, Any], 
         return {}, False
     runtime = {
         key: directory_inventory(Path(manifest[key]))
-        for key in (
-            "runtime_root",
-            "temp_root",
-            "cache_root",
-            "pytest_basetemp",
-            "pytest_cache",
-        )
+        for key in RUNTIME_DIRECTORIES
     }
     valid = all(
         item["exists"] and item["directory"] and item["error"] is None
@@ -1299,7 +1287,9 @@ def cleanup(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     repo = repository_root(args.repo)
     root = lane_root(args.root, repo, create=False)
     completed = select_lanes(args, repo, root, args.completed)
-    if completed and not root.is_dir():
+    if not completed:
+        raise LaneError("cleanup requires --completed or a named --run")
+    if not root.is_dir():
         raise LaneError(f"worktree root does not exist: {root}")
 
     repo_head = git(repo, "rev-parse", "HEAD").stdout.strip()
@@ -1464,9 +1454,13 @@ def verify_cleanup(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         raise LaneError("verify-cleanup requires at least one --lane")
     if args.lane and getattr(args, "run", None):
         raise LaneError("verify-cleanup --run verifies the entire inventory; omit --lane")
-    lanes = select_lanes(args, repo, root, args.lane)
-    if not lanes:
-        raise LaneError("run inventory contains no lanes")
+    records = {}
+    if getattr(args, "run", None):
+        _, inventory = run_inventory(repo, root, args.run)
+        records = inventory["lanes"]
+        lanes = [Path(item["worktree"]) for item in records.values()]
+    else:
+        lanes = validate_completed(root, args.lane)
     if not COMMIT_ID.fullmatch(args.integration_head):
         raise LaneError("--integration-head must be a full commit ID")
 
@@ -1496,8 +1490,9 @@ def verify_cleanup(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             and not state_exists
             and not receipt_exists
         )
-        if finish_clean and getattr(args, "run", None):
-            finish_clean = completed_in_run(args, repo, root, worktree, initial_head)
+        if finish_clean and records:
+            item = records[worktree.name]
+            finish_clean = item["state"] == "cleaned" and cleaned_lane_integrated(repo, item, initial_head) is True
 
         action = "none" if finish_clean else "preserve-and-report"
         reason: str | None = None
@@ -1597,7 +1592,7 @@ def status_run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             else:
                 lane_head = snapshot["lane_head"]
             integrated = (
-                integration_state(repo, lane_head, head)
+                cleaned_lane_integrated(repo, item, head)
                 if item["state"] == "cleaned" else snapshot["integrated"]
             )
             errors = [snapshot[key] for key in (
@@ -1627,7 +1622,12 @@ def status_run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                 "resume_or_land_eligible": snapshot["resume_or_land_eligible"],
                 "cleanup_eligible": snapshot["cleanup_eligible"],
                 "command_active_or_interrupted": snapshot["command_active"],
-                "finish_clean": lane not in registered and completed_in_run(args, repo, root, lane, head),
+                "finish_clean": (
+                    item["state"] == "cleaned" and integrated is True
+                    and not snapshot["registered"] and snapshot["present"] is False
+                    and not path_present(lane_state(root, lane.name))
+                    and snapshot["receipt_state"] == "absent"
+                ),
                 "readiness": readiness,
             }
             if errors:
@@ -1651,7 +1651,7 @@ def readiness_record(root: Path, lane: Path) -> dict[str, Any]:
             return {"state": "not-recorded"}
         if is_reparse_point(path):
             return {"state": "unreadable"}
-        result = json.loads(path.read_text(encoding="utf-8"))
+        result = read_json(path, "readiness")
         if not isinstance(result, dict) or not (
             (result.get("state") == "passed" and result.get("ok") is True)
             or (result.get("state") in ("failed", "checking") and result.get("ok") is False)
@@ -1689,26 +1689,16 @@ def assignments(values: list[str]) -> dict[str, str]:
 
 
 def expand_argument(value: str, manifest: dict[str, Any]) -> str:
-    for key in ("worktree", "runtime_root", "temp_root", "cache_root", "pytest_basetemp", "pytest_cache"):
+    for key in ("worktree", *RUNTIME_DIRECTORIES):
         value = value.replace(f"@{key}@", manifest[key])
     return value
 
 
 def execution_profile(args: argparse.Namespace, manifest: dict[str, Any]) -> dict[str, Any]:
-    def unique_members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise LaneError(f"duplicate execution profile key: {key}")
-            result[key] = value
-        return result
-
     profile: dict[str, Any] = {}
     if args.profile:
         try:
-            profile = json.loads(
-                Path(args.profile).read_text(encoding="utf-8-sig"), object_pairs_hook=unique_members,
-            )
+            profile = read_json(Path(args.profile), "execution profile")
         except (OSError, ValueError) as error:
             raise LaneError(f"cannot read execution profile: {error}") from error
     allowed = {"env", "inputs", "outputs", "setup", "checks", "timeout"}

@@ -1,27 +1,24 @@
 # Repository mapping
 
-Read when researching how a requirement, definition, method, or named behavior
-maps through a target artifact or repository, whether internally or externally
-defined, or the historical reason for code.
+Use this reference to explain how a requirement, definition or method
+appears in an artifact or repository, or why code was introduced.
 
-Pin the exact revision or captured working state. Trace the complete local chain
-needed for the claim: inputs, formulas/code, configuration and precedence,
-transformations, outputs, tests, and observed behavior. Include generators,
-overrides, policies, decisions, or rendered artifacts where they affect that
-chain. Record inspected identities and missing links. Recheck decisive surfaces
-when concurrent edits or other evidence indicate possible drift. On drift, preserve
-unaffected findings and reconcile the affected mapping rather than constructing a
-hybrid state.
+Pin the inspected revision or working state. Trace the parts that determine
+the claim, from inputs and configuration precedence through transformations
+to outputs. Include generators, overrides, policies, tests or rendered
+artifacts where they can change the answer. Identify missing links.
+If the source changes during inspection, reconcile the affected steps
+before combining observations.
 
-Distinguish static alignment, material difference, and unresolved mapping from
-observed runtime behavior and empirical effectiveness. Static correspondence
-proves neither execution nor quality in practice. Existing test source establishes
-what it asserts; it is not evidence that the test passed on this candidate.
-Report the sourced concept, observed local expression, discrepancy, and only
-consequences justified by the evidence. Recommendations may be requested, but
-research itself does not silently implement or claim experimental validation.
+Compare the sourced definition with the local implementation. Identify
+where they agree, differ or remain unresolved. Test source shows what the
+test asserts. A passing result needs evidence from the relevant revision,
+and effectiveness in practice needs observations in the relevant setting.
 
-Code establishes mechanics, not the author's motivation. For historical intent,
-inspect contemporaneous decisions, commits, reviews, issues, or comments; otherwise
-label the inference and plausible alternatives. Stated motivation establishes
-what was recorded, not proof that the change achieved its intended effect.
+For historical intent, check contemporaneous decisions, commits, reviews,
+issues or comments. Separate recorded reasons from inferred motives and
+from evidence that the change achieved its goal.
+
+Use [codebase-design](../../codebase-design/SKILL.md) when asked to choose
+a technical design. Leave unresolved product meaning with the user or an
+explicitly requested [shape-work](../../shape-work/SKILL.md) workflow.

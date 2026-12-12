@@ -1,53 +1,38 @@
 # Independent review
 
-Use for independent review or multiple reviewers, including requested high
-assurance. One reviewer can supply independent context; additional reviewers are
-a coverage choice under the user's constraints, active model policy, and budget.
+One reviewer separate from implementation and integration can supply an
+independent assessment. Follow the user's requirements, available budget
+and the calling workflow's rules for delegation and model selection.
 
-## Independent context and custody
+## Keep the assessment independent
 
-Choose a reviewer separate from the candidate's implementation and integration
-authors. Give it a fixed candidate and comparison, accepted requirements, relevant
-sources and evidence, assigned scope, [Finding standards](finding-standards.md),
-and the main skill's output contract. Permit surrounding-code and dependency
-inspection beyond the diff.
+Keep the target stable under the execution owner's rules. Give reviewers
+fresh context with the same version and comparison, accepted requirements,
+sources, checks, assigned scope, [Finding standards](finding-standards.md)
+and requested output. Omit preferred verdicts, lead suspicions and peer
+findings from general review. Present targeted hypotheses as unproven.
 
-Start with fresh context, preserving governing facts without supplying a desired
-verdict. Keep lead suspicions and peer findings out of a general-review brief;
-for targeted verification, present the hypothesis as unproven.
+Reviewers may inspect surrounding code and dependencies. They return
+findings, coverage and gaps without editing, publishing or delegating.
+Separate conversations or worktrees can still share services, data and
+evidence. Report the independence achieved.
 
-Reviewers assess read-only and return findings, coverage, and evidence gaps; they
-do not repair, publish, or delegate. Freeze the review target under the execution
-owner's custody rules before dispatch. Separate conversations or worktrees do not isolate
-shared services, databases, or proof; report the independence actually achieved.
+For multiple reviewers, choose complementary scopes or compare independent
+assessments of the same risk as requested. Set no finding quotas. Preserve
+requested members and provider diversity through supported routes. Verify
+available identities and disclose missing members or substitutions.
+Different providers alone cannot establish independence.
 
-For a repaired successor, retain useful reviewer context while it remains
-independent of implementation. Refresh evidence affected by the changes and use
-fresh reviewers when needed to restore isolation.
+## Combine the evidence
 
-## Multiple reviewers
+The lead owns overall coverage and final acceptance of the review. Keep
+contributions attributable by reviewer and scope. Combine duplicate findings,
+check contrary evidence and resolve disagreements from the facts. Address gaps.
+Record scores only if requested and returned. Votes and scores cannot settle
+acceptance.
 
-Choose the count and complementary primary scopes for material risks and gaps,
-such as behavior, persistence, or concurrency. Scopes focus attention without
-restricting necessary evidence or requiring every reviewer to repeat the whole
-review. Use one candidate and finding standard, without finding quotas.
-
-For requested council membership or provider diversity, honor specified members
-through supported routes and the active model policy. Verify exposed identities
-and report unavailable members or material substitutions. Provider diversity
-alone does not establish independence; no fixed number of flagship models is
-required by default.
-
-## Synthesize the result
-
-The lead owns overall coverage and final acceptance. Deduplicate supported
-findings, check contrary evidence, and resolve disagreements through evidence
-rather than votes. Address material gaps no reviewer assessed. Keep contributions
-attributable by reviewer and scope; distinguish an author's synthesis from the
-independent assessment. Record scores only if requested and actually returned;
-ratings or unanimous satisfaction are not acceptance gates.
-
-If required independence, membership, or coverage is unavailable, identify what
-remains incomplete. Do not describe direct or single-reviewer work as completed
-multi-reviewer assurance. Authorized repair rounds follow
-[Review feedback](review-feedback.md).
+Distinguish the author's synthesis from independent conclusions. If required
+reviewers, isolation or coverage were unavailable, say what remains incomplete.
+When repairs are authorized, follow [Review feedback](review-feedback.md).
+Reuse reviewers while they remain independent of the repair. Use fresh
+reviewers if needed to restore independence.

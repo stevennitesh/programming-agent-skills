@@ -17,19 +17,19 @@ repository instructions, and setup procedure in repo-bootstrap. Global guidance
 should retain only cross-repository preferences and discovery.
 
 The candidate is [repo-bootstrap](../../skills/astra/repo-bootstrap/SKILL.md),
-with an [engineering contract seed](../../.archive/skills/astra/repo-bootstrap/templates/engineering-contract.md).
+with an [engineering contract seed](https://github.com/stevennitesh/programming-agent-skills/blob/9a8a37f2c2a3f78838eef9cca766830a08855aa7/.archive/skills/astra/repo-bootstrap/templates/engineering-contract.md).
 The existing active contract, custom package, installation, and global guidance
 remain unchanged. Astra is outside the current managed install set.
 
 ## Local evidence
 
-- The [current contract](../../.archive/docs/agents/engineering-contract.md) already covers
+- The [current contract](https://github.com/stevennitesh/programming-agent-skills/blob/9a8a37f2c2a3f78838eef9cca766830a08855aa7/.archive/docs/agents/engineering-contract.md) already covers
   subtraction, domain shapes, schema derivation, root causes, proportional proof,
   migrations, and conditional protection. These deserve retention.
 - The [Astra assessment](gpt-6-astra-skill-pack-assessment-2026-09-05.md) identifies
   caller semantics, discriminating examples, real producer-consumer proof,
   evidence validity, and effect ownership as useful retained knowledge.
-- [Implement](../../skills/custom/implement/SKILL.md) makes those proof concerns
+- [Implement](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/implement/SKILL.md) makes those proof concerns
   concrete. The candidate extracts their general decision rules without copying
   the detailed case inventory or ticket workflow.
 - [GSD source intake](skill-pack-composition/sources/SRC-0003.md) identifies
@@ -38,7 +38,7 @@ remain unchanged. Astra is outside the current managed install set.
 - [UBL-24](language/validation/UBL-24-final-correction-decision.md) distinguishes
   exploratory probes from completed slices and grounds staged migration in real
   coexistence needs. It explicitly leaves behavioral claims untested.
-- [Historical bootstrap synthesis](../synthesis/skills/repo-bootstrap.md)
+- [Historical bootstrap synthesis](https://github.com/stevennitesh/programming-agent-skills/blob/9a8a37f2c2a3f78838eef9cca766830a08855aa7/docs/synthesis/skills/repo-bootstrap.md)
   explains preservation and read-back controls, but its exact-delta approval
   loop belongs to the old workflow. The new candidate preserves local ownership
   without importing that approval loop for already authorized edits.

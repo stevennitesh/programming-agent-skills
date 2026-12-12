@@ -1,69 +1,64 @@
 ---
 name: change-review
-description: Review a selected diff, branch, PR, or working-tree candidate for introduced or worsened problems. Exclude whole-codebase audits.
+description: Review a diff, branch, PR or local changes for regressions, unmet requirements and concrete maintainability problems. Assess supplied review findings and proposed repairs. Exclude whole-codebase audits and PR delivery.
 ---
 
 # Change review
 
-Assess the selected change against accepted requirements, supported behavior, and
-repository guidance. Choose the investigation and verification needed to return
-actionable findings, the reviewed candidate, and material coverage limits.
+For review alone, return an assessment and leave the change untouched.
+When repairs are authorized, respect who may edit the change and carry
+the work through verification of the updated version. A verdict grants no
+permission to publish, merge, deploy or accept risk.
 
-Review-only work authorizes assessment. For authorized review-and-fix work,
-continue into supported repairs under the execution owner's custody rules.
-A verdict grants no publication, merge, deployment, or risk-acceptance authority.
+## Establish what to review
 
-## Establish the candidate
+Identify the selected change and comparison. For a branch or PR, establish
+the actual base and head. For a working tree, include staged, unstaged and
+relevant untracked files unless the user narrowed the scope. Distinguish
+an empty change from a comparison you couldn't establish.
 
-Resolve the user's target and comparison, including actual base and head for a
-branch or PR. For working-tree review, include staged, unstaged, and applicable
-untracked content. An empty selection means there is no change to review.
-Capture mutable inputs or hold review custody, bind evidence to that candidate,
-and recheck identity before concluding. If it moves, identify what needs re-review.
+Capture the inputs or keep the reviewed version stable. Recheck before
+concluding. If the target moves, identify which conclusions still apply
+and refresh affected evidence before claiming coverage of the new version.
 
-A finding identifies a supported obligation and a problem the candidate
-introduces, worsens, or leaves unsatisfied. Give the reachable trigger, evidence,
-consequence, and proportionate correction or proof request. Use
-[Finding standards](references/finding-standards.md) when admission, priority,
-or required proof is unclear, or for a formal gate. Use
-[audit-codebase](../audit-codebase/SKILL.md) for issues independent of the candidate.
+## Test each finding
 
-## Review the change in the codebase
+Check both what the change does and whether it fulfills the request. Trace
+affected callers, state changes and failure paths as needed. Identify a
+supported requirement the change misses or a problem it introduces or
+worsens. For broader improvement discovery, use
+[audit-codebase](../audit-codebase/SKILL.md).
 
-Use the request and supported behavior to establish what the change should do.
-Follow affected entry points, callers, state transitions, and failure paths as
-far as needed to judge that behavior. Check whether an existing owner already
-supplies the rule, data, or operation. Flag duplication when it creates a concrete
-risk of divergent behavior, unnecessary execution, or maintenance cost.
+**What would make this finding wrong?** Check relevant guards, reachable
+inputs, caller guarantees and contrary evidence. Omit disproved suspicions
+from new findings. For supplied feedback, explain why a claim fails.
+For duplication or design concerns, show the actual cost or risk of divergence.
 
-For consequential behavior, judge whether existing or changed tests would catch
-a plausible regression through the affected mechanism. Choose the depth and
-evidence that fit the risk.
+For consequential behavior, identify a plausible regression and check
+whether existing tests would catch it. When requesting a test, explain
+what it would detect that existing checks miss. Separate demonstrated
+defects, missing required evidence and optional improvements.
 
-## Choose the needed branches
+## When relevant
 
-Review directly when that is sufficient. For independent or multiple-reviewer
-assessment, read [Independent review](references/independent-review.md). The lead
-chooses the arrangement for difficulty, isolation, coverage, and budget, honoring
-user requirements and the active model policy; size alone does not require
-delegation. The lead retains final acceptance.
-
-Read [Impact analysis](references/impact-analysis.md) for requested blast radius,
-changes to shared validation, persisted-input acceptance, or supported
-compatibility. Use it when a consequential assumption needs evidence beyond
-the direct callers.
-
-Read [Review feedback](references/review-feedback.md) for supplied findings,
-repair reviews, or a requested bounded review-and-repair loop.
+- For supplied findings, review of a repair or a bounded review and repair
+  loop, use [Review feedback](references/review-feedback.md).
+- For requested blast radius, shared validation, changes to accepted stored
+  inputs, compatibility or assumptions beyond direct callers, use
+  [Impact analysis](references/impact-analysis.md).
+- When the evidence, priority or required proof is unclear, or a formal gate
+  applies, use [Finding standards](references/finding-standards.md).
+- Review directly when sufficient. For independent review or multiple
+  reviewers, use [Independent review](references/independent-review.md).
 
 ## Return the assessment
 
-Order findings by priority with precise, clickable locations, the affected
-workflow, consequence, and decisive evidence. Identify the candidate and comparison,
-material coverage, verification, and limits using the caller's schema or a concise
-readable format. If none qualify, say "No actionable findings" while making any
-incomplete required coverage explicit. Keep optional suggestions separate.
-Include a gate verdict only when requested or required.
+Order findings by priority. Give a precise clickable location, reachable
+trigger, evidence, consequence and proportionate correction or proof request.
+Identify the version and comparison, checks performed and important gaps.
+Use the caller's format when specified. If no findings qualify, say
+"No actionable findings" and identify any incomplete required coverage.
+Give a gate verdict only when requested or required.
 
-For authorized [PR delivery](../pr-delivery/SKILL.md), hand off the reviewed
-candidate, decisive checks, and unresolved findings or coverage limits.
+For authorized [PR delivery](../pr-delivery/SKILL.md), pass along the reviewed
+version, decisive checks, open findings and limits.

@@ -1,37 +1,33 @@
 # Final review
 
-Use before this workflow opens an authorized PR, or when the user requests this
-review method. [Change review](../../change-review/SKILL.md) owns candidate
-evidence, findings, independence, correction review, and any requested gate
-decision.
+Use before opening an authorized PR under Ultra routing or when the user
+requests this method. Honor the user's review arrangement.
 
 ## Start with one independent review
 
 Run relevant deterministic checks first. Give a fresh, read-only reviewer
-independent of implementation and integration the fixed candidate and base,
-accepted behavior, relevant contracts, check results, and known evidence gaps.
-Keep the initial assessment independent of the author's verdict. Use the Sol
-route in [Shared model routing](../../controlled-delegation/references/model-policy.md)
-by default, subject to the user's requested review arrangement.
+the candidate and base. Default to the Sol review route in
+[Shared model routing](../../controlled-delegation/references/model-policy.md).
+Follow [Change review](../../change-review/SKILL.md) for independence, findings
+and repair verification. For follow-ups, compare repairs against the version
+the reviewer last saw and revisit open findings.
 
 ## Scope a second review to the risk
 
-After handling initial findings, add a fresh, independent Astra review when a
-credible consequential failure or unresolved design question merits separate
-scrutiny. Name the question and the evidence a second reviewer can add. For
-example, ask whether a checkout replacement after the final status check can
-still reach removal. Give Astra the delivery candidate and focus the pass on
-that risk.
+After addressing initial findings, involve Astra only when a credible risk of
+consequential failure or an unresolved design question merits a second review.
+Choose a fresh reviewer independent of the design, implementation and integration
+under review. Give them the updated candidate, a specific question and the
+evidence to look for. For example, can a checkout replaced after the final
+status check still reach removal?
 
 ## Finish on the delivery candidate
 
-The lead assesses findings and verifies repairs. Reuse the same reviewer for
-scoped corrections while they remain independent. Refresh the coverage the
-changes affected. Use a fresh reviewer when independence is lost or a material
-change makes the earlier review scope insufficient. Widen the review to cover
-material gaps in the final candidate.
+Immediately before opening the PR through [pr-delivery](../../pr-delivery/SKILL.md),
+confirm that the review covers the intended head and base. If either changed,
+refresh affected checks and review coverage. Use a fresh reviewer if a material
+change exceeds the original review scope.
 
-Report the final candidate, review coverage, decisive checks, and limits.
-Missing required coverage stays incomplete. Complete the required review
-before opening an authorized PR through [pr-delivery](../../pr-delivery/SKILL.md).
-The lead retains final acceptance within the authority granted.
+Report the final candidate, coverage, decisive checks and limits. If a required
+reviewer is unavailable or required coverage is incomplete, identify the gap
+and leave the PR unopened. The lead retains final acceptance.

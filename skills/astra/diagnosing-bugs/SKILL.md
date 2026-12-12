@@ -1,59 +1,52 @@
 ---
 name: diagnosing-bugs
-description: Find the causal mechanism of a difficult or intermittent failure. Exclude obvious local fixes and open-ended optimization.
+description: Investigate difficult, intermittent or environment-specific failures, flaky tests and performance regressions. Establish the cause and verify authorized repairs. Exclude obvious local fixes, routine verification and open-ended optimization.
 ---
 
 # Diagnosing bugs
 
-Explain an existing failure with a supported causal mechanism. Diagnosis alone
-returns that explanation or unresolved alternatives; an authorized fix must address
-the cause and verify required behavior. If expected behavior is unsettled, use
-[shape-work](../shape-work/SKILL.md) rather than treating current output as policy.
+Explain why the failure occurs under the reported conditions. For diagnosis
+alone, leave the product unchanged. If expected behavior is unsettled, identify
+the open decision. [Shape-work](../shape-work/SKILL.md) covers requests to
+settle it.
 
-## Establish the failure and discriminate causes
+## Identify the failure and test explanations
 
-Identify expected versus actual behavior, symptom, and exposing conditions. Keep
-the failure distinct from nearby setup errors. A characterization records what
-happens, not what should happen. Use a faithful feedback loop; attributable
-production evidence may suffice without a local reproducer.
+Compare actual behavior with the governing requirement. Separate the reported
+failure from setup errors. Preserve evidence before retries or state changes.
+Collect only what matters and redact credentials, authorization headers and
+private data from diagnostic artifacts and reports.
 
-Trace the earliest evidenced divergence and how it produces the symptom. Form a
-falsifiable explanation with predicted observations. Prefer the lowest-cost
-observation that could rule out a credible cause or change the next decision.
-If existing evidence cannot distinguish the alternatives, use a targeted probe
-or reversible intervention within authority.
+Trace the first confirmed departure from expected behavior to the symptom.
+Consider the product, the test, the environment and their interactions.
+What observation would rule out the leading explanation? Compare with a
+working case or use a targeted, reversible probe within authority if the
+evidence is inconclusive. Production traces tied to the affected operation
+can suffice when local reproduction is unsafe or impractical.
 
-Use the relevant [Investigation methods](references/investigation-methods.md) for
-runtime inspection, controlled experiments, intermittency, cross-system failures,
-history/reduction, stalled investigations, or performance regressions. Verify that
-instrumentation reaches the path and could observe the event. Establish whether it
-changes or suppresses the failure and account for that effect before interpreting
-observations. A reduced case must preserve the original mechanism.
+Use [Investigation methods](references/investigation-methods.md) for
+reproduction and instrumentation, intermittent or asynchronous failures,
+cross-system or environment differences, regressions and stalled investigations.
 
-Allow contributing causes when supported. If attempts stop adding information,
-challenge the premise, classifier, or instrument rather than repeating variations.
-Retain rejected explanations when needed to avoid repeating a long investigation.
+## Repair and verify
 
-## Repair and verify within authority
+When a fix is authorized, correct the cause where the rule is enforced and
+update affected callers. Inspect other callers that share the mechanism
+before claiming a broader fix. Label a retry, guard or fallback as mitigation
+if it only hides the symptom or leaves corrupt state upstream.
 
-For diagnosis alone, retain no product change. For a requested fix, repair the
-violated rule's owner and affected callers. Before claiming a failure class fixed,
-inspect sibling callers sharing the mechanism. A guard, retry, fallback, or
-suppression may be a mitigation without explaining upstream corruption or restoring
-the required outcome; label that distinction.
+When practical, verify the repair through the original workflow using the
+same focused check before and after the fix under comparable conditions.
+For rare failures, a controlled replay may suffice. If the check itself
+changed, try it on a known failing case or confirm the outcome independently.
+Keep regression coverage that protects the behavior or satisfies project policy.
 
-Add or update regression evidence when it protects the real failure or policy
-requires it. When practical, use the same focused check to expose the original
-failure before the fix and verify the required outcome afterward under comparable
-conditions. Use the original workflow when available. Captured evidence or
-controlled replay can support verification of rare failures. Report limits from
-sampling and from any part of the original mechanism the check bypasses.
+Follow the repository's isolation rules. Clean up temporary probes and
+resources, preserve requested evidence and report anything left behind.
+Repeat decisive checks if removing a probe could affect the result.
 
-Use repository scratch/isolation rules. Remove or account for diagnostic
-instrumentation and resources, preserve requested reproducers/evidence, and repeat
-decisive checks when removing instrumentation could change behavior.
-
-Return the cause or precise remaining alternatives, decisive evidence, requested
-repair, verification, and limits. If unresolved, distinguish established or ruled-out
-facts from plausible causes, identify the next deciding observation and its blocker,
-and continue useful authorized checks rather than stopping at a proposed probe.
+Report the cause, supporting evidence, any repair and what verification
+established. State limits from sampling or replay. Continue while authorized
+checks could resolve the uncertainty. If blocked, explain what remains
+plausible and what you ruled out. Name the observation that would distinguish
+the alternatives and why you couldn't obtain it.

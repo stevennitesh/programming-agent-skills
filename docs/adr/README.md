@@ -8,8 +8,8 @@ prerequisite for ordinary work.
 | Current pack composition and rationale | [Astra design brief](../astra/design-brief.md) |
 | Repository purpose, source boundaries, or terminology | [CONTEXT.md](../../CONTEXT.md) |
 | Whether an older decision still governs Astra | [ADR-0018: applicability](0018-astra-composition-and-decision-applicability.md), then only the relevant predecessor |
-| A skill's execution procedure | Its entry point under [skills/astra](../../skills/astra/) |
-| A requested legacy campaign or epoch | [Legacy methods index](../synthesis/methods/README.md) |
+| A skill's execution procedure | Its entry point under [Astra](../../skills/astra/) or [Extras](../../skills/extra/) |
+| Historical packages and tools | [Legacy source guide](../agents/legacy-pack-context.md) |
 
 ## Historical lookup
 

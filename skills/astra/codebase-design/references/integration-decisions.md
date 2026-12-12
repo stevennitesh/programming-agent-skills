@@ -1,74 +1,59 @@
 # Integration decisions
 
-Read only the section that can change the design decision. Return the
-resulting ownership or guarantee to the calling work; this reference does not
-start implementation or a broader audit. For design-only work, establish what
-available evidence supports and identify any verification still needed. Run
-experiments or implementation checks only within the authorized scope.
+Use the sections that could change the decision. Identify which guarantees
+the evidence supports and which still need verification. Stay within the
+original request.
 
-## State crosses owners or processes
+## Shared state and caches
 
-Identify authoritative state and every writer that can invalidate the required
-guarantee. Define completion from the caller's perspective and check whether the
-proposed owner can enforce it through the real transaction, synchronization, or
-remote protocol.
+Find the authoritative state and every writer that can affect the guarantee.
+Define completion from the caller's perspective. Check what the actual
+transaction, synchronization or remote protocol can enforce. Choose a
+representation based on real access patterns, scale and consistency needs.
 
-When local state and external acknowledgement can disagree, define how callers
-distinguish pending, completed, failed, and uncertain work and how uncertainty is
-reconciled. Add identity, retry, deduplication, or compensation only when the
-required behavior needs it. Naming a coordinator does not create atomicity across
-systems, and retrying does not prove the first attempt had no effect.
+If a remote write succeeds but its acknowledgement is lost, how can the
+caller discover the outcome before retrying? Distinguish an uncertain result
+from pending, failed or completed work. Use identifiers, deduplication or
+compensating actions only where the workflow requires them. A coordinator
+alone cannot make independent writes atomic.
 
-For caches or derived views, establish acceptable lag and which decisions must
-consult the authoritative owner. A convenient presentation value must not silently
-become an authorization or concurrency authority.
+For caches and derived views, decide how stale a value may be. Identify
+which decisions, especially permission checks and concurrent updates,
+must consult the authoritative source.
 
 ## Access crosses a trust boundary
 
-Identify the caller identity, protected operation or data, and the owner that
-actually enforces permission. Trace allowed and forbidden cases through the real
-entry path using evidence appropriate to the request; a check in a bypassable
-caller does not enforce the boundary.
+Identify the caller, protected operation or data and where permission is
+enforced. Trace an allowed and a forbidden case through the actual entry
+path. A valid request can still be unauthorized. A check in an optional
+caller leaves other paths unprotected.
 
-Keep validity and authorization distinct. Resolve only the access guarantee that
-affects this design rather than expanding into a general security audit.
+## External interfaces and dependencies
 
-## A dependency changes the interface
+Separate domain policy from vendor or transport details when they change
+for different reasons. Expose the errors, resource lifetimes and controls
+callers need. Keep vendor formats and configuration with the code that
+translates them.
 
-Keep domain policy separate from transport or vendor translation when they change
-for different reasons. Expose the errors, resource lifetime, and controls callers
-genuinely need while hiding dependency-owned representation and configuration.
+An adapter can earn its place by isolating vendor behavior even when there
+is only one implementation. Avoid widening a public interface solely to
+accommodate a test double.
 
-A seam earns its place through real variation, an external boundary, distinct
-ownership, or meaningful policy it hides. A single implementation can justify a
-seam; a fake created only to satisfy the abstraction is not evidence that the
-seam is useful.
+An in-memory substitute can exercise application policy. If the decision
+depends on database isolation or durable recovery, check that property with
+the actual storage system when authorized. Otherwise report the evidence gap.
 
-Use substitutes only for properties they can establish. An in-memory substitute,
-for example, may exercise application policy without proving database isolation or
-durable recovery. Use a direct boundary check or prototype for the property that
-actually drives the decision. Do not widen a public interface solely for testing
-convenience.
+## Replacement, migration and stored data
 
-## An implementation, contract, or stored representation must change
+Identify the new owner, how callers and data will move, and which code,
+configuration, tests and guidance can retire afterward. Check for consumers
+that a symbol search can miss, such as configured entry points, background
+workers, saved records and independently deployed clients.
 
-For replacement or consolidation, identify the intended owner, affected callers,
-and code, configuration, tests, or guidance displaced by the change. Include the
-caller transition and retirement obligations in the implementable decision.
-Distinguish supported consumers and necessary overlap from abandoned paths;
-absence of direct symbol references alone does not establish that code is unused.
+When everything can move together, prefer one supported contract. If a real
+consumer requires overlap, specify which old and new readers and writers
+must work together. Give temporary compatibility a removal condition.
 
-When compatibility or stored data constrains the change, identify real consumers
-that cannot move atomically, such as persisted records, old clients, background
-workers, or independently deployed services. Distinguish a current compatibility
-obligation from hypothetical future compatibility.
-
-Define the supported transition and any allowed old/new reader-writer
-combinations. When stored data needs conversion, decide when conversion happens
-and how concurrent writes affect it.
-
-Explain why any superseded path must remain and give temporary overlap a removal
-condition. Compatibility can justify a retained path; keeping it merely in case
-does not complete a replacement. Make rollback limits part of the decision when
-newly written data or external effects cannot be safely read or undone by the
-previous version.
+For data conversion, decide when it happens and how to handle concurrent
+writes. Identify where rollback stops being safe, such as when an older
+version cannot read new records or undo an external effect.

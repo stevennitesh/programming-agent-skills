@@ -1,66 +1,64 @@
 ---
 name: prototype
-description: Run a bounded experiment to resolve a design, integration, interaction, or performance uncertainty. Exclude root-cause debugging and sustained optimization.
+description: Run a focused experiment or interactive demonstration to resolve uncertainty about feasibility, behavior, integration or performance. Exclude routine verification, root-cause diagnosis and sustained optimization.
 ---
 
 # Prototype
 
-Resolve a bounded uncertainty with a new observation. Reuse existing evidence
-when it already decides the question. Use [diagnosing-bugs](../diagnosing-bugs/SKILL.md)
-for an existing failure's cause and [hillclimb](../hillclimb/SKILL.md) for sustained
-measured improvement. A prototype may still need several runs or revisions.
+Run the smallest experiment that can settle a decision. Reuse existing
+evidence if it already answers the question. Use
+[diagnosing-bugs](../diagnosing-bugs/SKILL.md) to explain an existing
+failure and [hillclimb](../hillclimb/SKILL.md) for sustained optimization.
 
-## Frame faithful evidence
+## Decide what would change the answer
 
-State the uncertainty, affected decision, and observation that distinguishes
-credible outcomes. Set consequential comparison conditions or success criteria
-before the decisive run, including a limitation case when happy-path behavior
-cannot decide. Do not use an experiment to settle a user-owned product preference.
+Name the uncertainty, the decision it affects and the observation that
+would distinguish the outcomes. Set the relevant conditions and success
+criteria before the decisive run. Include a failure or recovery case when
+that could change the choice. Leave product preferences to the user.
 
-If the approach is open, identify materially different candidates and build the
-smallest runnable versions that could change the choice. Use current behavior
-as a baseline when it helps, compare under the same relevant conditions, and
-drop candidates the evidence rules out. A single probe can settle a narrow question.
+A single check may suffice. When comparing approaches, try materially
+different options under equivalent conditions. Include current behavior as
+a baseline when useful. Simplify the setup while preserving the property
+under test. For state changes, integrations, visual interactions or variable
+measurements, use the relevant section of [Evidence methods](references/evidence-methods.md).
 
-Use the cheapest surface that preserves the deciding mechanism. Simplify incidental
-infrastructure and polish, not concurrency, persistence, interaction, or another
-property being tested. Read the relevant [Evidence methods](references/evidence-methods.md)
-section for state/logic/integration, visual interaction, or variable measurements.
-Substitutes prove only properties they preserve, not production readiness.
+## Run and check the experiment
 
-## Run and adapt
+Use the repository's scratch area or an authorized temporary location.
+Use an isolated checkout or development target when the real layout,
+runtime or stored state matters. Check where writes actually go. Local
+files can still point to a shared database or service.
 
-Use the repository's disposable workspace for standalone experiments, such as
-`.tmp/prototype/<name>` in a repo that uses `.tmp`. Choose an authorized temporary
-location if the repo has no convention. Use an isolated checkout or development
-target when the experiment needs the real repo layout, runtime, or persistent
-state. A local path does not isolate a shared database or service. Account for
-created files, processes, and other resources and preserve unrelated work.
+Exercise the behavior and confirm the check can detect what matters.
+If a false positive is plausible, try a safe case that should fail or
+verify the outcome independently. For example, a job may finish naturally
+after a cancellation request. Check how the job ended.
 
-Exercise the actual behavior and verify the instrument reaches the mechanism and
-exposes the deciding observation. Repair ordinary setup or instrumentation within
-scope and continue; a broken instrument does not disprove the approach. If faithful
-evidence remains unavailable, state the gap and bound substitute-based claims.
+Separate automatic behavior from retries, fallbacks and manual intervention.
+If a manual stop lets a session resume, that demonstrates recovery. Automatic
+cancellation still needs its own evidence.
 
-Use exploratory runs, comparisons, or revised instruments as needed. Make question
-or criterion changes explicit and distinguish exploratory evidence from proof of
-the revised conclusion. Stop when answered, genuinely blocked, or further effort
-cannot justify its decision value. Do not expand into production work to obtain
-a favorable result.
+Repair ordinary setup or measurement failures within scope and retry.
+If the check never reached the behavior, report that gap and leave the
+outcome open. If the question or success criteria change, say so and
+collect fresh evidence for the revised claim. Stop when the answer is
+clear, more work is unlikely to change the decision or progress is blocked.
 
-## Return and continue within scope
+## Use the result
 
-Use the observation, conditions, substitutions, and conclusion or exact gap in
-the active task. Include the result in that task's normal response when it changes
-the decision or exposes a material limitation. Give a standalone prototype reply,
-demo, or replay command only when requested. When showing how an approach works,
-choose the shortest useful example of its actual behavior.
+Explain what happened, under which conditions and how the result affects
+the decision. Limit claims about simulated components to the properties
+the simulation preserved. If inconclusive, name the smallest observation
+that would settle the question and what prevents obtaining it.
 
-Preserve reproduction detail when future use needs it. Account for resources,
-stop or explicitly retain created services and processes, preserve requested
-artifacts, and safely remove other disposable material. Identify blocked deliverables.
+Include material findings in the current task's response. Deliver requested
+demos or replay instructions and identify any missing deliverables. Preserve
+requested artifacts and needed reproduction details. Stop processes and
+services you started unless they need to stay available for the user.
+Identify anything left running. Remove only your disposable material.
 
-Prototype code remains evidence until the calling work evaluates production
-ownership, quality, and integration. Resume already-authorized implementation when
-the result unblocks it; a prototype-only request ends with the result and grants
-no wider production or external effects.
+A prototype-only request ends with the result. Resume already authorized
+implementation when unblocked. Before reusing experimental code in production,
+evaluate its ownership, quality and integration. The experiment grants no
+additional authority for external effects.

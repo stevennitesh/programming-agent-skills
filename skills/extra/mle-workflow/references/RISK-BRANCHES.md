@@ -1,8 +1,10 @@
 # Risk and Exposure Branches
 
-Read only the branches activated by observed project facts. Record the trigger,
-owner, governing source, required controls, evidence, and unresolved residual
-risk. Do not infer consent, legal applicability, risk tolerance, or approval.
+Choose controls from observed exposure. Identify the owner, governing source,
+evidence and residual risk. Never infer consent, legal applicability, risk
+tolerance or approval. In a review, assess existing controls and recommend
+missing ones. Performing an exercise or changing a live control requires
+authority for that action.
 
 ## Sensitive or regulated data
 
@@ -84,9 +86,9 @@ parties, failure costs, governing obligations, and available lawful evidence.
 
 Activate controls by capability, not by the label "GenAI":
 
-- The composed-AI branch owns behavior identity, retrieval and memory
-  contracts, grader validity, tool state, human controls, injection trust-flow
-  proof, and inference economics. Add only the matching exposure controls here.
+- Use [hosted and composed AI](COMPOSED-AI.md) for behavior identity,
+  retrieval, memory, graders, tools, oversight, instruction boundaries and
+  inference economics. Add only the matching exposure controls here.
 - **Fine-tuning or learned adaptation:** test training-data poisoning,
   circumvention, regression, and update identity.
 - **Open or externally sourced weights:** apply acquired-component and

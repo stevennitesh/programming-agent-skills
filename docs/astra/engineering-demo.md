@@ -6,7 +6,7 @@ of an AI-generated implementation.
 
 ## Preserve an edited skill during an update
 
-The [modified-copy regression](../../tests/test_install_skills.py#L1207-L1227)
+The [modified-copy regression](../../tests/test_install_skills.py#L1107-L1125)
 creates a source skill called `alpha`, installs version `v1`, then changes its
 installed content to `personal change`. The source advances to `v2`.
 
@@ -17,7 +17,7 @@ This prevents a managed update from silently discarding an edited installed copy
 
 ## Recover after a committed update
 
-The [committed-cleanup regression](../../tests/test_install_skills.py#L558-L596)
+The [committed-cleanup regression](../../tests/test_install_skills.py#L532-L571)
 updates `alpha` to `v2` and injects a failure while clearing operation claims.
 The retained transaction reports `committed`, and the installed skill is already
 `v2`. Recovery returns `cleared-commit`, retains `v2`, and removes the transaction.
@@ -25,15 +25,14 @@ It distinguishes failed cleanup from an update that must be rolled back.
 
 ## Keep ignored artifacts during worktree cleanup
 
-The [worktree regression](../../tests/test_lane_worktree.py#L175-L246)
+The [worktree regression](../../tests/test_lane_worktree.py#L193-L264)
 creates an isolated Git worktree, then places `worker.cache` and a pytest cache
 inside it. Git reports a clean worktree because the files are ignored. The helper
 nevertheless reports them in `ignored_entries` and refuses cleanup with
 `ignored artifacts present`. The test verifies that `worker.cache` survives.
 
-This check covers both the current Astra helper and the retained custom helper.
-The helper reports mechanical eligibility; the caller still establishes that
-no agent is actively using the worktree.
+The Astra helper checks the worktree contents. The caller still establishes
+whether an agent is using the worktree before cleanup.
 
 ## Reproduce these controlled examples
 

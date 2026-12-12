@@ -1,19 +1,20 @@
 # Contributing
 
-Contributions should improve the current Astra pack without turning ordinary
-coding into a mandatory workflow.
+For a skill change, describe a request that would benefit and the decision or
+result that would change. Simplifying a workflow or consolidating two skills
+can be as useful as adding a capability.
 
 ## Start here
 
 Start with [AGENTS.md](AGENTS.md) for repository commands and constraints.
-[CONTEXT.md](CONTEXT.md) identifies source ownership and historical boundaries;
-the [Astra design brief](docs/astra/design-brief.md) governs changes to skill
-composition, discovery, or behavior.
+[CONTEXT.md](CONTEXT.md) identifies source ownership and historical boundaries.
+To reassess an existing skill, use the [one-skill audit and prompt](docs/astra/skill-audit.md).
+For a focused edit, use the [design criteria](docs/astra/design-brief.md#what-earns-a-place)
+and check the affected [selection examples](docs/astra/selection-examples.md).
 
-The managed source is `skills/astra/`. `skills/custom/`,
-`skills/experimental/`, archived records, and legacy epoch machinery are
-historical or explicitly selected compatibility surfaces; do not use them as
-current Astra authority.
+Maintain managed skills in `skills/astra/` and optional packages in
+`skills/extra/`. Validation covers both. Installation defaults to Astra.
+[Install an Extra](INSTALLATION.md#install-one-extra) by name.
 
 ## Development setup
 
@@ -36,8 +37,13 @@ python -m scripts.pytest_focused
 python -m scripts.validate_skills --public
 ```
 
+Public validation includes new, untracked files in the active scan and checks
+that links in current guides and skills can survive a clean checkout. Use
+`--public -v` to compare the Git index with files present in the working tree.
+Include any required new files when staging the change.
+
 Run the full suite when the change affects shared helpers, installation,
-transactions, legacy compatibility, or broad repository contracts:
+transactions, manifest migration, or broad repository contracts:
 
 ```sh
 python -m pytest -n 0

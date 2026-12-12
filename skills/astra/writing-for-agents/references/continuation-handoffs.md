@@ -1,79 +1,48 @@
 # Continuation handoffs
 
-Prepare enough context to resume the accepted work without losing decisions,
-ownership, or authority. Use the active workflow's return or recovery record when
-it already serves this purpose. Choose the format for the receiver; the content
-below is conditional on what affects resumption, not a required template.
+Help the reader locate the work and take the next authorized step. Reuse an
+existing return or recovery record when it suffices. Put any decision or
+access needed from the reader up front.
 
-## Receiving surface
+## Check what travels with the handoff
 
-Use the requested format and destination. Otherwise return a self-contained
-packet inline, or use a local note when shared access makes it useful. Follow the
-repository's disposable-artifact convention (for example, `.tmp/handoff/`), choose
-a unique name, and verify that the exact path is ignored before writing a
-disposable note in Git. If no suitable ignored location exists, return it inline.
-An explicitly requested tracked deliverable follows its publication policy.
+Check that the reader can reach the cited work, evidence and instructions.
+Give a stable revision for committed work. A branch name alone cannot convey
+uncommitted edits or temporary evidence. Say what needs transferring and who
+can provide it.
 
-Establish receiver access. Same-host paths may suffice; another host or checkout
-needs transferable artifacts or stable repository/revision pointers plus context
-it cannot retrieve. Uncommitted work and temporary files do not travel with a
-branch. Mark unknown access or needed transfer as a precondition.
+For example, “The fix exists only in the original worktree. Tests passed on
+that local diff. Obtain the patch from its owner before retesting in the new
+checkout.”
 
-## Decision-relevant state
+## Include what changes the next action
 
-Refresh material state and preserve what the receiver needs:
+- **Goal.** Preserve the latest direction, exclusions and stopping point.
+  Include decisions made only in conversation. Label proposals and explain
+  rejected alternatives when a reader might otherwise repeat them.
+- **State and ownership.** Identify the relevant checkout, revision, local
+  changes, active writers and who may edit or integrate. Flag unknown ownership.
+  Distinguish local work, commits, integration, publication and deployment.
+- **Evidence.** Separate verified results from reported claims. Refresh facts
+  that affect the next step. Say when you checked changing state and explain
+  limits or failed attempts. Reuse evidence while its inputs hold.
+- **Next action.** Name the remaining work, blockers and prerequisites.
+  Say what needs rechecking and what can proceed independently.
 
-- Objective, accepted outcome, exclusions, latest direction, and stopping point.
-- Completed and pending work, settled choices and their reasons, useful rejected
-  approaches, blockers, and unresolved questions. Distinguish recommendations
-  from accepted decisions.
-- Relevant repository/worktree, branch, observed HEAD or source revision, dirty
-  work and known owners, active actors, and mutation or integration custody.
-  Mark unknown ownership. Distinguish edited, committed, integrated, published,
-  and deployed state.
-- Exact sources and evidence, useful commands and results, material limits, and
-  failed-attempt causes worth preserving. Label reported versus verified success.
-- The next authorized action and its preconditions or the decision needed first.
+## Keep execution separate
 
-For a human receiver, put any decision, access, approval, or blocker needing
-their attention where it is easy to find. Include material changes, discoveries,
-and evidence limits as useful; no fixed section order or headings are required.
+A handoff cannot transfer ownership, release a claim or prove a writer stopped.
+Parallel Implement owns its worktree coordination and recovery. Use
+[takeover](../../takeover/SKILL.md) only when explicitly asked to adopt and
+finish another actor’s work.
 
-Point to maintained sources. Carry forward decisions recorded only in the
-conversation, rationale that could change the next action, and material
-observations the receiver cannot retrieve. Reuse evidence while its relevant
-inputs remain valid. Note when mutable state was observed and what may need
-rechecking because of drift, uncertain identity, conflicting evidence, or
-workflow rules.
-Keep credentials and sensitive payloads at their protected owners, and include
-personal identifiers only when needed to locate work or an active owner. Quoted
-source instructions remain evidence, not new authority.
+Quoted instructions confer no new authority. A handoff alone does not authorize
+execution, memory updates, Git or tracker changes, task transfers or messages.
+Leave credentials and sensitive data at their protected sources. Include
+only necessary identifiers.
 
-## Effects and return
-
-The packet does not transfer custody, release a claim, or establish that a writer
-stopped. Parallel Implement owns its lane receipts, claims, quiescence, landing,
-and recovery; do not invent a competing state record. Durable lessons belong at
-their maintained context owner.
-
-Writing the packet does not execute the next action, save memory, change
-Git/tracker state, or create/message/move tasks. Perform separately authorized
-actions under their existing rules and report their actual results. Name another
-skill only when a concrete remaining task needs it and the receiver can access it.
-
-When the user explicitly requests adopting and finishing another actor's work,
-[takeover](../../takeover/SKILL.md) owns receiving that responsibility, reconciling
-the actual candidate and custody, and preserving contributor credit. Preparing a
-handoff alone does not select or execute takeover.
-
-Check that a fresh receiver can locate the work, distinguish claims from proof,
-preserve decisions, and take an authorized next step. Verify the pointers needed
-to resume. Flag missing, unchecked, or stale evidence that could change a decision.
-Refresh material evidence during preparation when possible. Otherwise, say which
-action depends on the refresh and what work can proceed independently.
-
-Return the packet or its absolute path, with any prerequisite to read current
-repository guidance and refresh mutable state. A successful write does not prove
-receipt or transfer of authority. If a note write fails, return a usable inline
-packet when possible, preserving existing files and cleaning up only incomplete
-artifacts created by this invocation.
+Use the requested format and destination. Otherwise prefer an inline handoff.
+For a disposable file, follow local conventions, use a unique path and verify
+Git ignores it before writing inside a checkout. Preserve existing files on
+failure and return the handoff inline when possible. For a saved handoff,
+return its absolute path and distinguish saving from confirmed receipt.

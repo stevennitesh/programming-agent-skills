@@ -4,6 +4,7 @@
 __pycache__/
 *.py[cod]
 .scratch/
+/captures/
 .diagram-design
 
 # Virtual environments

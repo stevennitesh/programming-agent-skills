@@ -1,78 +1,61 @@
 # Atlas maintenance
 
-Use when resuming a saved atlas, keeping it accurate as authorized fixes land,
-or checking and previewing the report.
-The helper owns deterministic reconciliation and publication; the agent judges
-ownership, changed conclusions, adequate proof, and the requested delivery scope.
-
-If a trusted report in the current format needs an updated renderer, run
-`rebuild-view --repo-root <repo> --report <report.html>`. It validates the
-embedded state and regenerates the HTML through guarded publication. Audit
-records, history, and source observations stay as saved. Check the rebuilt report
-with `check-report`; use `refresh` when you need current source observations.
-
-Use [Prepared work and verification](workflow.md) for stage preparation, atomic
-batch publication, narrow follow-up findings, passing-check carry-forward, and
-gap dispositions. These replace repeated mechanics without prescribing the
-investigation. `status --gaps` shows current uncertainty separately from fixes.
-
 ## Inspect the relevant work
 
-`status` returns counts, a bounded subsystem index, and bounded work rows. Start
-there to find IDs, then filter the selected scope; the index omits evidence and
-source fingerprints. `inspect` defaults to the same
-compact view and adds relevant evidence when a subsystem, candidate, or finding
-is selected. Both observe current source without writing the report.
-Helper responses use `response_version: 2`; manifests remain version 1 and
-report/state use format 6. Compact inspection omits the complete `state` field;
-request `inspect --full` when it is needed.
-Use these public responses and prepared packets rather than private normalization
-functions or guessed envelope fields. A wrapper must preserve a failed command's
-exit and error output before attempting to parse success fields.
-For a copied `$audit-codebase inspect candidate ...` or `inspect finding ...`
-selection, resolve its run and stable ID through filtered inspection. Report the
-relevant changes and outcomes and judge what reassessment, if any, remains needed.
-It does not select that record for another full audit or implementation by itself.
+Use [atlas.py](../scripts/atlas.py) with `status` for IDs and counts. Select a
+subsystem, candidate or finding with `inspect` for evidence. Both observe
+current source without writing the report. Use `refresh` to publish updated
+observations when authorized. A copied inspection command selects the run and
+stable ID for review. Explain what changed, prior outcomes and any need for
+reassessment. Implementation requires separate authority.
 
 ```text
+python <atlas.py> status --repo-root <repo> --report <report.html> --gaps
 python <atlas.py> status --repo-root <repo> --report <report.html> --outstanding
 python <atlas.py> inspect --repo-root <repo> --report <report.html> --candidate <id> --history
 python <atlas.py> inspect --repo-root <repo> --report <report.html> --subsystem <id>
 python <atlas.py> status --repo-root <repo> --report <report.html> --changed-path <path>
 ```
 
-Use `--limit` (default 20, maximum 100) and `--offset` for more rows or history.
-`--outstanding` includes historical targets with unfinished work or requested
-delivery pending. `--history` includes historical IDs and relevant revisions,
-including reviewed ownership changes and requested delivery before and after
-updates for the selected target. `inspect --full` returns the complete retained
-state and cannot be combined with filters. Avoid
-reading the whole HTML or state just to determine outstanding work.
+If a trusted format 6 report needs the current renderer, use
+`rebuild-view --repo-root <repo> --report <report.html>` when writes are
+allowed. It validates the embedded state and regenerates HTML while preserving
+records, history and saved observations. [Check the result](#check-and-preview-the-report).
+For older formats, [start a new map](atlas.md#map).
+
+### Account for the requested scope
+
+- For a whole-repository audit, compare `summary.mapped_subsystems` with
+  `summary.current_audits`. A fresh audit can be partial. Check
+  `summary.coverage` by dimension and inspect owners with missing or changed
+  coverage. Review exclusions and `map_drift` for newly tracked or removed
+  paths. [Reconcile ownership](#reconcile-reviewed-ownership-changes) as needed.
+- Check `--gaps` for remaining questions and [gap decisions](workflow.md#record-evidence-gap-decisions).
+  Use `--outstanding` for unfinished work and pending delivery, including
+  historical targets. `--history` includes prior revisions and ownership changes.
+- Follow each result's more-record indicator with `--offset` and `--limit`
+  (default 20, maximum 100). Use unfiltered `inspect --full` for complete
+  retained state, including original exclusions when needed.
+
+### Trace changes and proof
+
+Wrappers should read public responses (`response_version: 2`) and preserve
+command failures and error output before parsing success fields.
 
 Changed-path filters select records bound to that path or directory. Inspect the
 returned audit, analysis, and outcome source changes to establish what changed.
-Path and subsystem selections also return bounded `subsystems` observations,
-including mapped or audited scopes with no findings or candidates. Work rows and
-subsystem observations have separate totals and more-record indicators; path
-details are bounded by the requested limit. Matching audits remain selectable in
-filtered history.
-Finding inspection returns its originating audit packet and current audit/scope
-observations, including retained systemic findings. These remain separate from
-fix-verification observations.
-For implemented work or changed verification, copied selections lead to
-inspection. Judge which checks or reassessment remain needed before repeating work.
+Path and subsystem selections include owners with no findings or candidates.
+Finding inspection returns the originating audit packet and current observations,
+including retained systemic findings. Assess verification of the fix separately.
 Applicable finding-level proof inputs also make their candidate selectable.
-Outcome evidence and its observations return the latest relevant records up to
-the requested limit, with totals and more-record indicators; path-filtered
-observations retain matching proof inputs. Use history or full state for older detail.
+Outcome evidence shows recent records. Use history for older detail.
+
 Selected inspection bounds source paths separately with `--source-limit` (default
 20) and `--source-offset`. An explicit source limit also controls subsystem
 matching and changed-path observations; when omitted, those observations retain
 their existing `--limit` bound. Source packets retain their digest and path totals;
 `--include-fingerprints` adds the matching fingerprint page when those values are
-needed. `inspect --full` returns complete packets. Map drift separately exposes
-added, removed, and unowned tracked paths. An unchanged prior packet does not prove
-newly added code was audited.
+needed. An unchanged prior packet says nothing about newly added code.
 
 Read `current_completion` and `current_proof_freshness` for the evaluated work
 state. Current proof freshness is `fresh` for sufficient current verification,
@@ -90,16 +73,13 @@ Use `reconcile-map` for additions, deletions, moves, splits, or merges. It retai
 original audits, analyses, findings, source identities, and history; it does not
 reset the run or transfer an old audit's coverage to a new owner.
 
-Map, audit, analysis, reconciliation, and outcome publication use a UTF-8 JSON
-manifest, `--repo-root`, `--report`, and `--manifest`. Use `prepare-audit` for audit
-mechanics rather than assembling them yourself. For other manifests, obtain the
-current `report_sha256` from inspection. Set
-`version: 1` and `expected_report_sha256` to that digest. Use `--validate-only`
-to check without publishing. Successful publication retains writer exclusion,
-atomic replacement, and read-back; inspect state before retrying an uncertain write.
+Prepare a UTF-8 JSON manifest with `expected_report_sha256` from the inspected
+report's `report_sha256` and `observation_identity` from current `inventory`.
+Supply only reviewed changes. Use `--validate-only` to check before publishing.
 
-A reconciliation additionally requires `observation_identity` from current
-`inventory`. Supply only reviewed structural changes:
+```text
+python <atlas.py> reconcile-map --repo-root <repo> --report <report.html> --manifest <changes.json>
+```
 
 ```json
 {
@@ -145,9 +125,11 @@ baseline, preserving the original evidence and source identities.
 
 ## Record fixes and delivery
 
-For an authorized selected set, continue through implementation and relevant
-verification and publish its outcomes together with `record-outcome`. Keep the
-original diagnosis and analysis intact. Each event has a unique `id`, a `target`
+For authorized fixes, implement and verify the selected work. To reuse command
+evidence, [capture or carry a check](workflow.md#capture-or-carry-a-check).
+[Prepare the outcomes](workflow.md#prepare-the-selected-stage) and publish
+them together with `record-outcome`. Keep the original diagnosis and analysis
+intact. Each event has a unique `id`, a `target`
 of `{"kind": "candidate" | "finding", "id": "<stable id>"}`, a `type`, a
 `summary`, and nonempty `evidence`. Events append; corrections use a later event.
 
@@ -160,16 +142,13 @@ of `{"kind": "candidate" | "finding", "id": "<stable id>"}`, a `type`, a
 | `committed` | `reference`: full Git commit ID; records delivery, not fix verification. |
 | `deployed` | `destination` and `reference`: deployed version or evidence reference. |
 
-Obtain source packets using `source-identity --path ...`; include `paths`,
-`sha256`, and the returned `fingerprints`. Implemented and verified packets must
+Keep the prepared `paths`, `sha256` and `fingerprints`. Implemented and verified packets must
 cover current mapped ownership in the target's affected scope, plus any relevant
 external proof inputs. A candidate's scope includes additions established by its
 analysis and every finding bound by a group event; it resolves retired owners
-through their replacements. Ownership added
-after an observation marks that observation changed until new evidence covers it.
-The helper checks the binding; the agent remains responsible
-for what the evidence establishes. A commit or deployment event does not run those
-operations or independently verify the cited evidence.
+through their replacements. Added ownership marks prior observations changed
+until new evidence covers it. Judge what the bound evidence establishes.
+Commit and deployment events only record the cited work.
 
 ```json
 {
@@ -216,20 +195,15 @@ finding outcomes and must collectively cover the candidate's analyzed scope.
 ## Check and preview the report
 
 After publication, run `check-report`. This read-only check validates canonical
-state, relationships, anchors, IDs, and copyable selection commands. It reports
-current ownership coverage and freshness separately: a valid report can contain
-changed evidence or map drift.
-It never claims to have visually inspected the report.
-Its response includes freshness for subsystems, candidates, findings, and outcome
-proof, with observations for changed records. Unchanged observations are omitted;
-use filtered inspection for the relevant evidence or complete history.
+state, relationships, anchors, IDs and copyable selections. Review changed
+records and ownership separately. A valid report can contain stale evidence
+or map drift.
 
-Try the host's supported HTML preview once. Queued is pending; opened is not yet
-visually checked. Ordinary content edits need a check of changed content and its
-links and selections; renderer changes also need layout and relevant interaction
-checks at useful window widths. Stop preview recovery when capability is
-unavailable and retain that limitation. Do not improvise servers or repeat tab
-recovery for an ordinary audit.
+Try the host's supported HTML preview once. Check changed content, links and
+selections visually. For renderer changes also [check layout and interactions](renderer.md)
+at useful widths. A queued or opened tab alone leaves the preview pending.
+If preview is unavailable, record the limitation. Avoid improvised servers
+and repeated tab recovery.
 
 Record observations directly without preparing a preview manifest:
 

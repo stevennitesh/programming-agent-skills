@@ -41,6 +41,45 @@ def test_metadata_only_and_raw_nonadditive_counters(tmp_path):
     assert 'PRIVATE CONTENT' not in json.dumps(result)
 
 
+def turn(turn_id):
+    return {'type': 'turn_context', 'timestamp': 'same-time',
+            'payload': {'turn_id': turn_id, 'model': 'model-' + turn_id, 'effort': 'medium'}}
+
+
+def token_count(info):
+    return {'type': 'event_msg', 'timestamp': 'same-time',
+            'payload': {'type': 'token_count', 'info': info}}
+
+
+@pytest.mark.parametrize('pending', [[], [token_count(None)], [token_count({})]],
+                         ids=['no-event', 'missing-info', 'empty-counters'])
+def test_earlier_usage_stays_with_its_observed_context(tmp_path, pending):
+    path = session(tmp_path, [
+        turn('A'), token_count({'total_token_usage': {'total_tokens': 100}}),
+        turn('B'), *pending,
+    ])
+    result = telemetry.observe(path, THREAD)
+    assert result['status'] == 'partial'
+    assert 'usage_precedes_latest_context' in result['warnings']
+    assert result['context']['turn_id'] == 'B'
+    assert result['usage']['preceding_turn_id'] == 'A'
+    assert result['usage']['counters']['total_token_usage']['total_tokens'] == 100
+
+
+def test_new_counters_replace_an_earlier_snapshot_without_adding_it(tmp_path):
+    path = session(tmp_path, [
+        turn('A'), token_count({'total_token_usage': {'total_tokens': 100}}),
+        turn('B'), token_count(None),
+        token_count({'total_token_usage': {'total_tokens': 160},
+                     'last_token_usage': {'total_tokens': 10}}),
+    ])
+    result = telemetry.observe(path, THREAD)
+    assert result['status'] == 'observed'
+    assert result['usage']['preceding_turn_id'] == 'B'
+    assert result['usage']['counters']['total_token_usage']['total_tokens'] == 160
+    assert result['usage']['counters']['last_token_usage']['total_tokens'] == 10
+
+
 def test_wrong_identity_and_incomplete_record(tmp_path):
     path = session(tmp_path, [], b'{"type": "turn_context"')
     result = telemetry.observe(path, THREAD)
@@ -61,6 +100,7 @@ def test_bounded_tail_does_not_reconstruct_missing_context(tmp_path, monkeypatch
     monkeypatch.setattr(telemetry, 'TAIL_BYTES', 250)
     result = telemetry.observe(path, THREAD)
     assert result['context'] is None
+    assert result['usage']['preceding_turn_id'] is None
     assert result['usage']['counters']['total_token_usage']['total_tokens'] == 5
     assert 'bounded_tail_not_full_history' in result['warnings']
 

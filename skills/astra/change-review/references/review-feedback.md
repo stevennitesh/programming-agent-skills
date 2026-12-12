@@ -1,50 +1,49 @@
 # Review feedback
 
-Read for supplied feedback, repair reviews, or a requested bounded review-and-repair
-loop. Apply [Finding standards](finding-standards.md) to assess each technical claim;
-reviewer preferences do not override accepted behavior. For GitHub feedback
-retrieval or authorized replies and resolutions, use PR delivery's
+Apply [Finding standards](finding-standards.md) to each claim against the
+current version. For GitHub feedback retrieval or authorized replies and
+resolutions, use PR delivery's
 [GitHub review threads](../../pr-delivery/references/github-review-threads.md).
 
-## Reconcile each item
+## Assess the claim and proposed fix separately
 
-Bind the feedback to the actual candidate and check its claimed obligation,
-trigger, and consequence against current code, requirements, and relevant context.
+Keep supplied IDs. Check the requirement, trigger and consequence against
+the current code and, when available, the version the reviewer saw. Explain
+each conclusion.
 
-Classify claimed defects as:
+- **admitted** — the evidence supports an actionable finding.
+- **disproved** — evidence rules out the claim.
+- **unclear** — a material fact or owner decision is missing.
+- **superseded** — a change to the code or governing decision makes the
+  comment inapplicable.
 
-- **admitted:** it satisfies Finding standards;
-- **disproved:** current evidence shows the claimed problem does not apply;
-- **unclear:** a material premise or owner-held decision is missing; or
-- **superseded:** the candidate or governing decision changed so the comment no
-  longer addresses the current state.
+A valid finding can have an unnecessarily complex or incorrect remedy.
+When repairs are authorized, choose the smallest sufficient correction
+that preserves accepted behavior. Reviewers stay read-only while the
+execution owner makes changes. Replies, resolutions, publication, merge
+and risk acceptance each require existing authority.
 
-Preserve supplied finding IDs and track validity separately from whether a fix is
-pending or verified. Explain dispositions from current evidence; a missing prior
-report limits claims about resolving it but permits a clearly labeled fresh review.
+## Verify repairs across versions
 
-When repairs are authorized, make the smallest sufficient supported correction
-and necessary in-scope changes. Distinguish required fixes from optional proposals;
-do not add unrelated cleanup or drop accepted behavior to satisfy a reviewer.
-External replies, resolutions, publication, merge, and risk acceptance require
-their own existing authority. Keep reviewers read-only while the execution owner
-repairs.
+Track validity separately from repair status. Preserve the original ID,
+affected version, decision and decisive evidence across rounds. A later
+report can omit a finding without resolving it. If earlier evidence is
+unavailable, label any fresh review and limit claims about prior fixes.
+
+Verify each correction against the original failure. Review the changed
+code for new problems, revisit open items and refresh any coverage the
+repair invalidates. Use [Impact analysis](impact-analysis.md) for changes
+to ownership, validation, persistence or compatibility. Reuse unaffected
+evidence, including after editorial changes that preserve requirements.
 
 ## Bounded review and repair loops
 
-For an iterative review, choose a round or cost limit proportionate to risk,
-uncertainty, and the user's budget. Associate candidate identities, stable finding
-IDs, dispositions, and decisive evidence with each round; report usage only when
-exposed. Preserve execution custody between assessment and repair.
+Respect the user's budget. If none is set, choose a round or cost limit
+suited to the risk. Report usage only when available. Finish when required
+review is complete, each finding has a supported decision and required
+in-scope repairs are verified.
 
-After a correction, verify affected behavior and review the successor's changes,
-open findings, and expanded impact. Use [Impact analysis](impact-analysis.md) when
-ownership, validation, persistence, or compatibility changes. Retain still-valid
-coverage and useful reviewer context. Editorial changes need new behavioral review
-only when they change an obligation or invalidate evidence.
-
-Finish when applicable review obligations are satisfied and findings have supported
-dispositions. At budget exhaustion, a repeated dispute without new evidence, or an
-unavailable required reviewer, report unresolved items and evidence without calling
-the result approval. Use Finding standards for any requested gate verdict and
-continue independent authorized work where useful.
+If the budget runs out, a dispute repeats without new evidence or a required
+reviewer is unavailable, report outstanding items and limits. None of these
+conditions grants approval. Continue other authorized work where possible
+and use Finding standards for any required gate verdict.

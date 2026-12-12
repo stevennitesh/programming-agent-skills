@@ -1,6 +1,6 @@
 interface:
   display_name: "Test Cleanup"
-  short_description: "Remove low-value tests and streamline useful coverage"
-  default_prompt: "Use $test-cleanup to remove low-value tests, consolidate overlapping coverage, and organize and streamline the selected suite while preserving meaningful regression protection."
+  short_description: "Audit or simplify tests while preserving regression coverage"
+  default_prompt: "Use $test-cleanup to assess the selected tests for redundant coverage and avoidable cost. Explain what protection would remain. If cleanup is requested, apply and verify the supported changes."
 policy:
   allow_implicit_invocation: false

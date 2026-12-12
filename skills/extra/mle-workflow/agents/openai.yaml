@@ -1,7 +1,7 @@
 interface:
-  display_name: "MLE Workflow"
-  short_description: "Scale MLE rigor to purpose and reality"
-  default_prompt: "Use $mle-workflow to align this ML project with its purpose and perform only the explicitly requested operation."
+  display_name: "Machine Learning Engineering"
+  short_description: "Build and evaluate trustworthy ML systems"
+  default_prompt: "Use $mle-workflow to assess or improve this ML system for its intended purpose. Verify the evidence and identify what remains uncertain."
 
 policy:
   allow_implicit_invocation: false

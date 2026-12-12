@@ -13,11 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_lane_worktree import git, repository, run
-
-
-HELPER = Path(__file__).resolve().parents[1] / "skills/astra/parallel-implement/scripts/lane_worktree.py"
-LEGACY = HELPER.parents[3] / "custom/parallel-implement/scripts/lane_worktree.py"
+from test_lane_worktree import HELPER, git, repository, run
 
 
 def call(*args: str):
@@ -25,15 +21,14 @@ def call(*args: str):
     return result.returncode, json.loads(result.stdout)
 
 
-def lane(tmp_path: Path, *, named: bool = False, legacy: bool = False):
+def lane(tmp_path: Path, *, named: bool = False):
     repo, base = repository(tmp_path)
     root = tmp_path / "lanes"
     args = ["prepare", "--repo", str(repo), "--root", str(root), "--base", base, "--name", "one"]
     if named:
         args.extend(["--run", "delivery"])
-    result = run(sys.executable, str(LEGACY if legacy else HELPER), *args)
-    packet = json.loads(result.stdout)
-    assert result.returncode == 0, packet
+    code, packet = call(*args)
+    assert code == 0, packet
     return repo, root, base, packet
 
 
@@ -42,8 +37,16 @@ def target(repo, root, packet):
 
 
 def test_legacy_lane_remains_inspectable_and_preserved(tmp_path):
-    repo, root, base, packet = lane(tmp_path, legacy=True)
+    repo, root, base, packet = lane(tmp_path)
+    # Persist the v1 fields without carrying over any newer checkout identity.
+    fields = (
+        "repository", "worktree", "base", "runtime_root", "temp_root", "cache_root",
+        "pytest_basetemp", "pytest_cache", "lane_manifest", "cleanup_receipt",
+    )
+    legacy = {"schema_version": 1, **{key: packet[key] for key in fields}}
+    Path(packet["lane_manifest"]).write_text(json.dumps(legacy), encoding="utf-8")
     code, inspected = call("inspect", *target(repo, root, packet))
+    assert inspected["manifest"]["schema_version"] == 1
     assert code == 0 and inspected["readiness"]["state"] == "not-recorded"
     assert "predates checkout identity" in inspected["ownership_error"]
     assert not inspected["mechanical"]["resume_or_land_eligible"]
@@ -430,6 +433,42 @@ def test_named_inventory_keeps_all_lanes_and_cleanup_is_repeatable(tmp_path):
     assert code == 1 and Path(packet["worktree"], "new.txt").exists()
 
 
+def test_named_cleanup_uses_recorded_path_for_selection_and_retry(tmp_path):
+    repo, root, base, packet = lane(tmp_path, named=True)
+    worktree = Path(packet["worktree"])
+    run_args = ["--repo", str(repo), "--root", str(root), "--run", "delivery"]
+    cleanup_args = [*run_args, "--integration-head", base]
+    if os.name != "nt":
+        code, result = call("cleanup", *cleanup_args, "--completed", str(worktree.with_name("ONE")))
+        assert code == 1 and "not owned" in result["error"]
+        assert worktree.is_dir()
+        return
+
+    for spelling in ("One", "ONE"):
+        code, result = call("cleanup", *cleanup_args, "--completed", str(worktree.with_name(spelling)))
+        assert code == 0 and result["removed"] == [str(worktree)], result
+        assert not worktree.exists()
+
+    code, result = call("prepare", *run_args, "--base", base, "--name", "ONE")
+    assert code == 1 and not worktree.exists(), result
+    code, result = call("verify-cleanup", *cleanup_args)
+    assert code == 0 and result["finish_clean"], result
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows path aliases")
+def test_ambiguous_named_inventory_blocks_cleanup_before_removal(tmp_path):
+    repo, root, base, packet = lane(tmp_path, named=True)
+    inventory = root / ".runs" / "delivery.json"
+    payload = json.loads(inventory.read_text(encoding="utf-8"))
+    payload["lanes"]["ONE"] = {**payload["lanes"]["one"], "worktree": str(root.resolve() / "ONE")}
+    inventory.write_text(json.dumps(payload), encoding="utf-8")
+    code, result = call("cleanup", "--repo", str(repo), "--root", str(root),
+                        "--run", "delivery", "--integration-head", base)
+    assert code == 1 and "ambiguous" in result["error"], result
+    assert Path(packet["worktree"]).is_dir() and Path(packet["lane_manifest"]).is_file()
+    assert not Path(packet["cleanup_receipt"]).exists()
+
+
 def test_run_cannot_adopt_another_runs_lane(tmp_path):
     repo, root, base, packet = lane(tmp_path, named=True)
     code, result = call("prepare", "--repo", str(repo), "--root", str(root),
@@ -795,3 +834,43 @@ def test_residual_cleanup_rechecks_identity_after_registration_lookup(tmp_path, 
     cleaned, reason = recover(repo.resolve(), root.resolve(), worktree, base)
     assert not cleaned and "does not match residual path" in reason
     assert worktree.is_dir() and original.is_dir() and receipt.is_file()
+
+
+def test_duplicate_run_keys_cannot_hide_an_unfinished_lane(tmp_path):
+    repo, root, base, packet = lane(tmp_path, named=True)
+    inventory = root / ".runs/delivery.json"
+    original = inventory.read_text(encoding="utf-8")
+    done = {"worktree": str(root / "done"), "base": base, "state": "cleaned",
+            "lane_head": base, "integration_head": base}
+    damaged = original.rstrip()[:-1] + ', "lanes": ' + json.dumps({"done": done}) + '}'
+    inventory.write_text(damaged, encoding="utf-8")
+    args = ["--repo", str(repo), "--root", str(root), "--run", "delivery"]
+    for operation in ("status", "verify-cleanup", "cleanup"):
+        proof = [] if operation == "status" else ["--integration-head", base]
+        code, result = call(operation, *args, *proof)
+        assert code == 1 and "run inventory" in result["error"], result
+    assert inventory.read_text(encoding="utf-8") == damaged
+    assert Path(packet["worktree"]).is_dir()
+
+
+def test_cleaned_lane_requires_evidence_of_original_integration(tmp_path):
+    repo, root, base, packet = lane(tmp_path, named=True)
+    args = ["--repo", str(repo), "--root", str(root), "--run", "delivery"]
+    proof = ["--integration-head", base]
+    code, cleaned = call("cleanup", *args, *proof)
+    assert code == 0 and cleaned["removed"] == [packet["worktree"]]
+    inventory = root / ".runs/delivery.json"
+    data = json.loads(inventory.read_text(encoding="utf-8"))
+    data["lanes"]["one"]["integration_head"] = "0" * len(base)
+    inventory.write_text(json.dumps(data), encoding="utf-8")
+    code, status = call("status", *args)
+    assert code == 1 and not status["lanes"][0]["finish_clean"]
+    code, verified = call("verify-cleanup", *args, *proof)
+    assert code == 1 and not verified["finish_clean"]
+
+
+def test_cleanup_needs_a_lane_or_run(tmp_path):
+    repo, base = repository(tmp_path)
+    code, result = call("cleanup", "--repo", str(repo), "--root", str(tmp_path / "lanes"),
+                        "--integration-head", base)
+    assert code == 1 and "--completed" in result["error"]

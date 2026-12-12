@@ -2,12 +2,11 @@
 
 Read this file only when model output is evaluated through a historical
 securities or portfolio simulation, or is intended to influence a security or
-portfolio market action. This branch extends the common data, evaluation,
-testing, promotion, operation, and risk contracts in `SKILL.md`. Execute every
-matching section here and in `EVALUATION-BRANCHES.md`; recurring-origin and
-other universal time-series controls remain there. Do not require execution or
-portfolio machinery for a prediction-only claim that does not simulate or imply
-tradability, returns, allocation, or market action.
+portfolio market action. Apply the relevant [evaluation checks](EVALUATION.md),
+including those for [time-indexed decisions](EVALUATION.md#recurring-forecasts-or-time-indexed-decisions).
+In a review, inspect existing evidence without placing orders or changing
+state. A prediction-only claim with no implied tradability, returns, allocation
+or market action needs no execution or portfolio machinery.
 
 ## Freeze the point-in-time market population
 
@@ -169,34 +168,9 @@ permission, controls, or owner acceptance is unresolved, block only the
 dependent recommendation, market action, promotion, automation, or compliance
 claim. Continue valid read-only, offline, or descriptive work.
 
-Return one bounded handoff to the applicable legal, compliance,
-market-structure, execution, or financial-risk specialist. Name the exact
-question, decision context, applicable date and owner-supplied jurisdiction,
-governing sources already inspected, supported evidence, blocked action or
-claim, and MLE as return owner. Source research may supply evidence; it does not
-decide applicability or authorize an action.
-
-## Complete this branch
-
-Complete each activated section only when its listed evidence reads back
-consistently. For the matching sections:
-
-- point-in-time universe, security identity, corporate actions, terminal
-  treatment, load-bearing data vintages, and—when claimed—investability are
-  bound to the result;
-- opportunity, order, fill, position, cash, and mature-outcome identities and
-  availability states read back consistently;
-- timing, executable-price, partial-fill, cost, borrow, funding, and portfolio
-  rules are explicit and the accounting reconciles;
-- opportunity, filled-trade, gross, net, portfolio, and stress claims are
-  separated and calibrated to their evidence;
-- turnover, exposure, concentration, leverage, liquidity, and capacity claims
-  are supported at their declared conditions; and
-- every triggered market-action or regulated-decision gate has an accountable
-  owner and either supported authority or an exact specialist handoff.
-
-Otherwise report the branch disposition, preserve independent supported MLE
-results, and name each blocked economic claim or transition to the root Return
-owner. A prediction-only finance Review can complete without order, fill,
-position, cash, investability, or portfolio evidence when it makes no dependent
-economic or market-action claim.
+For unresolved decisions, specify what the relevant legal, compliance,
+market-structure, execution or financial-risk specialist must determine.
+Include the question, context, date, owner-supplied jurisdiction, governing
+sources inspected, supported evidence and blocked action or claim. Resume
+the affected assessment when the owner resolves it. Source research alone
+cannot decide applicability or authorize an action.

@@ -9,10 +9,7 @@ By default, the installer manages active skills in
 `$HOME/.agents/skills` and the pack bootstrap in
 `$HOME/.codex/AGENTS.md`.
 
-`skills/astra/` is the only managed skill source. The installer does not
-install `skills/custom/`, `skills/experimental/`, `skills/extra/`, or `skills/.archive/`.
-
-The manifest at
+The default install uses `skills/astra/`. Its manifest at
 `$HOME/.agents/skills/.programming-agent-skills-manifest.json` records the
 skill names owned by this pack. Updates may replace or retire those managed
 names. They do not touch unrelated personal skills.
@@ -21,7 +18,7 @@ Old custom manifests are accepted only to identify ownership during migration
 to Astra. Preview lists replacements and retirements; modified managed files
 and unmanaged same-name folders still block the transaction. Manually installed
 Astra folders are not silently adopted. Preserve or relocate those copies before
-installing, or use a clean target. New manifests always identify `skills/astra`.
+installing, or use a clean target. New Astra manifests identify `skills/astra`.
 
 ## Preview and install
 
@@ -39,6 +36,29 @@ python -m scripts.install_skills
 
 Use `python3` instead of `python` on systems that do not provide the shorter
 command.
+
+## Install one Extra
+
+Select one package from [skills/extra/](skills/extra/) by folder name. The
+following commands preview, install and verify Machine Learning Engineering.
+For validation, first set up the [development environment](#validate-the-installed-pack).
+
+```bash
+python -m scripts.install_skills --extra mle-workflow --dry-run
+python -m scripts.install_skills --extra mle-workflow
+python -m scripts.validate_skills --extra mle-workflow
+```
+
+Each Extra has its own `.programming-agent-skills-extra-<name>.json` in the
+skills directory. The installer leaves Astra, other Extras and global
+instructions alone. Use the same commands for updates. If a manual copy
+blocks installation, compare it with the source and preserve it intact outside
+the skills directory before proceeding, or choose a clean target.
+
+For a custom destination, pass `--skills-dir PATH` to both installer commands
+and `--installed-root PATH` to validation. With `--extra`, the validator checks
+both source trees and requires the named installed copy and its manifest.
+It uses `AGENT_SKILLS_DIR` if set, otherwise `$HOME/.agents/skills`.
 
 ## Validate the installed pack
 
@@ -73,15 +93,21 @@ evidence.
 
 When no global `AGENTS.md` exists, the installer seeds the complete
 [`GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md`](GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md)
-template. Later installs create or update only its `## Skill pack bootstrap`
-section. Delegation rules and other personal instructions remain untouched.
+template. Later installs create or update its `## Skill pack bootstrap`
+section. Keep personal instructions outside that section, under a separate
+`#` or `##` heading. The installer stops at either heading level.
+
+For the legacy `## Skill Pack Guide`, automatic migration requires the
+original sequence of Routing Handles, Suggestion Index and Boundary sections.
+If another section interrupts that block, installation stops before changing
+the target. Preserve personal sections separately before retrying.
 
 Use `--skip-global-agents` to install only the managed skills. Use
 `--global-agents <path>` or `--skills-dir <path>` for nondefault targets.
 
 ## Optional Codex quiet waiting
 
-If your controlled-delegation lead keeps narrating or monitoring while Sol works because of
+If your controlled-delegation lead keeps reporting while a worker has custody because of
 host-level progress instructions, this opt-in policy makes delegated waiting an
 explicit exception. It applies across repositories using this Codex configuration,
 only while a delegated agent holds exclusive custody and an event-driven wait is
@@ -167,7 +193,8 @@ python -m scripts.install_skills \
   --recover-transaction <snapshot-path>
 ```
 
-For nondefault targets, repeat the original `--skills-dir` and
+For an Extra, repeat the original `--extra NAME` and any `--skills-dir` value.
+For nondefault Astra targets, repeat the original `--skills-dir` and
 `--global-agents` values, or `--skip-global-agents`. Recovery binds the
 snapshot to those targets and refuses live content that matches neither the
 previous nor the planned identity.

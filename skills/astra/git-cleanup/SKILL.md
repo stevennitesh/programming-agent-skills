@@ -1,98 +1,85 @@
 ---
 name: git-cleanup
-description: Organize repository branches and worktrees, retire safely integrated or superseded refs, and integrate retained work when requested. Exclude routine commits, pushes, and active conflict resolution.
+description: Assess and organize existing Git branches and worktrees. Retire authorized candidates and integrate worthwhile changes when requested. Exclude routine commits and pushes, active coordination and conflict resolution.
 ---
 
 # Git cleanup
 
-Organize the requested branches and worktrees while preserving useful work and
-active ownership. Finish with evidence for what was retained, integrated, or
-removed and the resulting repository state. Use only when requested.
+Use only when requested. An assessment alone stays read-only, including
+remote checks. Carry out authorized cleanup without asking again. If the
+user approves an earlier recommendation, recheck those candidates and
+stay within the approved local and remote scope. Cleanup alone grants no
+authority to discard unique work, rewrite history, publish or close PRs.
 
-An assessment-only request stays read-only. For authorized cleanup or integration,
-carry the work through without asking again for effects already covered. Cleanup
-does not by itself authorize discarding unique work or rewriting shared history.
-Retain uncertain candidates while completing independent, supported cleanup.
+## Decide what can go
 
-## Establish the actual state
+For a named branch, check its refs, destination, dependencies and checkouts.
+For a broader inventory, cover the requested branches and worktrees.
 
-Match the inventory to the request. For a named branch after a merge, focus on
-its refs, the intended destination, and any checkout using it. For broader
-organization, inventory the branches and worktrees in scope.
+- Confirm the repository, remotes, target and candidate commit IDs. Assess
+  differing local and remote tips separately. Check live remote state when
+  relevant and disclose freshness limits. Fetch as needed for authorized
+  changes.
+- Check for open PRs and workflows that still depend on the branch. Even
+  after its own PR merges, a branch can remain the base of another PR.
+- For each checkout considered for removal, identify its exact path, HEAD,
+  writer and any unfinished Git operation. Assess detached commits even
+  without a branch. Inspect staged, unstaged, untracked and relevant ignored
+  contents, including local data and investigation notes. Confirm what an
+  archive would actually preserve.
 
-Identify the repository, intended remotes and target branch, local and remote
-candidate tips, and relevant PRs. Reuse integration evidence for matching tips
-and assess distinct local and remote tips separately. Verify the target branch
-and read current remote state for a read-only assessment. Fetch when mutations
-are authorized. State freshness limits when verification is unavailable.
+For rewritten history, inconclusive ancestry or distinct work, use
+[Integration evidence](references/integration-evidence.md). Age, a missing
+upstream or a closed PR alone cannot establish integration.
 
-Inspect staged, unstaged, untracked, and relevant ignored contents before removing
-a checkout. Establish whether another task, process, or person still owns writes
-there. Preserve active checkouts, local-only work not otherwise retained, required
-data, and unresolved Git operations. Honor explicit requirements to retain commit
-history even when its content is integrated elsewhere. A clean tracked status
-does not establish that a worktree is disposable. Do not stash, reset, or commit
-unrelated work to make cleanup possible.
+| Decision | When it applies |
+| --- | --- |
+| Retire | The work is integrated or demonstrably superseded. Remaining contents are disposable and nothing still depends on the candidate. |
+| Retain | Protect active or shared checkouts, unfinished operations, unique work, dependencies and requested history or alternatives. |
+| Integrate | The user wants useful changes carried forward and they still fit the target. Verify them before considering retirement. |
+| Investigate | Evidence is missing, contents are inaccessible or ownership is unclear. Keep the candidate, name the gap and continue with independent work. |
 
-## Decide what each candidate needs
+## Integrate only when requested
 
-Establish whether its work is already integrated, superseded, still useful, or
-uncertain. Branch age, a missing upstream, and a closed or absent PR do not prove
-disposability. Bind conclusions to the observed candidate and destination tips.
-For a branch inventory, group refs safe to retire, branches still in use, and
-branches to retain because of unique work or unresolved evidence. Give short
-reasons for the branches that need to stay.
+Select changes against current requirements and dependencies. Use
+[change-review](../change-review/SKILL.md) when technical review is needed,
+[codebase-design](../codebase-design/SKILL.md) for unresolved reuse or ownership,
+and [Refresh an existing PR](../pr-delivery/references/refresh-existing-pr.md)
+for an authorized base update. If an operation conflicts, use
+[resolving-merge-conflicts](../resolving-merge-conflicts/SKILL.md).
 
-When ancestry is inconclusive, histories were rewritten, or a branch has distinct
-changes whose disposition is unclear, read
-[Integration evidence](references/integration-evidence.md).
+Verify the combined behavior at the intended destination before retiring
+the source. Leave requested publication and delivery to
+[pr-delivery](../pr-delivery/SKILL.md).
 
-If the user requests integration of worthwhile work, assess its actual changes
-against current requirements and the target code before selecting what to retain.
-Use [change-review](../change-review/SKILL.md) when candidate assessment is needed and
-[codebase-design](../codebase-design/SKILL.md) when reuse or ownership remains
-unresolved. For a retained PR that needs an authorized base update, use
-[Refresh an existing PR](../pr-delivery/references/refresh-existing-pr.md).
-Do not replay every old commit merely because it is unmerged.
+## Apply authorized changes
 
-Integrate accepted work within the requested scope and repository policy, then
-verify the combined result with checks appropriate to its affected behavior.
-Use [resolving-merge-conflicts](../resolving-merge-conflicts/SKILL.md) if an active
-operation conflicts. Confirm the accepted result is retained at the intended
-destination before retiring its source.
+Recheck source and destination IDs, dependencies, checkout contents and
+write ownership immediately before acting. Reassess anything that changed.
 
-## Apply supported cleanup
+- Release checked-out branches before deletion. Preserve primary and shared
+  checkouts. Switch a task-owned checkout to the verified target only when
+  unrelated work stays intact. Never stash, reset or commit unrelated work
+  to enable cleanup.
+- Remove or archive managed worktrees through their lifecycle owner.
+  [Parallel implement](../parallel-implement/SKILL.md) retains control of
+  its lanes and their integration and cleanup requirements.
+- Guard ref deletion with the exact observed object ID. If the operation
+  lacks that guard, establish exclusive control or retain the ref. Never
+  bypass a failed guard with force.
+- For requested synchronization, update the intended local branch against
+  its verified remote target. Preserve local commits and unrelated changes.
+  Reconcile divergence only within scope.
 
-Recheck candidate identity, preservation requirements, and write ownership before
-removal. Use conditional ref deletion tied to the exact observed object ID where
-available; never replace a failed guard with an unconditional force operation.
-If a ref moved, reassess that candidate. When a surface cannot guard the mutation,
-establish exclusive control or retain the candidate rather than assume no race.
+## Verify the result
 
-Remove or archive managed worktrees through their lifecycle owner. For
-parallel-implement lanes, preserve that workflow's integration and cleanup
-contract. Confirm the exact checkout path and disposition of nontracked contents;
-do not assume an archive includes ignored data. Release worktrees safely before
-deleting their checked-out branches, and preserve primary or shared checkouts.
-If the branch to retire is checked out in the current workspace, switch that
-checkout to the verified target when the task owns it and the switch preserves
-unrelated work.
+Check both Git registration and the original path after worktree removal.
+Preserve and report unexpected files or a replacement checkout. If either
+check fails, report what remains uncertain. After an ambiguous result or
+interruption, inspect what happened before retrying.
 
-When synchronization is requested, update the intended local branch to the
-verified remote state without discarding local commits or unrelated changes.
-A diverged branch requires reconciliation within scope, not a reset for cosmetic
-equality. Publication, PR closure, and history rewriting require their own existing
-authority; branch deletion alone does not establish those effects. Requested PR
-publication or delivery stays with [pr-delivery](../pr-delivery/SKILL.md).
-
-## Verify the endpoint
-
-Read back affected local and remote refs, worktree registrations, relevant PR
-state, and working-tree status. Confirm requested synchronization by actual commit
-identity and divergence. Distinguish remote changes from local-only results and
-unverified remote state. After an uncertain operation, inspect what happened
-before retrying.
-
-Report which local and remote refs were removed or retained, any completed
-integration, material limits, and decisive verification. Use a short summary
-for routine cleanup and a grouped inventory for broader organization.
+Read back affected local and remote refs, PRs and working-tree status.
+Verify synchronization by commit identity and divergence. Summarize what
+changed and what remains, distinguishing local results from verified remote
+effects. For a broad inventory, group candidates by decision and explain
+what needs to stay.

@@ -1,6 +1,6 @@
 # Fresh Composition Epochs Revalidate Skill-Pack Knowledge
 
-> **Current applicability — [ADR-0018](0018-astra-composition-and-decision-applicability.md):** Legacy scope only: composition epochs and their remaining freeze rules apply to explicitly selected legacy epoch work. Astra maintenance does not require a fresh epoch, research reset, or freeze before inspecting current skills.
+> **Current applicability — [ADR-0018](0018-astra-composition-and-decision-applicability.md).** The composition epoch and its freeze rules are historical. See the [legacy source guide](../agents/legacy-pack-context.md).
 > Status and decisions below preserve the original record; this notice controls present applicability.
 
 Repeated skill deployments accumulated research packets, synthesis decisions,

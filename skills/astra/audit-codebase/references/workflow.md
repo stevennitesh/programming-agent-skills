@@ -1,9 +1,7 @@
 # Prepared work and verification
 
-Use these operations when their mechanics remove repeated work. The agent still
-chooses hypotheses, adequate evidence, useful improvements, and investigation
-depth. A short direct audit needs no delegation, receipt collection, or gap ledger.
-Commands use UTF-8 directly on Windows; callers need no Python encoding flags.
+Use the [atlas helper](../scripts/atlas.py) for the selected operation.
+Commands use UTF-8 on Windows. A focused answer in chat needs no packets.
 
 ## Prepare the selected stage
 
@@ -13,22 +11,24 @@ python <atlas.py> prepare-analysis --repo-root <repo> --report <report> --candid
 python <atlas.py> prepare-outcomes --repo-root <repo> --report <report> --target candidate:<id> --type implemented --type verified --check <receipt-id>
 ```
 
-Repeat `--subsystem` or `--candidate` for separate packets, or `--target` for a
-single outcome packet covering the selected set. `--affected-subsystem` expands
-audit or analysis scope. `--path` binds additional proof inputs, including test
-configuration, fixtures, or probe scripts outside the mapped owners. Use
-`--output` for another JSON filename beside the report; omit it for multiple
-audit or analysis selections so the helper names each packet. Preparation never
-overwrites judgments. Blank judgment fields cannot publish.
-Outcome and gap packets bind each target's source separately; additional `--path`
-proof inputs are shared across the selected targets and retained for every
-outcome type.
+Prepare before investigating the source. Keep the generated guards and fill
+the judgment fields. Existing packets are never overwritten. For a single
+packet, `--output` can name another JSON file beside the report.
+
+- Repeat `--subsystem` or `--candidate` for separate packets from the same
+  revision. The helper checks every selection and destination before writing
+  drafts. Omit `--output` for multiple selections. Use `--affected-subsystem`
+  to expand the scope of an audit or analysis.
+- Repeat `--target` for one outcome packet covering several targets. Outcome
+  and gap packets bind each target's source separately.
+- Use `--path` for extra proof inputs such as fixtures or test configuration.
+  These paths apply to every selected target and outcome type.
 
 Repeat `--type` to compose several lifecycle events for the same targets in one
-guarded outcome packet. Event order follows the supplied types; fill each event's
+guarded outcome packet. Event order follows the supplied types. Fill each event's
 judgment and any delivery reference. `--check` binds receipts only to `verified`
-events and requires that type. Separately prepared same-target stages cannot be
-batched as independent results: the first changes their shared target guard.
+events and requires that type. Publishing one stage changes the same target's
+guard, so separately prepared stages cannot share an independent batch.
 Use one composed packet or publish and reprepare each later stage serially.
 
 For a long proof-input list, use repeatable `--paths-file <paths.json>` wherever
@@ -38,12 +38,10 @@ The list filename resolves relative to the repository root; its entries add to
 explicit `--path` values with the same validation and source binding. Ordinary
 directories do not expand recursively; select their exact files.
 
-Prepare at the source state actually being investigated or verified. If source
-changes during investigation, inspect the delta before preparing a replacement.
-A newer fingerprint alone is not renewed evidence.
+## Compare source inputs
 
-Compare a captured identity through the public operation when source equivalence
-is the question:
+When inputs change, inspect the delta before preparing a replacement. Reuse
+judgments only after establishing that the supporting evidence still applies.
 
 ```text
 python <atlas.py> source-identity --repo-root <repo> --compare <packet.json> --limit 20
@@ -69,13 +67,12 @@ then reads it back. `--validate-only` checks without publishing.
 Prepared packets retain their investigated source snapshots. Report guards may
 advance only when ownership, selected records and work, assigned outcome types,
 and source identities still match. Full re-audits also guard the owner's retained
-work because historical IDs can be reintroduced. Source drift or a same-target
-conflict rejects the batch without
-partial publication. A raw
-manifest has no compatibility proof and still needs the exact report revision.
-After interruption, retry the same batch ID and packets. An embedded receipt
-confirms prior publication; reusing that ID with changed packets is rejected.
-Choose a new ID for a new decision batch. One writer lock remains authoritative.
+work because historical IDs can return. Source drift or a same-target conflict
+rejects the whole batch. Raw manifests require the exact report revision.
+
+After interruption, inspect the current report. Retry with the same batch ID
+and packets so the embedded receipt can confirm earlier publication. Use a
+new ID for a different decision batch. Never bypass the writer lock.
 
 ## Append a narrow follow-up
 
@@ -105,31 +102,25 @@ source-mutating check is recorded as insufficient proof; the CLI returns nonzero
 Carry-forward creates a new receipt referencing the original. It requires a
 passing, drift-free receipt, unchanged candidate membership, log, command,
 environment, input paths, file contents/kinds/executable bits, and implicated
-ownership. Index-only or
-commit-only changes can qualify while their original strict source fingerprints
-remain preserved. Gitlinks retain strict identity checks. The helper refuses
-automatic carry-forward when content, ownership, proof inputs, or environment
-changes; inspect the delta and choose the relevant new proof. Include
-every meaningful proof input; the helper cannot discover hidden dependencies,
-remote state, or external toolchain changes. Do not reuse a check whose unrecorded
-dependencies changed.
+ownership. Index-only or commit-only changes can qualify while retaining
+original source fingerprints. Gitlinks retain strict identity checks.
+Include every meaningful proof input. Do not reuse a check if unrecorded
+dependencies, remote state or the external toolchain changed.
 
-Use bounded refusal categories and changed paths to determine why reuse failed;
-an environment mismatch does not reveal which variable caused it. Recheck the
-affected inputs rather than relaxing equivalence or rerunning unrelated checks.
+If reuse fails, inspect the reported categories and changed paths. An environment
+mismatch does not reveal which variable caused it. Recheck the affected inputs.
 
 Use `prepare-outcomes --type verified --check <receipt-id>` to bind the receipt's
-proof inputs and evidence references automatically; repeat `--check` as needed.
+proof inputs and evidence references automatically. Repeat `--check` as needed.
 Supply the conclusion that the check supports. A verified outcome referencing
 receipts rejects failed checks, changed proof contracts or logs, and mismatched
 source. Inspection also marks verification changed when a referenced log disappears
-or changes. Implementation, commit, and deployment remain separate outcomes. Direct
-evidence can still establish an
-outcome without using the command wrapper.
+or changes. Implementation, commit and deployment remain separate outcomes.
+Direct evidence can also establish an outcome without the command wrapper.
 The CLI returns a compact receipt summary. Complete snapshots stay in the report
 and are available through selected inspection with history or `inspect --full`.
 
-## Record an evidence gap's disposition
+## Record evidence gap decisions
 
 ```text
 python <atlas.py> prepare-gaps --repo-root <repo> --report <report> --lens <subsystem>:performance
@@ -137,14 +128,21 @@ python <atlas.py> record-gaps --repo-root <repo> --report <report> --manifest <g
 python <atlas.py> status --repo-root <repo> --report <report> --gaps
 ```
 
-Repeat `--lens`, or use `--finding <gap-id>`, to prepare the selected claims.
-Record `closed`, `narrowed`, or `deferred`, decisive evidence, and the remaining
-question and revisit condition when unresolved. For a material unresolved gap,
-include the smallest closure observation, usable evidence already available, and
-any missing data or owner decision in the summary and evidence. The helper binds
-each disposition to the original claim and the source inspected for this follow-up.
-It does not rewrite historical lens coverage or turn uncertainty into a verified fix.
-The compact view derives current gaps and their latest applicable dispositions;
-a replaced claim does not inherit an older closure. Changed disposition inputs
-remain visible for judgment. Evidence counts replace payloads in `status --gaps`;
-use `inspect --gaps` with a subsystem or finding filter for the evidence.
+Repeat `--lens` or use `--finding <gap-id>`. Fill each prepared row's
+`summary` and `evidence` before publishing.
+
+- For `closed`, give the deciding observation and clear `remaining_question`
+  and `revisit_when`.
+- For `narrowed` or `deferred`, fill both fields. State what the evidence
+  settles, the smallest remaining check and any missing input or decision.
+  Explain who chose to defer and why in the summary. If you deferred a local
+  benchmark, say so. Do not attribute the choice to the user without evidence.
+
+The latest applicable decision supplies the revisit condition. Until then,
+an open finding uses its original `reentry` when supplied. A replacement
+claim cannot inherit an old closure. Check for changed inputs. Decisions
+preserve original coverage and do not verify fixes.
+
+Use `status --gaps` for counts and questions, then `inspect --gaps` with
+`--subsystem` or `--finding` for evidence. Follow `gaps_has_more` with
+`--offset` to cover the full selection.

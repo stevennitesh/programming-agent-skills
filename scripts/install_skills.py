@@ -1,4 +1,4 @@
-"""Transactionally install Astra without touching unrelated skills."""
+"""Transactionally install Astra or a named Extra without touching unrelated skills."""
 
 from __future__ import annotations
 
@@ -8,22 +8,25 @@ import json
 import os
 import shutil
 import sys
+import time
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
 from scripts.skill_pack_contract import (
     BOOTSTRAP_HEADING,
+    EXTRA_SOURCE,
     MANIFEST_FORMAT,
-    MANIFEST_NAME,
     MANIFEST_SOURCE,
     SHA256_RE,
     SKILL_NAME_RE,
     file_hash,
     ignored_skill_cache,
+    level_two_heading_spans,
     level_two_section_span,
     lexical_path,
     manifest_bytes,
+    manifest_name,
     parse_managed_manifest_payload,
     payload_hash,
     reject_unsafe_redirect,
@@ -100,14 +103,17 @@ class InstallPlan:
     manifest_target_sha256: str
     global_agents_sha256: str | None
     global_agents_target_sha256: str | None
+    extra: str | None = None
 
     @property
     def manifest_path(self) -> Path:
-        return self.skills_dir / MANIFEST_NAME
+        return self.skills_dir / manifest_name(self.extra)
 
     def to_state(self, status: str = "preparing") -> dict[str, object]:
         return {
-            "format": 1,
+            # Older installers must refuse Extra recovery instead of restoring Astra's manifest.
+            "format": 2 if self.extra else 1,
+            **({"extra": self.extra} if self.extra else {}),
             "status": status,
             "skills_dir": str(self.skills_dir),
             "global_agents": str(self.global_agents) if self.global_agents else None,
@@ -126,8 +132,18 @@ class InstallPlan:
 
     @classmethod
     def from_state(cls, payload: object, state_path: Path) -> "InstallPlan":
-        if not isinstance(payload, dict) or payload.get("format") != 1:
-            raise ValueError(f"Transaction state must use format 1: {state_path}")
+        if not isinstance(payload, dict):
+            raise ValueError(f"Invalid transaction state: {state_path}")
+        extra = payload.get("extra")
+        if payload.get("format") != (2 if extra is not None else 1):
+            raise ValueError(f"Invalid transaction format: {state_path}")
+        if extra is not None:
+            manifest_name(extra)
+            if (
+                payload.get("global_agents") is not None
+                or payload.get("mutated_skills") not in ([], [extra])
+            ):
+                raise ValueError(f"Invalid Extra transaction targets: {state_path}")
 
         skills_value = payload.get("skills_dir")
         mutated_names = payload.get("mutated_skills")
@@ -229,7 +245,10 @@ class InstallPlan:
                 f"{state_path}"
             )
 
+        if extra is not None and mutated_names and planned_hashes[extra] is None:
+            raise ValueError(f"Extra installation cannot retire a skill: {state_path}")
         return cls(
+            extra=extra,
             skills_dir=lexical_path(Path(skills_value)),
             global_agents=lexical_path(Path(global_value)) if global_value else None,
             mutated_names=tuple(mutated_names),
@@ -291,14 +310,16 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
-def active_skill_dirs(root: Path) -> list[Path]:
-    skill_root = root / MANIFEST_SOURCE
+def active_skill_dirs(root: Path, extra: str | None = None) -> list[Path]:
+    skill_root = root / (EXTRA_SOURCE if extra is not None else MANIFEST_SOURCE)
     reject_unsafe_redirect(skill_root, "managed skill source")
     if not skill_root.is_dir():
         raise ValueError(f"Managed skill source is not a directory: {skill_root}")
 
     paths: list[Path] = []
     for path in sorted(skill_root.iterdir()):
+        if extra is not None and path.name != extra:
+            continue
         reject_unsafe_redirect(path, "managed skill source entry")
         if not path.is_dir():
             continue
@@ -311,22 +332,32 @@ def active_skill_dirs(root: Path) -> list[Path]:
         paths.append(path)
 
     if not paths:
+        if extra is not None:
+            raise ValueError(f"Unknown Extra: {extra}")
         raise ValueError(
             f"Managed skill source contains no installable skills: {skill_root}"
         )
+    if extra is not None and (root / MANIFEST_SOURCE / extra).exists():
+        raise ValueError(f"Extra name conflicts with Astra: {extra}")
     return paths
 
 
 def transaction_plan(payload: dict[str, object]) -> dict[str, object]:
-    return {key: payload.get(key) for key in TRANSACTION_PLAN_KEYS}
+    # Keep the hash of existing Astra recovery plans unchanged.
+    plan = {key: payload.get(key) for key in TRANSACTION_PLAN_KEYS}
+    if "extra" in payload:
+        plan["extra"] = payload["extra"]
+    return plan
 
 
 def transaction_plan_hash(payload: dict[str, object]) -> str:
     return payload_hash(transaction_plan(payload))
 
 
-def read_managed_manifest(skills_dir: Path) -> tuple[set[str], dict[str, str]]:
-    manifest = skills_dir / MANIFEST_NAME
+def read_managed_manifest(
+    skills_dir: Path, extra: str | None = None,
+) -> tuple[set[str], dict[str, str]]:
+    manifest = skills_dir / manifest_name(extra)
     reject_unsafe_redirect(manifest, "installed manifest")
     if not manifest.exists():
         return set(), {}
@@ -336,7 +367,9 @@ def read_managed_manifest(skills_dir: Path) -> tuple[set[str], dict[str, str]]:
         payload = json.loads(manifest.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
         raise ValueError(f"Invalid installed manifest: {manifest}: {error}") from error
-    names, hashes, failures = parse_managed_manifest_payload(payload, allow_legacy_source=True)
+    names, hashes, failures = parse_managed_manifest_payload(
+        payload, allow_legacy_source=True, extra=extra,
+    )
     if failures:
         raise ValueError(f"Invalid installed manifest: {manifest}: {'; '.join(failures)}")
     return names, hashes
@@ -643,6 +676,28 @@ def clear_claims_then_transaction(
         ) from error
 
 
+def _rename_directory(source: Path, destination: Path) -> None:
+    """Tolerate brief Windows access, sharing and lock failures during a swap."""
+    original = source.lstat()
+    delays = iter((0.02, 0.05, 0.1, 0.2, 0.4))
+    while True:
+        try:
+            source.rename(destination)
+            return
+        except OSError as error:
+            # winerror is absent on POSIX. Never retry a collision or replace a tree.
+            if getattr(error, "winerror", None) not in {5, 32, 33}:
+                raise
+            delay = next(delays, None)
+            if delay is None:
+                raise
+            time.sleep(delay)
+            reject_unsafe_redirect(source, "rename source")
+            reject_unsafe_redirect(destination, "rename destination")
+            if destination.exists() or not os.path.samestat(original, source.lstat()):
+                raise
+
+
 def claim_transaction(parent: Path, state: dict[str, object]) -> Path:
     parent.mkdir(parents=True, exist_ok=True)
     transaction = parent / ACTIVE_TRANSACTION_NAME
@@ -656,11 +711,13 @@ def claim_transaction(parent: Path, state: dict[str, object]) -> Path:
             f"Unfinished preparing transaction found; refusing to remove it: {preparing}"
         )
     preparing.mkdir()
+    original = preparing.lstat()
     try:
         write_transaction_state(preparing, state)
-        preparing.rename(transaction)
+        _rename_directory(preparing, transaction)
     except BaseException:
-        if preparing.exists():
+        if preparing.exists() and os.path.samestat(original, preparing.lstat()):
+            reject_unsafe_redirect(preparing, "preparing transaction")
             remove_path(preparing)
         raise
     return transaction
@@ -719,19 +776,19 @@ def replace_tree(
     )
     if destination.exists():
         displaced.parent.mkdir(parents=True, exist_ok=True)
-        destination.rename(displaced)
+        _rename_directory(destination, displaced)
         if skill_tree_hash(displaced) != expected_live_hash:
             if not destination.exists():
-                displaced.rename(destination)
+                _rename_directory(displaced, destination)
             remove_path(temporary)
             raise RuntimeError(
                 f"Managed skill changed during atomic displacement: {destination.name}"
             )
     try:
-        temporary.rename(destination)
+        _rename_directory(temporary, destination)
     except Exception:
         if displaced.exists() and not destination.exists():
-            displaced.rename(destination)
+            _rename_directory(displaced, destination)
         raise
 
 
@@ -746,10 +803,10 @@ def retire_tree(
         )
     verify_skill_identity(path, expected_live_hash, f"managed skill {path.name}")
     displaced.parent.mkdir(parents=True, exist_ok=True)
-    path.rename(displaced)
+    _rename_directory(path, displaced)
     if skill_tree_hash(displaced) != expected_live_hash:
         if not path.exists():
-            displaced.rename(path)
+            _rename_directory(displaced, path)
         raise RuntimeError(
             f"Managed skill changed during atomic retirement: {path.name}"
         )
@@ -827,10 +884,10 @@ def quarantine_tree(
         return
     if not path.is_dir():
         raise OSError(f"Rollback tree target has unsupported type: {path}")
-    path.rename(quarantine)
+    _rename_directory(path, quarantine)
     if tree_hash(quarantine) not in expected_hashes:
         if not path.exists():
-            quarantine.rename(path)
+            _rename_directory(quarantine, path)
         raise OSError(f"Rollback tree target changed outside the plan: {path}")
 
 
@@ -955,8 +1012,7 @@ def reconcile_transaction_state_temporary(transaction: Path) -> None:
     if (
         not isinstance(current, dict)
         or not isinstance(pending, dict)
-        or current.get("format") != 1
-        or pending.get("format") != 1
+        or current.get("format") not in (1, 2)
         or transaction_plan_hash(current) != transaction_plan_hash(pending)
     ):
         raise RuntimeError(
@@ -999,6 +1055,7 @@ def clear_safe_preparing_transaction(
     preparing: Path,
     skills_dir: Path,
     global_agents: Path | None,
+    extra: str | None = None,
 ) -> None:
     if not preparing.exists():
         return
@@ -1029,7 +1086,8 @@ def clear_safe_preparing_transaction(
         ) from error
     if (
         not isinstance(payload, dict)
-        or payload.get("format") != 1
+        or payload.get("format") != (2 if extra is not None else 1)
+        or payload.get("extra") != extra
         or payload.get("status") != "preparing"
         or lexical_path(Path(str(payload.get("skills_dir", "")))) != skills_dir
         or (
@@ -1043,40 +1101,6 @@ def clear_safe_preparing_transaction(
             f"Preparing transaction does not match the requested targets: {preparing}"
         )
     shutil.rmtree(preparing)
-
-
-def preparing_transaction_state(
-    skills_dir: Path,
-    global_agents: Path | None,
-    mutated_names: list[str],
-    skills_dir_existed: bool,
-    *,
-    manifest_existed: bool = False,
-    global_agents_existed: bool = False,
-    previous_hashes: dict[str, str] | None = None,
-    planned_hashes: dict[str, str | None] | None = None,
-    manifest_sha256: str | None = None,
-    manifest_target_sha256: str | None = None,
-    global_agents_sha256: str | None = None,
-    global_agents_target_sha256: str | None = None,
-) -> dict[str, object]:
-    return {
-        "format": 1,
-        "status": "preparing",
-        "skills_dir": str(skills_dir),
-        "global_agents": str(global_agents) if global_agents else None,
-        "mutated_skills": mutated_names,
-        "skills_dir_existed": skills_dir_existed,
-        "manifest_existed": manifest_existed,
-        "global_agents_existed": global_agents_existed,
-        "previous_hashes": previous_hashes or {},
-        "planned_hashes": planned_hashes or {},
-        "manifest_sha256": manifest_sha256,
-        "manifest_target_sha256": manifest_target_sha256,
-        "global_agents_sha256": global_agents_sha256,
-        "global_agents_target_sha256": global_agents_target_sha256,
-        "rollback_errors": [],
-    }
 
 
 def snapshot_integrity_errors(
@@ -1379,6 +1403,8 @@ def recover_transaction(
     transaction: Path,
     expected_skills_dir: Path,
     expected_global_agents: Path | None,
+    *,
+    extra: str | None = None,
 ) -> dict[str, object]:
     reject_unsafe_redirect(transaction, "transaction snapshot")
     reject_unsafe_redirect(expected_skills_dir, "managed skills recovery target")
@@ -1401,6 +1427,8 @@ def recover_transaction(
         raise ValueError(f"Invalid transaction state: {state_path}: {error}") from error
     if not isinstance(payload, dict):
         raise ValueError(f"Transaction state must be an object: {state_path}")
+    if payload.get("extra") != extra:
+        raise ValueError("Recovery must specify the same Extra or Astra target as the install.")
     skills_value = payload.get("skills_dir")
     if not isinstance(skills_value, str) or not skills_value:
         raise ValueError(f"Transaction state has no skills_dir: {state_path}")
@@ -1429,6 +1457,7 @@ def recover_transaction(
             locked_parents,
             expected_skills_dir,
             expected_global_agents,
+            extra,
         )
 
 
@@ -1437,6 +1466,7 @@ def _recover_transaction_locked(
     locked_parents: list[Path],
     expected_skills_dir: Path,
     expected_global_agents: Path | None,
+    extra: str | None = None,
 ) -> dict[str, object]:
 
     reconcile_transaction_state_temporary(transaction)
@@ -1455,6 +1485,7 @@ def _recover_transaction_locked(
     if (
         plan.skills_dir != expected_skills_dir
         or plan.global_agents != expected_global_agents
+        or plan.extra != extra
     ):
         raise ValueError(
             "Transaction targets do not match requested recovery targets: "
@@ -1669,15 +1700,6 @@ def read_global_template(template: Path) -> str:
     return template.read_text(encoding="utf-8")
 
 
-def bootstrap_section(template: Path) -> str:
-    text = read_global_template(template)
-    span = level_two_section_span(text, BOOTSTRAP_HEADING, ignore_case=True)
-    if span is None:
-        raise ValueError(f"Template is missing {BOOTSTRAP_HEADING}: {template}")
-    start, end = span
-    return text[start:end].strip() + "\n"
-
-
 def render_global_bootstrap(template: Path, target: Path) -> tuple[str, str]:
     template_text = read_global_template(template)
     span = level_two_section_span(template_text, BOOTSTRAP_HEADING, ignore_case=True)
@@ -1689,33 +1711,28 @@ def render_global_bootstrap(template: Path, target: Path) -> tuple[str, str]:
         return "created", template_text.strip() + "\n"
 
     text = target.read_text(encoding="utf-8")
-    current_span = level_two_section_span(text, BOOTSTRAP_HEADING, ignore_case=True)
-    if current_span is not None:
-        start, end = current_span
-        updated = text[:start].rstrip() + "\n\n" + section
-        if end < len(text):
-            updated += "\n" + text[end:].lstrip()
-        return ("present" if updated == text else "updated"), updated
-
-    legacy_span = level_two_section_span(text, LEGACY_BOOTSTRAP_HEADING)
-    if legacy_span is not None:
-        legacy_start, _ = legacy_span
-        boundary_span = level_two_section_span(text, LEGACY_BOUNDARY_HEADING)
-        if boundary_span is None or boundary_span[0] < legacy_start:
-            raise ValueError(
-                f"Legacy skill-pack block has no {LEGACY_BOUNDARY_HEADING}: {target}"
-            )
-        _, legacy_end = boundary_span
-        updated = text[:legacy_start].rstrip() + "\n\n" + section
-        if legacy_end < len(text):
-            updated += "\n" + text[legacy_end:].lstrip()
-        return "migrated", updated
-    return "merged", text.rstrip() + "\n\n" + section
-
-
-def preview_global_bootstrap(template: Path, target: Path) -> str:
-    status, _ = render_global_bootstrap(template, target)
-    return status
+    span = level_two_section_span(text, BOOTSTRAP_HEADING, ignore_case=True)
+    status = "updated"
+    if span is None:
+        legacy = level_two_section_span(text, LEGACY_BOOTSTRAP_HEADING)
+        if legacy is None:
+            return "merged", text.rstrip() + "\n\n" + section
+        # Migration owns only the known, contiguous legacy block. Preserve
+        # personal sections even when they fall between the old endpoints.
+        boundary = level_two_section_span(text, LEGACY_BOUNDARY_HEADING)
+        if boundary is None or boundary[0] < legacy[0]:
+            raise ValueError(f"Legacy skill-pack block has no {LEGACY_BOUNDARY_HEADING}: {target}")
+        block = [row for row in level_two_heading_spans(text) if legacy[0] <= row[1] <= boundary[0]]
+        if ([title for title, _, _ in block[1:-1]] != ["Routing Handles", "Suggestion Index"]
+                or any(left[2] != right[1] for left, right in zip(block, block[1:]))):
+            raise ValueError(f"Ambiguous legacy skill-pack sections, preserving {target}")
+        span = legacy[0], boundary[1]
+        status = "migrated"
+    start, end = span
+    updated = text[:start] + section
+    if end < len(text):
+        updated += "\n" + text[end:]
+    return ("present" if updated == text else status), updated
 
 
 def write_global_agents(target: Path, updated: str) -> None:
@@ -1731,20 +1748,18 @@ def write_global_agents(target: Path, updated: str) -> None:
     temporary.replace(target)
 
 
-def install_global_bootstrap(template: Path, target: Path) -> str:
-    status, updated = render_global_bootstrap(template, target)
-    if status != "present":
-        write_global_agents(target, updated)
-    return status
-
-
 def install(
     root: Path,
     skills_dir: Path,
     global_agents: Path | None,
     *,
     dry_run: bool = False,
+    extra: str | None = None,
 ) -> dict[str, object]:
+    if extra is not None:
+        manifest_name(extra)
+        if global_agents is not None:
+            raise ValueError("An Extra install cannot update global AGENTS.md.")
     reject_unsafe_redirect(root, "skill-pack source root")
     reject_unsafe_redirect(skills_dir, "managed skills target")
     if global_agents is not None:
@@ -1756,13 +1771,14 @@ def install(
     )
     validate_target_topology(skills_dir, global_agents)
     if dry_run:
-        return _install_locked(root, skills_dir, global_agents, dry_run=True)
+        return _install_locked(root, skills_dir, global_agents, dry_run=True, extra=extra)
     with install_locks(operation_lock_parents(skills_dir, global_agents)):
         return _install_locked(
             root,
             skills_dir,
             global_agents,
             dry_run=dry_run,
+            extra=extra,
         )
 
 
@@ -1808,9 +1824,10 @@ def _install_locked(
     global_agents: Path | None,
     *,
     dry_run: bool = False,
+    extra: str | None = None,
 ) -> dict[str, object]:
     validate_target_topology(skills_dir, global_agents)
-    sources = active_skill_dirs(root)
+    sources = active_skill_dirs(root, extra)
     transaction_parent = skills_dir.parent
     operation_parents = operation_lock_parents(skills_dir, global_agents)
     for parent in operation_parents:
@@ -1829,6 +1846,7 @@ def _install_locked(
             transaction_parent / PREPARING_TRANSACTION_NAME,
             skills_dir,
             global_agents,
+            extra,
         )
     stale_transactions = sorted(transaction_parent.glob(f"{TRANSACTION_PREFIX}*"))
     if stale_transactions:
@@ -1841,9 +1859,17 @@ def _install_locked(
 
     active_names = {path.name for path in sources}
     source_hashes = {source.name: skill_tree_hash(source) for source in sources}
-    manifest_path = skills_dir / MANIFEST_NAME
+    manifest_path = skills_dir / manifest_name(extra)
     initial_manifest_sha256 = file_identity(manifest_path, "installed manifest")
-    previous_names, recorded_hashes = read_managed_manifest(skills_dir)
+    previous_names, recorded_hashes = read_managed_manifest(skills_dir, extra)
+    if extra is not None:
+        astra_names, _ = read_managed_manifest(skills_dir)
+        if extra in astra_names:
+            raise ValueError(f"Astra already owns this Extra name: {extra}")
+    else:
+        for name in active_names | previous_names:
+            if (skills_dir / manifest_name(name)).exists():
+                raise ValueError(f"An Extra already owns this Astra name: {name}")
     retired_names = sorted(previous_names - active_names)
 
     new_names: list[str] = []
@@ -1861,14 +1887,18 @@ def _install_locked(
             verified_live_hashes[source.name] = installed_hash
             if source.name in previous_names:
                 recorded_hash = recorded_hashes[source.name]
-                raw_hash = tree_hash(destination)
                 recorded_filtered = installed_hash == recorded_hash
-                recorded_legacy = not recorded_filtered and raw_hash == recorded_hash
+                recorded_legacy = not recorded_filtered and tree_hash(destination) == recorded_hash
                 if not recorded_filtered and not recorded_legacy:
                     raise ValueError(
                         f"Refusing to overwrite modified managed skill: {source.name}"
                     )
             else:
+                if extra is not None:
+                    raise ValueError(
+                        f"Refusing to overwrite unmanaged Extra: {destination}. "
+                        "Preserve the manual copy outside the skills directory or use a clean --skills-dir."
+                    )
                 raise ValueError(
                     "Refusing to take over an unmanaged skill path without explicit "
                     f"adoption: {source.name}"
@@ -1917,7 +1947,7 @@ def _install_locked(
 
     manifest = {
         "format": MANIFEST_FORMAT,
-        "source": MANIFEST_SOURCE,
+        "source": EXTRA_SOURCE if extra is not None else MANIFEST_SOURCE,
         "skills": sorted(active_names),
         "hashes": source_hashes,
     }
@@ -2002,7 +2032,7 @@ def _install_locked(
             f"managed-skill temporary path for {name}",
         )
     reject_coordination_collision(
-        skills_dir / f".{MANIFEST_NAME}.installing",
+        skills_dir / f".{manifest_path.name}.installing",
         "manifest temporary path",
     )
     if global_agents is not None:
@@ -2024,6 +2054,7 @@ def _install_locked(
             "temporary skill-pack operation claim",
         )
     plan = InstallPlan(
+        extra=extra,
         skills_dir=skills_dir,
         global_agents=global_agents,
         mutated_names=tuple(mutated_names),
@@ -2048,6 +2079,8 @@ def _install_locked(
         paths.backups.mkdir()
         paths.displaced.mkdir()
         for source in sources:
+            if source.name in unchanged_names:
+                continue
             staged = paths.staged / source.name
             copy_skill_tree(source, staged)
             if tree_hash(staged) != source_hashes[source.name]:
@@ -2105,7 +2138,7 @@ def _install_locked(
                 paths.displaced / name,
                 verified_live_hashes.get(name),
             )
-            if tree_hash(destination) != source_hashes[name]:
+            if skill_tree_hash(destination) != source_hashes[name]:
                 raise RuntimeError(f"Installed skill failed hash verification: {name}")
 
         for name in retired_names:
@@ -2128,7 +2161,7 @@ def _install_locked(
                 write_global_agents(global_agents, global_target_text)
 
         try:
-            committed_names, committed_hashes = read_managed_manifest(skills_dir)
+            committed_names, committed_hashes = read_managed_manifest(skills_dir, extra)
         except ValueError as error:
             raise RuntimeError(
                 "Committed manifest failed post-install verification"
@@ -2140,7 +2173,7 @@ def _install_locked(
             destination = managed_skill_path(skills_dir, source.name)
             if (
                 not destination.is_dir()
-                or tree_hash(destination) != source_hashes[source.name]
+                or skill_tree_hash(destination) != source_hashes[source.name]
             ):
                 raise RuntimeError(
                     f"Committed skill failed hash verification: {source.name}"
@@ -2235,13 +2268,18 @@ def _install_locked(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument(
+        "--extra", metavar="NAME",
+        help="Manage just one Extra, leaving Astra and global instructions alone.",
+    )
     parser.add_argument(
         "--skills-dir",
         type=Path,
         default=Path.home() / ".agents/skills",
         help="Shared Codex skills directory.",
     )
-    parser.add_argument(
+    target.add_argument(
         "--global-agents",
         type=Path,
         default=Path.home() / ".codex/AGENTS.md",
@@ -2269,13 +2307,16 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    global_agents = (
+        None if args.skip_global_agents or args.extra is not None else args.global_agents.expanduser()
+    )
     if args.recover_transaction is not None:
-        global_agents = None if args.skip_global_agents else args.global_agents.expanduser()
         try:
             result = recover_transaction(
                 args.recover_transaction,
                 args.skills_dir.expanduser(),
                 global_agents,
+                extra=args.extra,
             )
         except (OSError, ValueError, RuntimeError) as error:
             print(f"Recovery failed: {error}", file=sys.stderr)
@@ -2311,29 +2352,33 @@ def main() -> int:
         return 0
 
     root = repo_root()
-    global_agents = None if args.skip_global_agents else args.global_agents.expanduser()
     try:
         result = install(
             root,
             args.skills_dir.expanduser(),
             global_agents,
             dry_run=args.dry_run,
+            extra=args.extra,
         )
     except (OSError, ValueError, RuntimeError) as error:
         print(f"Install failed: {error}", file=sys.stderr)
         return 1
+    if args.extra is not None:
+        result["extra"] = args.extra
     if args.json:
         print(json.dumps(result, sort_keys=True))
         return 0
     if args.dry_run:
-        print(f"Managed skills: {len(result['skills'])} in {args.skills_dir.expanduser()}")
+        label = f"Extra: {args.extra}" if args.extra else f"Managed skills: {len(result['skills'])}"
+        print(f"{label} in {args.skills_dir.expanduser()}")
         if result["new"]:
             print(f"New skills: {', '.join(result['new'])}")
         if result["updated"]:
             print(f"Updated skills: {', '.join(result['updated'])}")
         print(f"Unchanged skills: {len(result['unchanged'])}")
     else:
-        print(f"Installed {len(result['skills'])} Astra skills into {args.skills_dir.expanduser()}")
+        label = f"Extra {args.extra}" if args.extra else f"{len(result['skills'])} Astra skills"
+        print(f"Installed {label} into {args.skills_dir.expanduser()}")
     if result["retired"]:
         print(f"Retired managed skills: {', '.join(result['retired'])}")
     print(f"Global bootstrap: {result['global_bootstrap']}")

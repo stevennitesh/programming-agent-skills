@@ -70,6 +70,8 @@ def observe(path: Path, thread_id: str) -> dict:
                 if preceding != b"\n":
                     data = data.partition(b"\n")[2]
                 result["warnings"].append("bounded_tail_not_full_history")
+            # Use record order. Context and usage timestamps can coincide.
+            usage_precedes_context = False
             for line in data.splitlines(keepends=True):
                 if not line.endswith(b"\n"):
                     result["warnings"].append("incomplete_final_record")
@@ -82,6 +84,7 @@ def observe(path: Path, thread_id: str) -> dict:
                     timestamp = event.get("timestamp")
                     timestamp = timestamp if isinstance(timestamp, str) else None
                     if event.get("type") == "turn_context":
+                        usage_precedes_context = result["usage"] is not None
                         result["context"] = {k: payload.get(k) if isinstance(payload.get(k), str) else None
                                              for k in ("turn_id", "model", "effort")}
                         result["context"]["timestamp"] = timestamp
@@ -98,14 +101,20 @@ def observe(path: Path, thread_id: str) -> dict:
                                 counters[key] = {k: v for k, v in values.items()
                                                  if k in FIELDS and type(v) is int and v >= 0}
                         if not any(counters.values()):
-                            result["usage"] = None
                             result["warnings"].append("empty_usage_counters")
-                        else:
-                            result["usage"] = {"timestamp": timestamp, "counters": counters}
+                            continue
+                        usage_precedes_context = False
+                        result["usage"] = {
+                            "timestamp": timestamp,
+                            "preceding_turn_id": (result["context"] or {}).get("turn_id"),
+                            "counters": counters,
+                        }
                 except (ValueError, AttributeError, TypeError):
                     result["warnings"].append("invalid_record")
             if os.fstat(stream.fileno()).st_size < cutoff:
                 raise ValueError("session_truncated_during_read")
+            if usage_precedes_context:
+                result["warnings"].append("usage_precedes_latest_context")
         for key in ("context", "usage"):
             if result[key] is None:
                 result["warnings"].append(f"no_{key}_in_observed_tail")
