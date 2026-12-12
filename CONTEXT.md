@@ -24,13 +24,11 @@ general engineering-contract document.
 
 - **Managed Astra skills:** immediate subdirectories of `skills/astra/` containing
   `SKILL.md` define the managed set. Derive inventory from that source.
-- **Historical custom skills:** `skills/custom/`, retained evidence and explicitly
-  selected legacy work; not deployed by the current installer.
+- **Extras:** [skills/extra/](skills/extra/) holds separately installed packages.
+  The validator checks both sources. Extras may call Astra skills. Managed
+  skills must work without Extras.
 - **Installed skills:** copies at the selected host target. Edit source packages;
   inspect installed content before assuming its version or parity.
-- **Legacy experiments and optional packages:** `skills/experimental/` is governed
-  by its manifest; `skills/extra/` contains optional packages. Retired material
-  lives in `skills/.archive/` and `.archive/`.
 
 The installer verifies ownership before replacement or retirement. Old custom
 manifests establish migration ownership only; modified managed copies and
@@ -43,8 +41,10 @@ Keep actual project requirements at their maintained owners. General coding
 advice does not need a separate document. Research, synthesis, transcripts,
 validation records, and retired guidance remain evidence; an explicit adopted
 decision is needed to make them current policy. The [ADR index](docs/adr/README.md)
-records applicability. [Legacy pack context](docs/agents/legacy-pack-context.md)
-supplies vocabulary only for selected legacy work.
+records applicability. The [legacy source guide](docs/agents/legacy-pack-context.md)
+locates retired packages, tools and historical references in Git. The
+[research catalog](docs/research/skill-pack-composition/README.md) has its own
+validation command.
 
 Global templates have separate consumers:
 `GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md` supplies the installer's managed bootstrap

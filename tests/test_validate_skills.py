@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import runpy
 import shutil
 import stat
 import subprocess
@@ -16,32 +15,8 @@ import pytest
 from scripts import pytest_focused, pytest_runtime, skill_pack_contract, validate_skills
 
 
-def test_repository_owned_contract_accepts_local_changes_without_a_marker() -> None:
-    root = Path(__file__).resolve().parents[1]
-    check = runpy.run_path(
-        str(root / "skills/custom/repo-bootstrap/scripts/validate_setup.py")
-    )["engineering_contract_failures"]
-    contract = "# Engineering contract\n\n## Local decisions\n\nPreserve ledger identities.\n"
-    assert check(contract, "contract.md", repository_owned=True) == []
-    assert check(contract, "contract.md")  # Legacy mode still requires its marker.
-
-
-@pytest.mark.parametrize("contract", [
-    "# Wrong document\n\n## Rules\n\nContent.\n",
-    "# Engineering contract\n\n# Engineering contract\n\n## Rules\n\nContent.\n",
-    "# Engineering contract\n\n## Rules\n\n<!-- comment only -->\n",
-    "# Engineering contract\n\n## Rules\n\n```text\nexample only\n```\n",
-])
-def test_repository_owned_contract_rejects_missing_structure(contract: str) -> None:
-    root = Path(__file__).resolve().parents[1]
-    check = runpy.run_path(
-        str(root / "skills/custom/repo-bootstrap/scripts/validate_setup.py")
-    )["engineering_contract_failures"]
-    assert check(contract, "contract.md", repository_owned=True)
-
-
-def write_skill(root: Path, name: str, body: str = "") -> Path:
-    skill_dir = root / "skills/custom" / name
+def write_skill(root: Path, name: str, body: str = "", *, pack: str = "extra") -> Path:
+    skill_dir = root / "skills" / pack / name
     (skill_dir / "agents").mkdir(parents=True)
     (skill_dir / "SKILL.md").write_text(
         f"---\nname: {name}\ndescription: Example skill.\n---\n\n{body}\n",
@@ -59,7 +34,7 @@ def test_astra_validates_implicit_metadata_resources_and_own_routes(tmp_path: Pa
     skill.mkdir(parents=True)
     entry = skill / "SKILL.md"
     entry.write_text("---\nname: example\ndescription: Example task.\n---\n", encoding="utf-8")
-    write_skill(tmp_path, "retired")
+    write_skill(tmp_path, "optional")
     assert validate_skills.validate_astra(tmp_path) == (["example"], [])
     (skill / "agents").mkdir()
     policy = skill / "agents/openai.yaml"
@@ -77,8 +52,8 @@ def test_astra_validates_implicit_metadata_resources_and_own_routes(tmp_path: Pa
     )
     policy.unlink()
     entry.write_text(entry.read_text() + (
-        "Read [guide](references/missing.md). Use $retired.\n"
-        "Read [old](../../custom/retired/SKILL.md).\n"
+        "Read [guide](references/missing.md). Use $optional.\n"
+        "Read [extra](../../extra/optional/SKILL.md).\n"
     ))
     failures = validate_skills.validate_astra(tmp_path)[1]
     assert any("resource reference is missing" in item for item in failures)
@@ -251,56 +226,10 @@ def test_current_required_docs_do_not_depend_on_retired_contracts(
 
     assert validate_skills.validate_required_docs(tmp_path) == []
 
-    failures = validate_skills.validate_required_docs(tmp_path, include_legacy=True)
-    assert failures == [
-        "Missing required repository file: "
-        "skills/custom/repo-bootstrap/engineering-contract.md"
-    ]
-
     (tmp_path / "AGENTS.md").unlink()
     assert validate_skills.validate_required_docs(tmp_path) == [
         "Missing required repository file: AGENTS.md"
     ]
-
-
-def test_current_active_surface_scan_excludes_legacy_custom_pack(
-    tmp_path: Path,
-) -> None:
-    (tmp_path / "README.md").write_text("Current guidance.\n", encoding="utf-8")
-    legacy = tmp_path / "skills/custom/example/SKILL.md"
-    legacy.parent.mkdir(parents=True)
-    legacy.write_text("Use $improve-codebase.\n", encoding="utf-8")
-
-    assert validate_skills.validate_active_surfaces(tmp_path) == []
-    assert validate_skills.validate_active_surfaces(
-        tmp_path, include_legacy=True
-    ) == [
-        "Active surface contains stale token: "
-        "skills/custom/example/SKILL.md -> $improve-codebase"
-    ]
-
-
-def test_legacy_handle_validation_uses_current_and_legacy_surfaces(
-    tmp_path: Path,
-) -> None:
-    current = tmp_path / "README.md"
-    current.write_text("Use $current.\n", encoding="utf-8")
-    legacy = tmp_path / "docs/synthesis/skill-context-relationships.md"
-    legacy.parent.mkdir(parents=True)
-    legacy.write_text("Use $legacy.\n", encoding="utf-8")
-
-    current_skill = tmp_path / "skills/astra/current"
-    current_skill.mkdir(parents=True)
-    (current_skill / "SKILL.md").write_text(
-        "---\nname: current\ndescription: Current task.\n---\n",
-        encoding="utf-8",
-    )
-    legacy_skill = tmp_path / "skills/custom/legacy"
-    legacy_skill.mkdir(parents=True)
-
-    assert validate_skills.validate_skill_handle_references(
-        tmp_path, ["legacy"]
-    ) == []
 
 
 def test_manifest_rejects_nonscalar_source_without_crashing() -> None:
@@ -317,11 +246,7 @@ def install_example_skill(
     manifest_payload: dict[str, object] | None = None,
     write_manifest: bool = True,
 ) -> tuple[Path, Path, Path]:
-    source = write_skill(root, "example")
-    target = root / "skills/astra/example"
-    target.parent.mkdir(parents=True)
-    source.rename(target)
-    source = target
+    source = write_skill(root, "example", pack="astra")
     destination = installed / "example"
     shutil.copytree(source, destination)
     manifest = installed / validate_skills.INSTALLED_MANIFEST
@@ -354,7 +279,7 @@ def test_installed_astra_parity_ignores_runtime_caches_but_rejects_legacy_source
     assert any("source must be skills/astra" in item for item in failures)
 
 
-def test_skill_validation_covers_markdown_and_cross_skill_references(tmp_path: Path) -> None:
+def test_extra_validation_covers_markdown_and_cross_skill_references(tmp_path: Path) -> None:
     example = write_skill(tmp_path, "example", "Read [guide](GUIDE.md).")
     (example / "GUIDE.md").write_text("# Guide\n", encoding="utf-8")
     review = write_skill(tmp_path, "review")
@@ -365,30 +290,30 @@ def test_skill_validation_covers_markdown_and_cross_skill_references(tmp_path: P
         encoding="utf-8",
     )
 
-    names, failures = validate_skills.validate_skill_folders(tmp_path)
+    names, failures = validate_skills.validate_extra(tmp_path, [])
 
     assert names == ["example", "review"]
     assert failures == []
 
 
-def test_skill_validation_rejects_missing_reference_and_policy(tmp_path: Path) -> None:
+def test_extra_validation_rejects_missing_reference_and_policy(tmp_path: Path) -> None:
     skill = write_skill(tmp_path, "example", "Read [missing](MISSING.md).")
     (skill / "agents/openai.yaml").unlink()
 
-    _, failures = validate_skills.validate_skill_folders(tmp_path)
+    _, failures = validate_skills.validate_extra(tmp_path, [])
 
     assert any("missing invocation policy" in failure for failure in failures)
     assert any("resource reference is missing" in failure for failure in failures)
 
 
-def test_skill_validation_rejects_missing_nested_markdown_reference(tmp_path: Path) -> None:
+def test_extra_validation_rejects_missing_nested_markdown_reference(tmp_path: Path) -> None:
     skill = write_skill(tmp_path, "example")
     (skill / "GUIDE.md").write_text(
         "Read [missing](references/MISSING.md).\n",
         encoding="utf-8",
     )
 
-    _, failures = validate_skills.validate_skill_folders(tmp_path)
+    _, failures = validate_skills.validate_extra(tmp_path, [])
 
     assert len(failures) == 1
     assert "resource reference is missing" in failures[0]
@@ -396,47 +321,13 @@ def test_skill_validation_rejects_missing_nested_markdown_reference(tmp_path: Pa
     assert "references/MISSING.md" in failures[0]
 
 
-def test_experimental_manifest_tracks_candidates_without_activating_them(
-    tmp_path: Path,
-) -> None:
-    active = write_skill(tmp_path, "example")
-    experimental = tmp_path / "skills/experimental/example"
-    shutil.copytree(active, experimental)
-    candidate_hash = skill_pack_contract.tree_hash(experimental)
-    baseline_hash = skill_pack_contract.tree_hash(active)
-    manifest = tmp_path / "skills/experimental/manifest.json"
-    manifest.write_text(
-        json.dumps(
-            {
-                "format": 1,
-                "active_root": "skills/custom",
-                "experimental_root": "skills/experimental",
-                "skills": {
-                    "example": {
-                        "origin": "test capture",
-                        "reason": "test candidate",
-                        "candidate_sha256": candidate_hash,
-                        "active_baseline_sha256": baseline_hash,
-                    }
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+def test_extra_can_hand_off_to_astra_but_cannot_shadow_it(tmp_path: Path) -> None:
+    write_skill(tmp_path, "optional", "Use $research or $optional.")
+    assert validate_skills.validate_extra(tmp_path, ["research"]) == (["optional"], [])
 
-    assert validate_skills.validate_experimental_skills(tmp_path) == []
-
-    (experimental / "SKILL.md").write_text(
-        (experimental / "SKILL.md").read_text(encoding="utf-8") + "changed\n",
-        encoding="utf-8",
-    )
-    assert "Experimental candidate hash differs: example" in (
-        validate_skills.validate_experimental_skills(tmp_path)
-    )
-
-    shutil.rmtree(active)
-    failures = validate_skills.validate_experimental_skills(tmp_path)
-    assert "Experimental skill has no active custom counterpart: example" in failures
+    write_skill(tmp_path, "research")
+    _, failures = validate_skills.validate_extra(tmp_path, ["research"])
+    assert any("Duplicate skill name" in error and "research" in error for error in failures)
 
 
 def test_global_bootstrap_validation_requires_one_managed_section(
@@ -485,18 +376,18 @@ def test_global_bootstrap_validation_checks_optional_skill_references(
     ]
 
 
-def test_skill_handle_validation_rejects_unknown_custom_skill(tmp_path: Path) -> None:
+def test_extra_rejects_unknown_skill(tmp_path: Path) -> None:
     write_skill(tmp_path, "example", "Route to `$missing-skill`.")
 
-    failures = validate_skills.validate_skill_handle_references(tmp_path, ["example"])
+    _, failures = validate_skills.validate_extra(tmp_path, [])
 
     assert len(failures) == 1
-    assert "missing custom skill" in failures[0]
-    assert "skills/custom/example/SKILL.md" in failures[0]
+    assert "missing skill" in failures[0]
+    assert "skills/extra/example/SKILL.md" in failures[0]
     assert "$missing-skill" in failures[0]
 
 
-def test_skill_handle_validation_rejects_unknown_yaml_handle(tmp_path: Path) -> None:
+def test_extra_rejects_unknown_yaml_handle(tmp_path: Path) -> None:
     skill = write_skill(tmp_path, "example")
     (skill / "agents/openai.yaml").write_text(
         "policy:\n"
@@ -506,11 +397,11 @@ def test_skill_handle_validation_rejects_unknown_yaml_handle(tmp_path: Path) -> 
         encoding="utf-8",
     )
 
-    failures = validate_skills.validate_skill_handle_references(tmp_path, ["example"])
+    _, failures = validate_skills.validate_extra(tmp_path, [])
 
     assert len(failures) == 1
-    assert "missing custom skill" in failures[0]
-    assert "skills/custom/example/agents/openai.yaml" in failures[0]
+    assert "missing skill" in failures[0]
+    assert "skills/extra/example/agents/openai.yaml" in failures[0]
     assert "$missing-skill" in failures[0]
 
 
@@ -535,82 +426,6 @@ def test_active_surface_validation_rejects_retired_improvement_names_only_on_act
     assert validate_skills.validate_active_surfaces(tmp_path) == [
         "Active surface contains stale token: README.md -> $improve-codebase"
     ]
-
-
-def test_repo_bootstrap_schema_fingerprint_matches_shipped_files() -> None:
-    assert validate_skills.validate_setup_schema_manifest(Path(__file__).resolve().parents[1]) == []
-
-
-def test_setup_schema_fingerprint_detects_contract_drift(tmp_path: Path) -> None:
-    setup = tmp_path / validate_skills.SETUP_SKILL_ROOT
-    (setup / "scripts").mkdir(parents=True)
-    (setup / "domain.md").write_text("# Domain\n", encoding="utf-8")
-    contract_files = ["domain.md"]
-    fingerprint = validate_skills.setup_contract_hash(tmp_path, contract_files)
-    (setup / "setup-schema.json").write_text(
-        json.dumps(
-            {
-                "format": 1,
-                "version": 1,
-                "contract_files": contract_files,
-                "contract_sha256": fingerprint,
-            }
-        ),
-        encoding="utf-8",
-    )
-
-    assert validate_skills.validate_setup_schema_manifest(tmp_path) == []
-
-    (setup / "domain.md").write_text("# Changed Domain\n", encoding="utf-8")
-
-    failures = validate_skills.validate_setup_schema_manifest(tmp_path)
-    assert any("contract fingerprint is stale" in failure for failure in failures)
-
-
-def test_setup_schema_rejects_paths_outside_its_package(tmp_path: Path) -> None:
-    setup = tmp_path / validate_skills.SETUP_SKILL_ROOT
-    setup.mkdir(parents=True)
-    outside = tmp_path / "outside.md"
-    outside.write_text("not a setup seed\n", encoding="utf-8")
-
-    for relative in ("../../../outside.md", str(outside.resolve())):
-        (setup / "setup-schema.json").write_text(
-            json.dumps(
-                {
-                    "format": 1,
-                    "version": 1,
-                    "contract_files": [relative],
-                    "contract_sha256": "0" * 64,
-                }
-            ),
-            encoding="utf-8",
-        )
-        failures = validate_skills.validate_setup_schema_manifest(tmp_path)
-        assert any("normalized relative paths" in failure for failure in failures)
-
-
-def test_relationship_invocation_map_must_match_policies(tmp_path: Path) -> None:
-    write_skill(tmp_path, "implicit")
-    explicit = write_skill(tmp_path, "explicit")
-    (explicit / "agents/openai.yaml").write_text(
-        "policy:\n  allow_implicit_invocation: false\n",
-        encoding="utf-8",
-    )
-    relationship_map = tmp_path / "docs/synthesis/skill-context-relationships.md"
-    relationship_map.parent.mkdir(parents=True)
-    relationship_map.write_text(
-        "| Skill | Invocation |\n"
-        "| --- | --- |\n"
-        "| `explicit` | implicitly invocable |\n"
-        "| `retired` | explicit-only |\n",
-        encoding="utf-8",
-    )
-
-    failures = validate_skills.validate_relationship_invocation_map(tmp_path)
-
-    assert "Relationship invocation map is missing skill: implicit" in failures
-    assert "Relationship invocation map contains unknown skill: retired" in failures
-    assert any("disagrees with policy: explicit" in failure for failure in failures)
 
 
 def test_installed_validation_preserves_unrelated_skills(tmp_path: Path) -> None:
@@ -763,8 +578,9 @@ def test_required_installed_validation_rejects_a_missing_manifest(
     assert str(installed / validate_skills.INSTALLED_MANIFEST) in failures[0]
 
 
+@pytest.mark.parametrize("pack", ["astra", "extra"])
 def test_public_mode_scans_only_current_public_paths(
-    tmp_path: Path,
+    tmp_path: Path, pack: str,
 ) -> None:
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True, capture_output=True)
     (tmp_path / "README.md").write_text(
@@ -774,7 +590,7 @@ def test_public_mode_scans_only_current_public_paths(
     historical = tmp_path / "docs/research/historical.md"
     historical.parent.mkdir(parents=True)
     historical.write_text("Contact: historical@sample.invalid\n", encoding="utf-8")
-    active = tmp_path / "skills/astra/example/SKILL.md"
+    active = tmp_path / f"skills/{pack}/example/SKILL.md"
     active.parent.mkdir(parents=True)
     active.write_text("Example skill.\n", encoding="utf-8")
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True, capture_output=True)
@@ -784,7 +600,7 @@ def test_public_mode_scans_only_current_public_paths(
     active.write_text("token: synthetic-fixture-value\n", encoding="utf-8")
     failures = validate_skills.validate_public_mode(tmp_path)
     assert len(failures) == 1
-    assert "skills/astra/example/SKILL.md:1:token:" in failures[0]
+    assert f"skills/{pack}/example/SKILL.md:1:token:" in failures[0]
     assert "historical@sample.invalid" not in failures[0]
 
     active.write_text("Example skill.\n", encoding="utf-8")
@@ -832,9 +648,6 @@ def test_focused_pytest_default_targets_current_contract_suite(monkeypatch) -> N
 
     assert pytest_focused.main(None) == 0
     target = "tests/test_validate_skills.py"
-    selector = (
-        "astra or current_ or installed or global_bootstrap or git_diff or pytest_runtime"
-    )
     assert (Path(__file__).resolve().parents[1] / target).is_file()
     assert calls == [[
         sys.executable,
@@ -843,8 +656,6 @@ def test_focused_pytest_default_targets_current_contract_suite(monkeypatch) -> N
         "-n",
         "0",
         target,
-        "-k",
-        selector,
     ]]
 
 

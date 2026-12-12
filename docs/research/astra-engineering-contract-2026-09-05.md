@@ -29,7 +29,7 @@ remain unchanged. Astra is outside the current managed install set.
 - The [Astra assessment](gpt-6-astra-skill-pack-assessment-2026-09-05.md) identifies
   caller semantics, discriminating examples, real producer-consumer proof,
   evidence validity, and effect ownership as useful retained knowledge.
-- [Implement](../../skills/custom/implement/SKILL.md) makes those proof concerns
+- [Implement](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/implement/SKILL.md) makes those proof concerns
   concrete. The candidate extracts their general decision rules without copying
   the detailed case inventory or ticket workflow.
 - [GSD source intake](skill-pack-composition/sources/SRC-0003.md) identifies

@@ -13,9 +13,8 @@
 - Pytest config: `pyproject.toml`
 - Put disposable test, review, and scratch output under `.tmp/<purpose>`; do
   not create cache or `.tmp-*` directories at the repository root.
-- Validate the current managed Astra pack: `python -m scripts.validate_skills`
-- When intentionally maintaining retained custom/experimental or legacy epoch
-  machinery, add `--legacy` to validate those historical contracts too.
+- Validate Astra and Extras with `python -m scripts.validate_skills`.
+- For research catalog changes, run `python -m scripts.research_catalog validate`.
 - Preview managed install/update: `python -m scripts.install_skills --dry-run`
 - Sync the installed Astra skills pack: `python -m scripts.install_skills`.
   This deploys `skills/astra/`; installation ownership is described in `CONTEXT.md`.
@@ -29,8 +28,6 @@
   for local edits and [composition and ownership](docs/astra/design-brief.md#composition-and-ownership)
   when changing workflow boundaries.
 - Active plans and runbooks: `docs/plans/README.md`
-- For an explicitly requested legacy `Run Deploy Campaign on <skill>`, read
-  `docs/synthesis/methods/deploy-prompts.md`.
 - For tracker-backed work: `docs/agents/issue-tracker.md`,
   `docs/agents/triage-labels.md`
 - When domain meaning or accepted decisions matter: `docs/agents/domain.md`

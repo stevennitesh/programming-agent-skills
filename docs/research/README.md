@@ -4,6 +4,8 @@ Dated assessments describe their inspected snapshots, not current installation
 state or an active rewrite queue. Use the [Astra design brief](../astra/design-brief.md)
 for accepted direction and [documentation status](../astra/documentation-status.md)
 for known superseded proposals. Preserve research bodies as evidence.
+For original skill paths in records with published checksums, see the
+[legacy source guide](../agents/legacy-pack-context.md#retired-source).
 
 Research docs distill inspected sources into important concepts, usable
 techniques, provenance, limitations, and evidence gaps. They can be verbose

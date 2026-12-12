@@ -34,11 +34,11 @@ directly without downstream execution.
 
 | Surface | Final responsibility |
 | --- | --- |
-| [`SKILL.md`](../../../skills/custom/prototype/SKILL.md) | Implicit-invocation predicate; Fit, Freeze, mutation authority, lifecycle, reconciliation, direct Return, and completion. |
-| [`LOGIC.md`](../../../skills/custom/prototype/LOGIC.md) | Deterministic state, rule, data, API, and interface-behavior Probe, Smoke, and evidence mechanics. |
-| [`UI.md`](../../../skills/custom/prototype/UI.md) | Structural visual and interaction Probe, Smoke, production-isolation, and evidence mechanics. |
-| [`MEASURE.md`](../../../skills/custom/prototype/MEASURE.md) | Predeclared comparative measurement Probe, Smoke, and evidence mechanics. |
-| [`agents/openai.yaml`](../../../skills/custom/prototype/agents/openai.yaml) | Implicit-invocation policy. |
+| [`SKILL.md`](https://github.com/stevennitesh/programming-agent-skills/blob/f059e67b51ec165070e183f979dd8103d1674b7c/skills/custom/prototype/SKILL.md) | Implicit-invocation predicate; Fit, Freeze, mutation authority, lifecycle, reconciliation, direct Return, and completion. |
+| [`LOGIC.md`](https://github.com/stevennitesh/programming-agent-skills/blob/f059e67b51ec165070e183f979dd8103d1674b7c/skills/custom/prototype/LOGIC.md) | Deterministic state, rule, data, API, and interface-behavior Probe, Smoke, and evidence mechanics. |
+| [`UI.md`](https://github.com/stevennitesh/programming-agent-skills/blob/f059e67b51ec165070e183f979dd8103d1674b7c/skills/custom/prototype/UI.md) | Structural visual and interaction Probe, Smoke, production-isolation, and evidence mechanics. |
+| [`MEASURE.md`](https://github.com/stevennitesh/programming-agent-skills/blob/f059e67b51ec165070e183f979dd8103d1674b7c/skills/custom/prototype/MEASURE.md) | Predeclared comparative measurement Probe, Smoke, and evidence mechanics. |
+| [`agents/openai.yaml`](https://github.com/stevennitesh/programming-agent-skills/blob/f059e67b51ec165070e183f979dd8103d1674b7c/skills/custom/prototype/agents/openai.yaml) | Implicit-invocation policy. |
 
 Exactly one decision-bearing branch loads. The root retains Freeze, authority,
 Reconcile, Return, and completion; branch-local reminders preserve that owner

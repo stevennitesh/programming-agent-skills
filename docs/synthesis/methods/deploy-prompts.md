@@ -1,5 +1,8 @@
 # Deploy Campaign
 
+> Historical procedure for the retired custom pack. See the
+> [legacy source guide](../../agents/legacy-pack-context.md) for the original tools.
+
 Use this method only when either the user explicitly invokes `Run Deploy
 Campaign on <skill>` or a Fresh Composition Epoch issues a dependency-ready
 canonical contract slice as part of already-authorized epoch execution. It is
@@ -68,7 +71,7 @@ work merely to advance an obligation.
 
 Skip this obligation unless the user explicitly requested behavioral testing.
 When requested, invoke the protocol at
-[`skills/custom/writing-for-agents/references/BEHAVIOR-EVALS.md`](../../../skills/custom/writing-for-agents/references/BEHAVIOR-EVALS.md)
+[`skills/custom/writing-for-agents/references/BEHAVIOR-EVALS.md`](https://github.com/stevennitesh/programming-agent-skills/blob/bf1fce7fa4fe811c791e3cb7598f1ad4fe6cbbc8/skills/custom/writing-for-agents/references/BEHAVIOR-EVALS.md)
 only for a claim that exact wording changes invocation, judgment, action,
 context loading, Return, or completion. Without that request, make no wording
 efficacy claim.

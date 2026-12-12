@@ -1,8 +1,8 @@
 # Pack-Integration Validation
 
-This index describes legacy composition-epoch validation, not the current Astra
-inventory or its default checks. Keep its evidence and helper inputs at stable
-paths; use the [Astra design brief](../../astra/design-brief.md) for current work.
+This record describes the retired composition workflow. Its verifier and command
+below belong to the [historical checkout](../../agents/legacy-pack-context.md).
+For current checks see the [Astra design brief](../../astra/design-brief.md).
 
 `docs/validation/skill-pack` owns structural and behavioral evidence for one
 `FCE-YYYYMMDD-NN` composition epoch. It records protocols, fixtures, results,
@@ -19,7 +19,7 @@ identities, deterministic check registrations, receipts, invalidations, and
 parity. `results.json` is mechanical evidence returned to the Fresh Composition
 Epoch owner; pack synthesis alone interprets it.
 
-Run the pure verifier with:
+The historical verifier used this command.
 
 ```text
 python -m scripts.pack_integration <integration-manifest.json> --installed-root <managed-skill-root> --result <results.json>

@@ -139,7 +139,7 @@ Installed skills, visible descriptions, implicit invocation and explicit
 invocation are different. Codex initially exposes skill metadata and loads a
 selected body later. Explicit-only invocation does not imply that metadata has
 zero discovery cost. The local assertion in
-[Skill mechanics](../../skills/custom/writing-for-agents/references/SKILL-MECHANICS.md)
+[Skill mechanics](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/writing-for-agents/references/SKILL-MECHANICS.md)
 that explicit-only spends no automatic context load needs runtime-specific
 correction. [Current skills documentation](https://learn.chatgpt.com/docs/build-skills)
 
@@ -174,10 +174,10 @@ supply the user's meaning, the actual environment, or the evidence for a result.
 
 The local sources already contain much of this knowledge:
 [engineering contract](../agents/engineering-contract.md),
-[Implement proof guidance](../../skills/custom/implement/SKILL.md),
-[finding contract](../../skills/custom/change-review/FINDING-CONTRACT.md),
-[design](../../skills/custom/codebase-design/SKILL.md), and
-[measured improvement](../../skills/custom/hillclimb/SKILL.md).
+[Implement proof guidance](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/implement/SKILL.md),
+[finding contract](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/change-review/FINDING-CONTRACT.md),
+[design](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/codebase-design/SKILL.md), and
+[measured improvement](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/hillclimb/SKILL.md).
 The detailed examples should remain available at one owner. Repetition across
 skills should not be mistaken for additional protection.
 
@@ -447,14 +447,14 @@ not preserve. For runs creating writable lanes, every created lane must remain
 accounted for through verified cleanup. A bounded read-only assessor need not
 produce a lane ledger. The local helper explicitly cannot prove actor quiescence;
 its successful inspection is also distinct from action eligibility.
-[Lane contract](../../skills/custom/parallel-implement/references/AGENT-LANES.md)
+[Lane contract](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/parallel-implement/references/AGENT-LANES.md)
 
 High-assurance review remains an optional promise with real obligations. Keep
 the fixed candidate and relevant context, fresh author-independent reviewers,
 independent initial findings, root adjudication, coverage limits and final drift
 check. Do not replace that with two agents agreeing about a moving branch.
 Ordinary review does not need the same machinery.
-[High-assurance review](../../skills/custom/high-assurance-review/SKILL.md)
+[High-assurance review](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/high-assurance-review/SKILL.md)
 
 ## Where future context belongs
 

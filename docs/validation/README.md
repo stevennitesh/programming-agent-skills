@@ -5,6 +5,8 @@ check or historical campaign does not establish a current pack-wide quality gain
 The epoch and campaign lanes below preserve legacy contracts and results; they do
 not impose evaluation machinery on ordinary Astra work. Use the [Astra design
 brief](../astra/design-brief.md) for current validation expectations.
+The [legacy source guide](../agents/legacy-pack-context.md#retired-source)
+links to the original packages cited by historical records.
 
 Use this folder for:
 

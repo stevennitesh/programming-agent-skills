@@ -10,8 +10,6 @@ from pathlib import Path
 import pytest
 import yaml
 
-from scripts import validate_skills
-
 
 def catalog_module():
     spec = importlib.util.find_spec("scripts.research_catalog")
@@ -814,7 +812,7 @@ def test_repository_catalog_validator_fails_and_restores(
     catalog = catalog_module()
     write_catalog_contract_root(tmp_path)
 
-    assert validate_skills.validate_research_catalog_contract(tmp_path) == []
+    assert catalog.validate_repository(tmp_path) == []
 
     schema_path = (
         tmp_path
@@ -831,27 +829,27 @@ def test_repository_catalog_validator_fails_and_restores(
         ),
         encoding="utf-8",
     )
-    failures = validate_skills.validate_research_catalog_contract(tmp_path)
+    failures = catalog.validate_repository(tmp_path)
     assert any("schema fingerprint mismatch" in failure for failure in failures)
     schema_path.write_bytes(original_schema)
-    assert validate_skills.validate_research_catalog_contract(tmp_path) == []
+    assert catalog.validate_repository(tmp_path) == []
 
     weakened = json.loads(original_schema)
     weakened["$defs"]["relation"]["properties"]["type"]["enum"].append(  # type: ignore[index]
         "recommends"
     )
     schema_path.write_text(json.dumps(weakened), encoding="utf-8")
-    failures = validate_skills.validate_research_catalog_contract(tmp_path)
+    failures = catalog.validate_repository(tmp_path)
     assert any("schema fingerprint mismatch" in failure for failure in failures)
     schema_path.write_bytes(original_schema)
-    assert validate_skills.validate_research_catalog_contract(tmp_path) == []
+    assert catalog.validate_repository(tmp_path) == []
 
     path = tmp_path / "docs/research/skill-pack-composition/cards/RC-0001.md"
     invalid = valid_card()
     invalid["recommendation"] = "adopt"
     write_card(path, invalid)
 
-    failures = validate_skills.validate_research_catalog_contract(tmp_path)
+    failures = catalog.validate_repository(tmp_path)
 
     assert any("forbidden authority field" in failure for failure in failures)
 
@@ -861,4 +859,4 @@ def test_repository_catalog_validator_fails_and_restores(
         generated_at="2026-07-26T00:00:00Z",
     )
 
-    assert validate_skills.validate_research_catalog_contract(tmp_path) == []
+    assert catalog.validate_repository(tmp_path) == []

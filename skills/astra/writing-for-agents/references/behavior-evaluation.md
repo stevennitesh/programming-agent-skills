@@ -1,57 +1,52 @@
 # Behavior evaluation
 
-Use when deciding what evidence a consequential instruction change, model/host
-migration, keep-or-retire decision, or efficacy claim needs. Choose the method
-and depth to fit the uncertainty and consequence. This reference does not require
-an evaluation campaign for every edit or authorize extra agents or external effects.
+Use for a keep-or-retire decision, a consequential change to instructions, a
+model or host migration, or a claim about performance. Match the effort to the
+decision. This guidance grants no permission to delegate or run external jobs.
 
-## Match evidence to the claim
+## What would disappear?
 
-Name the behavior the instruction should change or preserve, the receiver, and
-the relevant environment. Review can establish that wording preserves an accepted
-contract; claims about better results, reliability, or efficiency need observed
-behavior. When that evidence is unavailable, report the limit without implying
-that an editorial improvement has been empirically proved.
+Identify the receiver, task, and decision the guidance should affect. Set the
+guidance aside and check what the receiver can still learn from the request,
+other instructions, and available tools. Look for readers that depend on it.
 
-For a comparison, choose a baseline that answers the question: ordinary execution
-without the method, the current method, or a reduced candidate. A migration or
-keep-or-retire decision may benefit from all three. Keep the same necessary task
-context, user decisions, permissions, and acceptance criteria in each case; do not
-make a baseline weaker by withholding information the receiver needs.
+For example, an agent may know how to publish a release. It cannot infer which
+environment the user approved. Cut the tutorial if redundant. Preserve the
+approval boundary where the agent will see it before publishing.
 
-Control consequential variables such as model, effort, tools, inputs, and source
-state where practical. Disclose differences that limit attribution. Use fresh
-contexts when earlier answers or candidate wording would bias the comparison.
-On a model upgrade, consider a reduced candidate before adding new scaffolding.
+A solo review can identify a missing requirement or walk through an example.
+It cannot establish how an unaided agent would perform. Claims about better
+results, reliability, or efficiency need observed behavior.
 
-## Observe outcomes
+## Compare on the same task
 
-Choose scenarios that can distinguish the alternatives, including relevant
-failure cases. Judge results against independent task acceptance: correctness,
-completion, preservation of authority, consequential omissions, and unnecessary
-process or scope. Procedural obedience alone is not success.
+Choose the comparison that answers the question. Use ordinary execution to
+test whether the method adds value, the current version to assess a revision,
+or a shorter variant to test whether detail earns its place. A migration may
+benefit from all three.
 
-For discovery changes, distinguish selection from execution. Include realistic
-matches and near-misses; use host selection/loading evidence when available and
-report when it is unavailable. A good final answer alone does not prove that the
-intended skill was selected.
+Choose realistic cases and define success independently of the wording before
+comparing outputs. Include a case where applying the rule would be a mistake.
+Give each version the same essential facts, decisions, permissions, and acceptance
+criteria. Check that a baseline cannot silently load the skill under test
+through another route.
 
-Compare efficiency only among results meeting the same correctness, completeness,
-and required-effect criteria. Include the cost of handoffs, review, and repair
-when relevant. Doing less required work is not an efficiency improvement.
+Hold the model, effort, tools, inputs, and source state constant where practical.
+Use fresh contexts when prior answers or candidate wording could bias results.
+Disclose differences that limit attribution. Repeat or use held-out cases when
+variation could change the decision or the claim extends beyond the examples.
 
-Use repetition or held-out cases when variation could change the decision or the
-claim extends beyond the observed examples. Include failures and material
-variation; one success does not establish general reliability or portability to
-another model or host.
+## Judge the result
 
-## Decide and report
+- Check correctness, completion, authority, omissions, and unnecessary work.
+  Accept any valid method.
+- For discovery, try a match and a close alternative. Distinguish selection,
+  loading, and execution using host evidence where available. A good answer
+  alone cannot show which instructions were read.
+- Compare costs only for outcomes that meet the same acceptance criteria.
+  Count relevant review, handoff, and repair work.
 
-Retain guidance that supplies needed context or authority, prevents a credible
-failure, or improves the accepted result at reasonable cost. Simplify or retire
-methods when the evidence supports it, preserving project requirements and
-operational contracts even when the model sometimes follows them unaided.
-
-Report decisive observations, comparison conditions, limits, and the resulting
-recommendation. Distinguish observed behavior from inference. Absence of proven
-benefit is not proof of harm; valid packaging is not proof of efficacy.
+Report the comparison, observed failures and variation, evidence limits, and
+recommendation. Preserve necessary facts, authority, and safeguards against
+credible failures. Simplify or retire guidance when its job is covered elsewhere.
+A missing measurement leaves the performance question open.

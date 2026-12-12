@@ -1,75 +1,66 @@
 ---
 name: writing-for-agents
-description: Write or audit a selected agent instruction, skill, or handoff. Exclude routine worker dispatch, repository-wide context work, and product shaping.
+description: Write or audit agent instructions, prompts, skills, assignment briefs, or handoffs. Exclude routine dispatch, repository-wide upkeep, and product shaping.
 ---
 
 # Writing for agents
 
-Make a selected instruction usable by its receiver: clear intent, necessary
-context, effect boundaries, and recognizable completion, with freedom over
-methods. An audit alone returns findings; apply separately authorized fixes within
-scope. Routine worker dispatch uses its execution owner's contract and needs no
-authoring phase.
+Start with the decision the reader needs to get right. What would a capable
+agent miss with only the request and the sources it can reach?
 
-Initial guidance and setup migration belong to [repo-bootstrap](../repo-bootstrap/SKILL.md);
-maintenance across repository context belongs to [context-hygiene](../context-hygiene/SKILL.md).
-This skill owns the content of the selected artifact, not those wider workflows.
+For an audit, show the passage, the likely mistake, and a focused correction.
+If edits are also authorized, apply them. Writing an instruction grants no
+permission to execute it.
 
-## Write for the actual receiver
+[Repo bootstrap](../repo-bootstrap/SKILL.md) owns initial guidance and setup
+migration. [Context hygiene](../context-hygiene/SKILL.md) owns broader upkeep.
+Leave routine dispatch to the workflow assigning the worker.
 
-Establish what the receiver can see or retrieve. Preserve the accepted outcome,
-decisions, constraints, authorized effects, recovery boundaries, and acceptance.
-Separate requirements from defaults, proposals, examples, and history; do not
-invent policy to fill a consequential gap.
+## Make the outcome clear
 
-Supply essential non-inferable facts and accessible source pointers rather than
-unrelated conversation history. For assignments, include scope, write ownership,
-required proof, and expected return without assuming inherited context. Leave
-orchestration with its execution owner.
+State the accepted goal, constraints, allowed actions, and what would prove
+completion. Supply facts the reader cannot retrieve, including decisions made
+only in conversation. Separate requirements from defaults, proposals, examples,
+and history. Flag consequential gaps without inventing policy.
 
-Let the receiver choose investigation, tools, and implementation methods. Prescribe
-order or technique only for a governing requirement, dependency, or fragile
-operation. When goals can conflict, state what takes priority and which decisions
-the receiver owns. Make it clear when a suggested approach can change as evidence
-emerges. A retry assignment could say, “Preserve both callers’ retry behavior.
-Reuse the helper if it can express both policies. Choose a different design if
-needed and ask before changing the public contract.”
+For assignments, name the scope, who may change what, and what to return.
+Explain which goal wins if priorities conflict. Leave methods open unless a
+requirement, dependency, or fragile operation dictates them. For example,
+“Preserve each caller’s retry schedule and show both in tests. Reuse the helper
+if it fits. Ask before changing the public API.”
 
-Use concrete examples for consequential ambiguity and fixed output shapes only
-when a consumer needs them. Request useful evidence and uncertainty,
-not narrated reasoning or generic exhortations.
+Ask for results, supporting evidence, and material uncertainty. Omit requests
+for narrated reasoning. Require a fixed format only when a consumer needs it.
 
-## Keep instructions lean and owned
+## Put guidance where it changes the decision
 
-Put shared requirements at their owner and conditional detail behind a clear
-trigger. Reference changing facts and procedures instead of copying them; use
-existing mechanical enforcement where appropriate. Remove repeated defaults,
-generic advice, and unnecessary scaffolding without losing authority, custody,
-acceptance, recovery, or necessary ordering. One incident alone does not justify
-a universal rule.
+Keep shared rules and changing procedures at their source. Give each link a
+trigger the reader can recognize before opening it. Replace “See recovery if
+needed” with “If publication times out, use the recovery guide to check whether
+this revision is live before retrying.”
 
-Put a reminder where it can change the next decision. Name the condition and
-the action or evidence it calls for. A publication reminder could say, “If
-publication times out, read back the remote state before retrying.”
+Put exceptions beside the rule they qualify. Use existing checks for mechanical
+rules. Cut repeated defaults and advice that changes no decision. One incident
+alone does not justify a universal rule.
 
-Reconcile directly affected readers and competing guidance when meaning,
-discovery, or authority changes. Preserve history. For displaced or conflicting
-accepted sources, use [Document reconciliation](../shape-work/references/document-reconciliation.md);
-that does not require a wider context audit.
+- For skill design, missed triggers or references, packaging, and host or
+  model changes, use [Skill authoring](references/skill-authoring.md).
+- For prompts that must survive interruptions or changes in direction, use
+  [Long-running instructions](references/long-running-instructions.md).
+- To help someone resume unfinished work, use
+  [Continuation handoffs](references/continuation-handoffs.md).
+- To assess whether guidance earns its place or changes behavior, use
+  [Behavior evaluation](references/behavior-evaluation.md).
 
-Read the relevant branch only:
+## Check the result
 
-- [Skill authoring](references/skill-authoring.md): discovery, invocation,
-  packaging, or model/host adaptation.
-- [Long-running instructions](references/long-running-instructions.md): steering,
-  continuation, and durable progress requirements.
-- [Continuation handoffs](references/continuation-handoffs.md): a fresh receiver
-  resuming accepted work.
-- [Behavior evaluation](references/behavior-evaluation.md): consequential method
-  changes or claims of effectiveness.
+Read with only the receiver’s context. Can they tell what to do next, what
+needs permission, how to recover, and when to stop? Check for lost obligations,
+unintended actions, and needless approval requests.
 
-Read the result with the receiver's expected context. Check retained obligations,
-unintended scope or approval stops, links, and machine-read structure; consider an
-applicable request and near-miss when discovery changes. Exercise executable
-instructions when useful and authorized. Package and editorial checks do not
-prove better agent behavior. Return the artifact or findings and material limits.
+Check links and machine-readable structure. Exercise commands when useful and
+authorized. Update affected guidance if meaning, authority, or discovery changes.
+Use [Document reconciliation](../shape-work/references/document-reconciliation.md)
+for conflicting or displaced decisions. Preserve history. Return the artifact
+or findings with any verification limits. Editorial checks alone cannot show
+that agents perform better.

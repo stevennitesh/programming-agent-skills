@@ -18,9 +18,9 @@ concepts and usable techniques rather than drafting or deploying a skill.
 
 ## Legacy methods and historical plans
 
-The [Deploy Campaign method](../synthesis/methods/deploy-prompts.md) is retained
-for explicitly requested legacy custom-pack synthesis work. It is not a current
-Astra runbook or prerequisite.
+The [legacy methods index](../synthesis/methods/README.md) preserves the retired
+composition and deployment procedures. For their original source files, see
+the [legacy source guide](../agents/legacy-pack-context.md).
 
 [Engineering vocabulary reconciliation](../../.archive/docs/plans/engineering-vocabulary-reconciliation.md)
 is archived completed legacy work. Its old baseline and delivery deferrals are

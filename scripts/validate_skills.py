@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -16,14 +15,7 @@ import yaml
 from scripts import skill_pack_contract as pack_contract
 
 
-LEGACY_SKILL_ROOTS = ("skills/custom", "skills/extra")
-CUSTOM_SKILL_ROOT = "skills/custom"
-EXPERIMENTAL_SKILL_ROOT = pack_contract.EXPERIMENTAL_SOURCE
-EXPERIMENTAL_MANIFEST = (
-    f"{EXPERIMENTAL_SKILL_ROOT}/{pack_contract.EXPERIMENTAL_MANIFEST_NAME}"
-)
-SETUP_SKILL_ROOT = "skills/custom/repo-bootstrap"
-SETUP_SCHEMA_MANIFEST = f"{SETUP_SKILL_ROOT}/setup-schema.json"
+EXTRA_SOURCE = "skills/extra"
 GLOBAL_AGENTS_TEMPLATE = "GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md"
 INSTALLED_MANIFEST = pack_contract.MANIFEST_NAME
 CURRENT_REQUIRED_FILES = (
@@ -42,9 +34,6 @@ CURRENT_REQUIRED_FILES = (
     "docs/plans/README.md",
     "scripts/install_skills.py",
     "scripts/skill_pack_contract.py",
-)
-LEGACY_REQUIRED_FILES = (
-    "skills/custom/repo-bootstrap/engineering-contract.md",
 )
 GLOBAL_AGENTS_FORBIDDEN_TOKENS = ("## Shell Search Safety", "rg -F --")
 PUBLISHED_MARKDOWN_ROOTS = (
@@ -71,10 +60,6 @@ FENCED_CODE_RE = re.compile(
 FRONTMATTER_RE = re.compile(r"\A---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n|\Z)", re.DOTALL)
 TRAILING_WHITESPACE_RE = re.compile(r"[ \t]$")
 SKILL_HANDLE_RE = re.compile(r"\$([a-z0-9][a-z0-9-]*)")
-INVOCATION_ROW_RE = re.compile(
-    r"(?m)^\| `([a-z0-9][a-z0-9-]*)` \| "
-    r"(implicitly invocable|explicit-only) \|$"
-)
 ASTRA_README_ROW_RE = re.compile(
     r"(?m)^\| [^|\n]+ \| \[\$([a-z0-9][a-z0-9-]*)\]\("
     r"skills/astra/([a-z0-9][a-z0-9-]*)/SKILL\.md\) \| "
@@ -101,11 +86,6 @@ CURRENT_ACTIVE_SURFACE_FILES = (
     "docs/agents/triage-labels.md",
     "docs/agents/domain.md",
 )
-LEGACY_ACTIVE_SURFACE_FILES = (
-    "docs/synthesis/skill-context-relationships.md",
-    "docs/validation/evals/README.md",
-    "docs/validation/evals/core-workflows.md",
-)
 PUBLIC_SCAN_SAFE_MARKERS = (
     "example.com",
     "EXAMPLE.COM",
@@ -130,7 +110,8 @@ PUBLIC_CURRENT_SCAN_PATHS = (
     "docs/agents",
     "docs/astra",
     "docs/plans",
-    "skills/astra",
+    pack_contract.MANIFEST_SOURCE,
+    EXTRA_SOURCE,
     "scripts/install_skills.py",
     "scripts/pytest_focused.py",
     "scripts/pytest_runtime.py",
@@ -168,119 +149,6 @@ def repo_root() -> Path:
         print("Not inside a Git repository.", file=sys.stderr)
         raise SystemExit(1)
     return Path(result.stdout.strip())
-
-
-def iter_skill_dirs(root: Path, roots: tuple[str, ...] = LEGACY_SKILL_ROOTS) -> list[Path]:
-    dirs: list[Path] = []
-    for relative_root in roots:
-        skill_root = root / relative_root
-        if not skill_root.is_dir():
-            continue
-        dirs.extend(sorted(path for path in skill_root.iterdir() if path.is_dir()))
-    return dirs
-
-
-def custom_skill_dirs(root: Path) -> list[Path]:
-    skill_root = root / CUSTOM_SKILL_ROOT
-    if not skill_root.is_dir():
-        return []
-    return sorted(path for path in skill_root.iterdir() if path.is_dir())
-
-
-def validate_experimental_skills(root: Path) -> list[str]:
-    experimental_root = root / EXPERIMENTAL_SKILL_ROOT
-    manifest_path = root / EXPERIMENTAL_MANIFEST
-    if not experimental_root.is_dir():
-        return [f"Missing experimental skill root: {EXPERIMENTAL_SKILL_ROOT}"]
-    if not manifest_path.is_file():
-        return [f"Missing experimental skill manifest: {EXPERIMENTAL_MANIFEST}"]
-
-    try:
-        payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        return [f"Cannot read experimental skill manifest: {manifest_path}: {error}"]
-
-    failures: list[str] = []
-    if payload.get("format") != pack_contract.EXPERIMENTAL_MANIFEST_FORMAT:
-        failures.append(
-            "Experimental skill manifest must use format "
-            f"{pack_contract.EXPERIMENTAL_MANIFEST_FORMAT}."
-        )
-    if payload.get("active_root") != CUSTOM_SKILL_ROOT:
-        failures.append(
-            f"Experimental skill manifest active_root must be {CUSTOM_SKILL_ROOT}."
-        )
-    if payload.get("experimental_root") != EXPERIMENTAL_SKILL_ROOT:
-        failures.append(
-            "Experimental skill manifest experimental_root must be "
-            f"{EXPERIMENTAL_SKILL_ROOT}."
-        )
-
-    entries = payload.get("skills")
-    if not isinstance(entries, dict):
-        failures.append("Experimental skill manifest skills must be an object.")
-        return failures
-
-    directories = {
-        path.name for path in experimental_root.iterdir() if path.is_dir()
-    }
-    recorded = set(entries)
-    for name in sorted(directories - recorded):
-        failures.append(f"Experimental skill is missing from manifest: {name}")
-    for name in sorted(recorded - directories):
-        failures.append(f"Experimental manifest entry has no skill directory: {name}")
-
-    for name in sorted(directories & recorded):
-        skill_dir = experimental_root / name
-        entry = entries[name]
-        if not pack_contract.SKILL_NAME_RE.fullmatch(name):
-            failures.append(f"Experimental skill has unsafe name: {name!r}")
-            continue
-        if not isinstance(entry, dict):
-            failures.append(f"Experimental manifest entry must be an object: {name}")
-            continue
-        if not (root / CUSTOM_SKILL_ROOT / name).is_dir():
-            failures.append(f"Experimental skill has no active custom counterpart: {name}")
-
-        skill_file = skill_dir / "SKILL.md"
-        if not skill_file.is_file():
-            failures.append(f"Experimental skill folder missing SKILL.md: {name}")
-        else:
-            frontmatter = skill_frontmatter(skill_file)
-            if frontmatter is None or frontmatter.get("name") != name:
-                failures.append(
-                    f"Experimental skill frontmatter name must match directory: {name}"
-                )
-
-        candidate_hash = entry.get("candidate_sha256")
-        if not isinstance(candidate_hash, str) or not pack_contract.SHA256_RE.fullmatch(
-            candidate_hash
-        ):
-            failures.append(f"Experimental candidate hash is invalid: {name}")
-        else:
-            try:
-                actual_hash = pack_contract.tree_hash(
-                    skill_dir,
-                    ignore=lambda path, _is_directory: (
-                        path.name == "__pycache__" or path.suffix == ".pyc"
-                    ),
-                )
-            except (OSError, ValueError) as error:
-                failures.append(f"Cannot hash experimental skill {name}: {error}")
-            else:
-                if actual_hash != candidate_hash:
-                    failures.append(f"Experimental candidate hash differs: {name}")
-
-        baseline_hash = entry.get("active_baseline_sha256")
-        if not isinstance(baseline_hash, str) or not pack_contract.SHA256_RE.fullmatch(
-            baseline_hash
-        ):
-            failures.append(f"Experimental active baseline hash is invalid: {name}")
-        for field in ("origin", "reason"):
-            if not isinstance(entry.get(field), str) or not entry[field].strip():
-                failures.append(f"Experimental manifest {field} is missing: {name}")
-
-    return failures
 
 
 def skill_frontmatter(skill_file: Path) -> dict[str, object] | None:
@@ -383,33 +251,19 @@ def validate_skill_policy(skill_dir: Path, *, optional: bool = False) -> list[st
     return failures
 
 
-def validate_skill_folders(
-    root: Path,
-    roots: tuple[str, ...] = LEGACY_SKILL_ROOTS,
-    *,
-    optional_policy: bool = False,
-) -> tuple[list[str], list[str]]:
-    failures: list[str] = []
-    skill_names: list[str] = []
+def validate_skill_folders(root: Path, source: str) -> tuple[list[str], list[str]]:
+    pack_root = root / source
+    if not pack_root.is_dir():
+        return [], [f"Missing {source}/ directory."]
 
-    if not (root / "skills").is_dir():
-        return [], ["Missing skills/ directory."]
-
-    skill_dirs = iter_skill_dirs(root, roots)
+    skill_dirs = sorted(path for path in pack_root.iterdir() if path.is_dir())
     if not skill_dirs:
-        failures.append("No skill directories found under skills/.")
-    duplicate_names = {
-        name
-        for name in {path.name for path in skill_dirs}
-        if sum(path.name == name for path in skill_dirs) > 1
-    }
-    for name in sorted(duplicate_names):
-        locations = ", ".join(path.as_posix() for path in skill_dirs if path.name == name)
-        failures.append(f"Duplicate skill name across roots: {name}: {locations}")
+        return [], [f"No skill directories found under {source}/."]
 
+    failures: list[str] = []
+    boundary = pack_root.resolve()
     for skill_dir in skill_dirs:
         skill_file = skill_dir / "SKILL.md"
-        skill_names.append(skill_dir.name)
         if not skill_file.is_file():
             failures.append(f"Skill folder missing SKILL.md: {skill_dir.name}")
             continue
@@ -429,16 +283,16 @@ def validate_skill_folders(
             if not isinstance(description, str) or not description.strip():
                 failures.append(f"Skill description is missing: {skill_file.as_posix()}")
 
-        failures.extend(validate_skill_policy(skill_dir, optional=optional_policy))
+        failures.extend(validate_skill_policy(
+            skill_dir, optional=source == pack_contract.MANIFEST_SOURCE,
+        ))
 
         for markdown_file in sorted(skill_dir.rglob("*.md")):
             for resource_ref in skill_resource_references(markdown_file):
                 resource_path = (markdown_file.parent / resource_ref).resolve()
-                boundary = roots[0] if roots == (pack_contract.MANIFEST_SOURCE,) else "skills"
-                skills_root = (root / boundary).resolve()
-                if not resource_path.is_relative_to(skills_root):
+                if not resource_path.is_relative_to(boundary):
                     failures.append(
-                        f"Skill resource reference must stay inside {boundary}/: "
+                        f"Skill resource reference must stay inside {source}/: "
                         f"{markdown_file.as_posix()} -> {resource_ref}"
                     )
                     continue
@@ -448,14 +302,21 @@ def validate_skill_folders(
                         f"{markdown_file.as_posix()} -> {resource_ref}"
                     )
 
-    return sorted(skill_names), failures
+    return [path.name for path in skill_dirs], failures
+
+
+def validate_handles(paths: list[Path], names: set[str], label: str) -> list[str]:
+    failures = []
+    for path in paths:
+        text = (markdown_without_fenced_code(path) if path.suffix == ".md"
+                else path.read_text(encoding="utf-8"))
+        for handle in sorted(set(SKILL_HANDLE_RE.findall(text)) - names):
+            failures.append(f"{label} references missing skill: {path.as_posix()} -> ${handle}")
+    return failures
 
 
 def validate_astra(root: Path) -> tuple[list[str], list[str]]:
-    """Validate the deployable pack independently of retained historical packages."""
-    names, failures = validate_skill_folders(
-        root, (pack_contract.MANIFEST_SOURCE,), optional_policy=True,
-    )
+    names, failures = validate_skill_folders(root, pack_contract.MANIFEST_SOURCE)
     pack_root = root / pack_contract.MANIFEST_SOURCE
     paths = list(pack_root.rglob("*.md")) + list(pack_root.rglob("*.yaml"))
     paths.extend(root / name for name in (
@@ -463,11 +324,18 @@ def validate_astra(root: Path) -> tuple[list[str], list[str]]:
     ) if (root / name).is_file())
     paths.extend((root / "docs/agents").glob("*.md"))
     paths = [path for path in paths if path.name != "legacy-pack-context.md"]
-    for path in paths:
-        text = (markdown_without_fenced_code(path) if path.suffix == ".md"
-                else path.read_text(encoding="utf-8"))
-        for handle in sorted(set(SKILL_HANDLE_RE.findall(text)) - set(names)):
-            failures.append(f"Astra references missing skill: {path} -> ${handle}")
+    failures.extend(validate_handles(paths, set(names), "Astra"))
+    return names, failures
+
+
+def validate_extra(root: Path, astra_names: list[str]) -> tuple[list[str], list[str]]:
+    """Optional packages may hand off to Astra without joining its managed inventory."""
+    names, failures = validate_skill_folders(root, EXTRA_SOURCE)
+    for duplicate in sorted(set(names) & set(astra_names)):
+        failures.append(f"Duplicate skill name across Astra and Extras: {duplicate}")
+    pack_root = root / EXTRA_SOURCE
+    paths = list(pack_root.rglob("*.md")) + list(pack_root.rglob("*.yaml"))
+    failures.extend(validate_handles(paths, set(names) | set(astra_names), "Extra"))
     return names, failures
 
 
@@ -566,15 +434,9 @@ def validate_astra_selection_examples(root: Path, skill_names: list[str]) -> lis
     return failures
 
 
-def validate_active_surfaces(root: Path, *, include_legacy: bool = False) -> list[str]:
+def validate_active_surfaces(root: Path) -> list[str]:
     failures: list[str] = []
     paths = {root / relative for relative in CURRENT_ACTIVE_SURFACE_FILES}
-    if include_legacy:
-        paths.update(root / relative for relative in LEGACY_ACTIVE_SURFACE_FILES)
-        custom_root = root / CUSTOM_SKILL_ROOT
-        if custom_root.is_dir():
-            paths.update(custom_root.rglob("*.md"))
-            paths.update(custom_root.rglob("*.yaml"))
     for path in sorted(paths):
         if not path.is_file():
             continue
@@ -586,218 +448,12 @@ def validate_active_surfaces(root: Path, *, include_legacy: bool = False) -> lis
     return failures
 
 
-def validate_skill_handle_references(root: Path, skill_names: list[str]) -> list[str]:
-    failures: list[str] = []
-    names = set(skill_names)
-    paths = {
-        root / relative
-        for relative in (*CURRENT_ACTIVE_SURFACE_FILES, *LEGACY_ACTIVE_SURFACE_FILES)
-    }
-    astra_names = {p.parent.name for p in (root / "skills/astra").glob("*/SKILL.md")}
-    custom_root = root / CUSTOM_SKILL_ROOT
-    if custom_root.is_dir():
-        paths.update(custom_root.rglob("*.md"))
-        paths.update(custom_root.rglob("*.yaml"))
-
-    for path in sorted(paths):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(root).as_posix()
-        text = (
-            markdown_without_fenced_code(path)
-            if path.suffix.lower() == ".md"
-            else path.read_text(encoding="utf-8")
-        )
-        for handle in sorted(set(SKILL_HANDLE_RE.findall(text))):
-            allowed = names if path.is_relative_to(custom_root) else names | astra_names
-            if handle not in allowed:
-                failures.append(
-                    f"Active surface references missing custom skill: {relative} -> ${handle}"
-                )
-    return failures
-
-
-def validate_relationship_invocation_map(root: Path) -> list[str]:
-    relative = "docs/synthesis/skill-context-relationships.md"
-    path = root / relative
-    if not path.is_file():
-        return [f"Missing relationship map: {relative}"]
-
-    rows = INVOCATION_ROW_RE.findall(path.read_text(encoding="utf-8"))
-    failures: list[str] = []
-    row_names = [name for name, _ in rows]
-    duplicates = {name for name in row_names if row_names.count(name) > 1}
-    for name in sorted(duplicates):
-        failures.append(f"Relationship invocation map repeats skill: {name}")
-    actual = dict(rows)
-
-    expected: dict[str, str] = {}
-    for skill_dir in custom_skill_dirs(root):
-        policy = skill_dir / "agents/openai.yaml"
-        if not policy.is_file():
-            continue
-        values = re.findall(
-            r"(?m)^\s*allow_implicit_invocation:\s*(true|false)\s*$",
-            policy.read_text(encoding="utf-8"),
-        )
-        if len(values) == 1:
-            expected[skill_dir.name] = (
-                "implicitly invocable" if values[0] == "true" else "explicit-only"
-            )
-
-    for name in sorted(expected.keys() - actual.keys()):
-        failures.append(f"Relationship invocation map is missing skill: {name}")
-    for name in sorted(actual.keys() - expected.keys()):
-        failures.append(f"Relationship invocation map contains unknown skill: {name}")
-    for name in sorted(expected.keys() & actual.keys()):
-        if actual[name] != expected[name]:
-            failures.append(
-                "Relationship invocation map disagrees with policy: "
-                f"{name} -> {actual[name]} (expected {expected[name]})"
-            )
-    return failures
-
-
-def validate_fresh_epoch_contract(root: Path) -> list[str]:
-    from scripts import fresh_epoch_contract
-
-    return fresh_epoch_contract.validate_repository(root)
-
-
-def validate_research_catalog_contract(root: Path) -> list[str]:
-    from scripts import research_catalog
-
-    return research_catalog.validate_repository(root)
-
-
-def validate_pack_composition_contract(root: Path) -> list[str]:
-    from scripts import pack_contract as pack_composition_contract
-
-    return pack_composition_contract.validate_repository(root)
-
-
-def validate_pack_integration_contract(root: Path) -> list[str]:
-    from scripts import pack_integration
-
-    return pack_integration.validate_repository(root)
-
-
-def validate_required_docs(root: Path, *, include_legacy: bool = False) -> list[str]:
-    required = list(CURRENT_REQUIRED_FILES)
-    if include_legacy:
-        required.extend(LEGACY_REQUIRED_FILES)
+def validate_required_docs(root: Path) -> list[str]:
     return [
         f"Missing required repository file: {relative}"
-        for relative in required
+        for relative in CURRENT_REQUIRED_FILES
         if not (root / relative).is_file()
     ]
-
-
-def validate_legacy_integrity(root: Path) -> tuple[list[str], list[str]]:
-    skill_names, failures = validate_skill_folders(root)
-    custom_skill_names = [path.name for path in custom_skill_dirs(root)]
-    failures.extend(validate_experimental_skills(root))
-    failures.extend(validate_skill_handle_references(root, custom_skill_names))
-    failures.extend(validate_relationship_invocation_map(root))
-    failures.extend(validate_fresh_epoch_contract(root))
-    failures.extend(validate_pack_composition_contract(root))
-    failures.extend(validate_pack_integration_contract(root))
-    failures.extend(validate_research_catalog_contract(root))
-    failures.extend(validate_setup_schema_manifest(root))
-    return skill_names, failures
-
-
-def setup_contract_hash(root: Path, contract_files: list[str]) -> str:
-    setup_root = root / SETUP_SKILL_ROOT
-    digest = hashlib.sha256()
-    for relative in sorted(contract_files):
-        path = setup_contract_path(setup_root, relative)
-        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
-        digest.update(relative.replace("\\", "/").encode("utf-8"))
-        digest.update(b"\0")
-        digest.update(text.encode("utf-8"))
-        digest.update(b"\0")
-    return digest.hexdigest()
-
-
-def setup_contract_path(setup_root: Path, relative: str) -> Path:
-    if (
-        "\\" in relative
-        or Path(relative).is_absolute()
-        or any(part in {"", ".", ".."} for part in relative.split("/"))
-    ):
-        raise ValueError(relative)
-    candidate = (setup_root / relative).resolve()
-    try:
-        candidate.relative_to(setup_root.resolve())
-    except ValueError as error:
-        raise ValueError(relative) from error
-    return candidate
-
-
-def _unsafe_setup_contract_path(setup_root: Path, relative: str) -> bool:
-    try:
-        setup_contract_path(setup_root, relative)
-    except (OSError, ValueError):
-        return True
-    return False
-
-
-def validate_setup_schema_manifest(root: Path) -> list[str]:
-    manifest_path = root / SETUP_SCHEMA_MANIFEST
-    if not manifest_path.is_file():
-        return [f"Missing setup-schema manifest: {SETUP_SCHEMA_MANIFEST}"]
-
-    try:
-        payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        return [f"Setup-schema manifest is invalid: {SETUP_SCHEMA_MANIFEST}: {error}"]
-
-    failures: list[str] = []
-    if not isinstance(payload, dict) or payload.get("format") != 1:
-        return [f"Setup-schema manifest must use format 1: {SETUP_SCHEMA_MANIFEST}"]
-
-    version = payload.get("version")
-    contract_files = payload.get("contract_files")
-    recorded_hash = payload.get("contract_sha256")
-    if not isinstance(version, int) or version < 1:
-        failures.append("Setup-schema version must be a positive integer.")
-    if (
-        not isinstance(contract_files, list)
-        or not contract_files
-        or not all(isinstance(path, str) and path for path in contract_files)
-        or len(contract_files) != len(set(contract_files))
-    ):
-        failures.append("Setup-schema contract_files must be a non-empty unique string list.")
-    elif any(
-        _unsafe_setup_contract_path(root / SETUP_SKILL_ROOT, relative)
-        for relative in contract_files
-    ):
-        failures.append(
-            "Setup-schema contract_files must contain normalized relative paths "
-            "inside the Repo Bootstrap package."
-        )
-    if not isinstance(recorded_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", recorded_hash):
-        failures.append("Setup-schema contract_sha256 must be a lowercase SHA-256 digest.")
-    if failures:
-        return failures
-
-    missing = [
-        relative
-        for relative in contract_files
-        if not setup_contract_path(root / SETUP_SKILL_ROOT, relative).is_file()
-    ]
-    if missing:
-        return [f"Setup-schema contract file is missing: {relative}" for relative in missing]
-
-    actual_hash = setup_contract_hash(root, contract_files)
-    if recorded_hash != actual_hash:
-        failures.append(
-            "Setup-schema contract fingerprint is stale: "
-            f"recorded {recorded_hash}, actual {actual_hash}"
-        )
-
-    return failures
 
 
 def global_agents_template_skill_references(root: Path) -> list[str]:
@@ -1077,14 +733,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--public", "--release", action="store_true", dest="public_mode")
     parser.add_argument(
-        "--legacy",
-        action="store_true",
-        help=(
-            "Also validate retained custom/experimental packs and legacy epoch, "
-            "synthesis, setup, and research contracts."
-        ),
-    )
-    parser.add_argument(
         "--installed-root",
         default=os.environ.get("AGENT_SKILLS_DIR", ""),
         help="Shared installed skills directory to compare against skills/astra.",
@@ -1109,14 +757,11 @@ def main(argv: list[str] | None = None) -> int:
     failures.extend(astra_failures)
     failures.extend(validate_astra_readme_catalog(root, astra_names))
     failures.extend(validate_astra_selection_examples(root, astra_names))
-    failures.extend(validate_required_docs(root, include_legacy=args.legacy))
-    failures.extend(validate_active_surfaces(root, include_legacy=args.legacy))
+    failures.extend(validate_required_docs(root))
+    failures.extend(validate_active_surfaces(root))
     failures.extend(validate_global_agents_template(root, astra_names))
-
-    legacy_skill_names: list[str] = []
-    if args.legacy:
-        legacy_skill_names, legacy_failures = validate_legacy_integrity(root)
-        failures.extend(legacy_failures)
+    extra_names, extra_failures = validate_extra(root, astra_names)
+    failures.extend(extra_failures)
     failures.extend(
         validate_installed_skills(
             root,
@@ -1134,13 +779,7 @@ def main(argv: list[str] | None = None) -> int:
         tracked = run_git(["ls-files"], cwd=root)
         if tracked.returncode == 0:
             print(f"Tracked files: {len([line for line in tracked.stdout.splitlines() if line])}")
-        legacy_summary = (
-            str(len(legacy_skill_names)) if args.legacy else "not checked (use --legacy)"
-        )
-        print(
-            f"Astra skill folders: {len(astra_names)}; "
-            f"historical/extra: {legacy_summary}"
-        )
+        print(f"Astra skill folders: {len(astra_names)}, extra: {len(extra_names)}")
 
     if failures:
         for failure in failures:

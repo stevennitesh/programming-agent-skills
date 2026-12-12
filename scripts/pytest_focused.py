@@ -6,11 +6,7 @@ import subprocess
 import sys
 
 
-DEFAULT_ARGS = (
-    "tests/test_validate_skills.py",
-    "-k",
-    "astra or current_ or installed or global_bootstrap or git_diff or pytest_runtime",
-)
+DEFAULT_ARGS = ("tests/test_validate_skills.py",)
 
 
 def main(argv: list[str] | None = None) -> int:

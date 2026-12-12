@@ -1,38 +1,34 @@
 # Long-running instructions
 
-Use when continuation, steering, or loss of context could materially affect the
-run. Include only the rules the receiver needs beyond its existing instructions.
+Use when later requests, interruptions, or lost context could change the
+outcome. Include only what the reader’s existing instructions leave uncertain.
 
-## Completion and authority
+## Define where to continue and where to stop
 
-State the accepted finish line and the concrete missing input, authority, or
-operational boundary that would block progress. Keep routine choices within the
-agent's discretion. Intermediate results, passing checks, and status reports do
-not complete an unfinished assignment.
+Name the accepted finish line and what would demonstrate it. A passing check
+or status update may still leave required work undone. Leave reversible choices,
+methods, and working rhythm to the agent.
 
-Make already-granted authority clear when needed for predictable effects. Do not
-manufacture permission to avoid a later question; publication, deployment, and
-other separately governed effects retain their actual authorization boundaries.
+State which consequential actions are already authorized. Identify any missing
+input, permission, or operational limit that would block a particular action.
+Keep independent work moving. Never infer publication or deployment authority
+from a request to finish.
 
-## Continuation and steering
+If staging and release notes are already authorized, the brief could say,
+“Deploy the approved build to staging and verify the running version. Finish
+the release notes even if production approval is pending. Only deploy to
+production after explicit approval.”
 
-Continue authorized work through non-blocking findings and reversible choices.
-Stop dependent work when required input, authority, or a hard boundary prevents
-progress; continue useful independent work within scope. When updates are useful,
-pair them with continued action rather than an unnecessary handoff to the user.
+## Preserve the goal through changes
 
-Treat later constraints and requests as amendments to the active objective unless
-the user replaces or cancels it. Resolve conflicting direction without silently
-dropping earlier obligations. Define a different steering policy only when the
-receiving workflow requires it.
+Treat later requests as amendments unless the user cancels or replaces the
+goal. Resolve conflicts without silently dropping earlier obligations. Use a
+different steering rule only when the receiving workflow requires it. Pair
+progress updates with continued work when authorized.
 
-## Continuity
+If a restart or context loss could erase useful state, use the existing plan
+or tracker to preserve the goal, decisions, verified results, remaining work,
+and blockers. Avoid requiring a new record or checkpoint schedule by default.
 
-Use durable progress only when compaction or a fresh receiver could lose useful
-state. Prefer an existing authoritative plan or tracker; keep the accepted
-objective, decisions, completed and remaining work, and blockers available.
-Routine work does not need a progress artifact or prescribed checkpoint cadence.
-
-Check that the final instruction avoids both premature stopping and continuation
-beyond its authority. Let the agent choose the organization and working rhythm
-within the receiving workflow's constraints.
+Check both directions. Could the agent stop after an intermediate success?
+Could it continue past a real boundary?

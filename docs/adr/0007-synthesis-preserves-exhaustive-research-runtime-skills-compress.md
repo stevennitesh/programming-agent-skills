@@ -1,6 +1,6 @@
 # Synthesis Preserves Decision Trace; Runtime Skills Compress
 
-> **Current applicability — [ADR-0018](0018-astra-composition-and-decision-applicability.md):** Retained: preserve decision-changing evidence and compress runtime guidance. Detailed synthesis and campaign obligations apply only to their selected legacy workflow, not every Astra edit; shared engineering rules retain one owner.
+> **Current applicability — [ADR-0018](0018-astra-composition-and-decision-applicability.md).** Preserve decision-changing evidence and keep runtime guidance concise. The campaign procedure is historical.
 > Status and decisions below preserve the original record; this notice controls present applicability.
 
 `docs/synthesis/` preserves every decision-changing source, current-runtime fact, ownership decision, materially considered alternative and rejection reason, selected design, extraction placement, and proof obligation. It preserves provenance, not every presentation: collapse duplicate prose, repeated representations, and superseded schemas while retaining their decision-bearing history through source pointers or explicit historical notes.

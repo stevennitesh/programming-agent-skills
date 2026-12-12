@@ -12,16 +12,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / "skills/custom/parallel-implement/scripts/lane_worktree.py"
-
-
-@pytest.fixture(autouse=True, params=["custom", "astra"])
-def helper_pack(request, monkeypatch) -> None:
-    """Run the recovery contract against both independently installable helpers."""
-    monkeypatch.setattr(
-        sys.modules[__name__], "HELPER",
-        ROOT / f"skills/{request.param}/parallel-implement/scripts/lane_worktree.py",
-    )
+HELPER = ROOT / "skills/astra/parallel-implement/scripts/lane_worktree.py"
 
 
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -62,7 +53,7 @@ def repository(tmp_path: Path) -> tuple[Path, str]:
 
 
 def helper(*args: str) -> tuple[subprocess.CompletedProcess[str], dict[str, object]]:
-    if args[0] == "cleanup" and "astra" in HELPER.parts and "--integration-head" not in args:
+    if args[0] == "cleanup" and "--integration-head" not in args:
         repo = Path(args[args.index("--repo") + 1])
         args = (*args, "--integration-head", git(repo, "rev-parse", "HEAD"))
     result = run(sys.executable, str(HELPER), *args)
@@ -85,14 +76,11 @@ def prepare(repo: Path, root: Path, base: str, name: str) -> tuple[subprocess.Co
 
 
 def remove_args(worktree: Path) -> tuple[str, ...]:
-    command = ("worktree", "remove", str(worktree))
-    if "astra" in HELPER.parts:
-        return ("-c", "status.showUntrackedFiles=all", *command)
-    return command
+    return ("-c", "status.showUntrackedFiles=all", "worktree", "remove", str(worktree))
 
 
 @pytest.fixture
-def guarded_cleanup(helper_pack, monkeypatch):
+def guarded_cleanup(monkeypatch):
     cleanup_lane = runpy.run_path(str(HELPER))["cleanup"]
 
     def unexpected_removal(*_args):
@@ -115,7 +103,6 @@ def replace_checkout(repo: Path, root: Path, worktree: Path, base: str) -> Path:
     return original
 
 
-@pytest.mark.parametrize("helper_pack", ["astra"], indirect=True)
 def test_pending_cleanup_cannot_resume_but_remains_cleanup_eligible(tmp_path: Path) -> None:
     repo, base = repository(tmp_path)
     lane_root = tmp_path / "lanes"
@@ -158,7 +145,7 @@ def test_prepare_creates_exact_base_and_isolated_temp_environment(
     worktree = Path(str(prepared["worktree"]))
     assert git(worktree, "rev-parse", "HEAD") == base
     assert git(worktree, "status", "--porcelain") == ""
-    assert prepared["schema_version"] == (2 if "astra" in HELPER.parts else 1)
+    assert prepared["schema_version"] == 2
     assert prepared["repository"] == str(repo.resolve())
     for field in (
         "runtime_root",
@@ -229,7 +216,7 @@ def test_inspect_and_cleanup_block_ignored_artifacts(
     assert result.returncode == 0, inspected
     assert inspected["manifest"] == {
         "valid": True,
-        "schema_version": 2 if "astra" in HELPER.parts else 1,
+        "schema_version": 2,
         "error": None,
     }
     assert inspected["registered"] is True
@@ -355,7 +342,6 @@ def test_prepare_reuses_only_the_clean_expected_base(tmp_path: Path) -> None:
     assert "not clean" in str(dirty["error"])
 
 
-@pytest.mark.parametrize("helper_pack", ["astra"], indirect=True)
 @pytest.mark.parametrize("hidden_by", ["untracked-setting", "assume-unchanged"])
 def test_hidden_changes_block_reuse_and_cleanup(tmp_path: Path, guarded_cleanup, hidden_by: str) -> None:
     repo, base = repository(tmp_path)
@@ -400,7 +386,6 @@ def test_hidden_changes_block_reuse_and_cleanup(tmp_path: Path, guarded_cleanup,
     assert not Path(str(prepared["cleanup_receipt"])).exists()
 
 
-@pytest.mark.parametrize("helper_pack", ["astra"], indirect=True)
 @pytest.mark.parametrize("with_receipt", [False, True], ids=["without-receipt", "with-receipt"])
 def test_same_head_replacement_cannot_inherit_lane_state(tmp_path: Path, with_receipt: bool) -> None:
     repo, base = repository(tmp_path)
@@ -726,7 +711,6 @@ def test_prepare_blocks_wrong_base_and_unregistered_target(tmp_path: Path) -> No
     assert "not a registered worktree" in str(blocked["error"])
 
 
-@pytest.mark.parametrize("helper_pack", ["astra"], indirect=True)
 @pytest.mark.parametrize(
     ("naming_args", "error"),
     [
@@ -803,8 +787,7 @@ def test_prepare_rollback_preserves_state_until_worktree_removal_is_confirmed(
         return original_git(checkout, *args, check=check)
 
     monkeypatch.setitem(rollback.__globals__, "git", fail_remove)
-    binding = packet if "astra" in HELPER.parts else "rollback"
-    blocked = rollback(repo, lane_root, worktree, base, binding)
+    blocked = rollback(repo, lane_root, worktree, base, packet)
 
     assert blocked is not None
     assert "worktree removal failed: worktree locked" in blocked
@@ -817,7 +800,7 @@ def test_prepare_rollback_preserves_state_until_worktree_removal_is_confirmed(
     }
 
     monkeypatch.setitem(rollback.__globals__, "git", original_git)
-    assert rollback(repo, lane_root, worktree, base, binding) is None
+    assert rollback(repo, lane_root, worktree, base, packet) is None
     assert not worktree.exists()
     assert not state.exists()
 
@@ -840,7 +823,7 @@ def test_prepare_rollback_preserves_ignored_artifacts(
     namespace = runpy.run_path(str(HELPER))
     blocked = namespace["rollback_created_lane"](
         repo.resolve(), lane_root.resolve(), worktree, base,
-        packet if "astra" in HELPER.parts else "rollback-ignored",
+        packet,
     )
 
     assert blocked == "new lane preserved because rollback is not exact-base and clean"
@@ -1018,19 +1001,19 @@ def test_cleanup_reports_unregistered_residual_path_after_remove_error(
 
     receipt_payload["repository"] = str(repo)
     receipt.write_text(json.dumps(receipt_payload), encoding="utf-8")
-    check_name = "is_reparse_point" if "astra" in HELPER.parts else "tree_has_reparse_point"
-    original_reparse_check = cleanup.__globals__[check_name]
-    monkeypatch.setitem(
-        cleanup.__globals__, check_name, lambda path: path == worktree or original_reparse_check(path)
-    )
-    code, blocked = cleanup(arguments)
+    original_reparse_check = cleanup.__globals__["is_reparse_point"]
+    with monkeypatch.context() as patch:
+        patch.setitem(
+            cleanup.__globals__, "is_reparse_point",
+            lambda path: path == worktree or original_reparse_check(path),
+        )
+        code, blocked = cleanup(arguments)
     assert code == 1
     assert blocked["preserved"][0]["reason"] == (
         "unregistered residual path contains a reparse point"
     )
     assert worktree.exists()
 
-    monkeypatch.setitem(cleanup.__globals__, check_name, original_reparse_check)
     code, blocked = cleanup(arguments)
     assert code == 1
     assert blocked["preserved"][0]["reason"] == (
@@ -1341,9 +1324,8 @@ def test_cleanup_receipt_records_worktree_identity_when_available(
     )
     payload = json.loads(receipt.read_text(encoding="utf-8"))
 
-    assert payload["format"] == (3 if "astra" in HELPER.parts else 2)
-    if "astra" in HELPER.parts:
-        assert payload["run"] is None
+    assert payload["format"] == 3
+    assert payload["run"] is None
     assert payload["authorized_at_head"] == base
     expected = namespace["path_identity"](worktree)
     assert payload["worktree_identity"] == expected
@@ -1432,7 +1414,6 @@ def test_cleanup_rechecks_repository_identity_before_unregistering(
     assert Path(str(packet["cleanup_receipt"])).is_file()
 
 
-@pytest.mark.parametrize("helper_pack", ["astra"], indirect=True)
 def test_cleanup_rechecks_checkout_identity_after_final_status(
     tmp_path: Path, monkeypatch, guarded_cleanup,
 ) -> None:
@@ -1472,7 +1453,6 @@ def test_cleanup_rechecks_checkout_identity_after_final_status(
     assert receipt_bytes is not None and receipt.read_bytes() == receipt_bytes
 
 
-@pytest.mark.parametrize("helper_pack", ["astra"], indirect=True)
 @pytest.mark.parametrize("metadata", ["lane_manifest", "cleanup_receipt"])
 def test_inspect_reports_invalid_utf8_metadata(tmp_path: Path, metadata: str) -> None:
     repo, base = repository(tmp_path)
@@ -1598,7 +1578,6 @@ def test_verify_cleanup_requires_lane_inventory_and_exact_commit_id(
     assert blocked["head_matches"] is False
 
 
-@pytest.mark.parametrize("helper_pack", ["astra"], indirect=True)
 def test_verify_cleanup_rejects_annotated_tag_object_id(tmp_path: Path) -> None:
     repo, base = repository(tmp_path)
     lane_root = tmp_path / "lanes"

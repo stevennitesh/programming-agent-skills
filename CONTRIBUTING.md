@@ -10,10 +10,8 @@ Start with [AGENTS.md](AGENTS.md) for repository commands and constraints.
 the [Astra design brief](docs/astra/design-brief.md) governs changes to skill
 composition, discovery, or behavior.
 
-The managed source is `skills/astra/`. `skills/custom/`,
-`skills/experimental/`, archived records, and legacy epoch machinery are
-historical or explicitly selected compatibility surfaces; do not use them as
-current Astra authority.
+Maintain managed skills in `skills/astra/` and optional packages in
+`skills/extra/`. Validation covers both. Only Astra is deployed by the installer.
 
 ## Development setup
 
@@ -37,7 +35,7 @@ python -m scripts.validate_skills --public
 ```
 
 Run the full suite when the change affects shared helpers, installation,
-transactions, legacy compatibility, or broad repository contracts:
+transactions, manifest migration, or broad repository contracts:
 
 ```sh
 python -m pytest -n 0

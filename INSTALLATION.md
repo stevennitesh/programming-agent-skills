@@ -9,8 +9,9 @@ By default, the installer manages active skills in
 `$HOME/.agents/skills` and the pack bootstrap in
 `$HOME/.codex/AGENTS.md`.
 
-`skills/astra/` is the only managed skill source. The installer does not
-install `skills/custom/`, `skills/experimental/`, `skills/extra/`, or `skills/.archive/`.
+`skills/astra/` is the only managed skill source. Packages under
+[skills/extra/](skills/extra/) are installed and maintained separately.
+The installer leaves them outside its manifest.
 
 The manifest at
 `$HOME/.agents/skills/.programming-agent-skills-manifest.json` records the

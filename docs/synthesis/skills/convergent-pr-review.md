@@ -288,15 +288,15 @@ compatibility surfaces:
 - exact two/one/zero/uncovered capacity disclosures;
 - five candidate-ledger states and four terminal decisions;
 - shared
-  [Finding Contract](../../../skills/custom/review/FINDING-CONTRACT.md),
+  [Finding Contract](https://github.com/stevennitesh/programming-agent-skills/blob/ae024971036ac680248d8c9ecdfebab9c17faee9/skills/custom/review/FINDING-CONTRACT.md),
   conditional
-  [Advisory Contract](../../../skills/custom/review/ADVISORY-CONTRACT.md),
+  [Advisory Contract](https://github.com/stevennitesh/programming-agent-skills/blob/ae024971036ac680248d8c9ecdfebab9c17faee9/skills/custom/review/ADVISORY-CONTRACT.md),
   and conditional
-  [Smell Baseline](../../../skills/custom/review/SMELL-BASELINE.md);
+  [Smell Baseline](https://github.com/stevennitesh/programming-agent-skills/blob/ae024971036ac680248d8c9ecdfebab9c17faee9/skills/custom/review/SMELL-BASELINE.md);
 - complete caller packets from
-  [Review](../../../skills/custom/review/SKILL.md),
-  [Implement](../../../skills/custom/implement/SKILL.md), and
-  [Parallel Implement](../../../skills/custom/parallel-implement/SKILL.md);
+  [Review](https://github.com/stevennitesh/programming-agent-skills/blob/ae024971036ac680248d8c9ecdfebab9c17faee9/skills/custom/review/SKILL.md),
+  [Implement](https://github.com/stevennitesh/programming-agent-skills/blob/ae024971036ac680248d8c9ecdfebab9c17faee9/skills/custom/implement/SKILL.md), and
+  [Parallel Implement](https://github.com/stevennitesh/programming-agent-skills/blob/ae024971036ac680248d8c9ecdfebab9c17faee9/skills/custom/parallel-implement/SKILL.md);
 - the relationship map's one-way Review handoff, Implement/Parallel Invoke
   edges, Audit recommendation-and-stop edge, and no reverse handoff;
 - caller ownership of Repair, risk acceptance, Lock, Release, and successor

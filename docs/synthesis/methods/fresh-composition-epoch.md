@@ -1,5 +1,8 @@
 # Fresh Composition Epoch
 
+> Historical procedure for the retired custom pack. See the
+> [legacy source guide](../../agents/legacy-pack-context.md) for the original tools.
+
 This method is the parent controller for one bounded pack-composition epoch.
 It owns the epoch schedule, integration pass, Lock decision, and cleanup
 handoff. It does not own skill selection, Pack Contract semantics, per-skill

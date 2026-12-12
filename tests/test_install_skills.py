@@ -890,19 +890,21 @@ def test_current_bootstrap_preserves_personal_mixed_line_endings(
     assert global_agents.read_bytes() == original
 
 
-def test_install_ignores_same_named_experimental_skill(tmp_path: Path) -> None:
+def test_install_ignores_extra_packages(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     installed = tmp_path / ".agents/skills"
     write_source_skill(root, "alpha", "active")
-    experimental = root / "skills/experimental/alpha"
-    experimental.mkdir(parents=True)
-    (experimental / "SKILL.md").write_text("candidate", encoding="utf-8")
+    for name in ("alpha", "optional"):
+        extra = root / "skills/extra" / name
+        extra.mkdir(parents=True)
+        (extra / "SKILL.md").write_text("extra", encoding="utf-8")
     write_template(root)
 
     result = install_skills.install(root, installed, None)
 
     assert result["skills"] == ["alpha"]
     assert (installed / "alpha/SKILL.md").read_text(encoding="utf-8") == "active"
+    assert not (installed / "optional").exists()
     manifest = json.loads(
         (installed / install_skills.MANIFEST_NAME).read_text(encoding="utf-8")
     )

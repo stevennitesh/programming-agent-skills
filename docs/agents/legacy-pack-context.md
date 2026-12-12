@@ -1,14 +1,29 @@
 # Legacy pack context
 
-Read this reference when maintaining the custom pack's composition, deployment,
-review, or worker mechanisms. It preserves their vocabulary and ownership; it
-is not a required workflow or composition contract for Astra development.
-Paths written as code are repository-relative. Follow links for the relevant
-method or decision rather than loading every referenced record.
+Use this guide to interpret historical evidence. For current packages see
+[CONTEXT.md](../../CONTEXT.md) and the [Astra design brief](../astra/design-brief.md).
 
-The existing composition baseline and ADRs continue to explain their legacy
-mechanisms. For Astra's accepted direction and differences in applicability,
-read [the Astra design brief](../astra/design-brief.md).
+## Retired source
+
+The [last tree before retirement](https://github.com/stevennitesh/programming-agent-skills/tree/bf1fce7fa4fe811c791e3cb7598f1ad4fe6cbbc8)
+contains the custom, experimental and archived packages under `skills/`,
+their tests, and the old composition, migration ledger and integration tools.
+For offline inspection use `git show bf1fce7:skills/custom/implement/SKILL.md`
+with the desired revision and path. Current installation accepts old custom
+manifests as ownership evidence during migration.
+
+Some records have published checksums. Their original relative links refer to
+the source layout at the time. Use these snapshots to read the cited files
+without changing the records.
+
+| Historical record | Source snapshot |
+| --- | --- |
+| Upper-bound engineering validation roadmap | [Behavioral evaluation](https://github.com/stevennitesh/programming-agent-skills/blob/951a14bdc8cc23d8f5f6ea3bdc3d871c36ef4f7d/skills/custom/writing-great-skills/BEHAVIOR-EVALS.md) |
+| GSD Core comparison (SRC-0003) | [Custom skills](https://github.com/stevennitesh/programming-agent-skills/tree/33d4ea82af546188ed1a559e8c5531413740019c/skills/custom) |
+| Parallel Implement research, 2026-07-24, second round | [Skill and ledger at the recorded revision](https://github.com/stevennitesh/programming-agent-skills/tree/94d68e78d8812e9a2ceffd093e729402cac1cff2/skills/custom/parallel-implement) |
+| Prototype construction evidence, 2026-07-22 | [Experimental C1](https://github.com/stevennitesh/programming-agent-skills/tree/693983695de2e719c1aeb793785b155e6cc07ee3/skills/experimental/prototype) |
+
+The terms, paths and procedures below describe the retired workflow.
 
 ## Pack vocabulary
 
@@ -53,7 +68,7 @@ _Avoid_: adopted behavior, H1 unit, source summary
 
 A skill selected by the historical custom composition. Its old installation and
 mirror contracts explain that system; the current managed installer deploys only
-`skills/astra/`. Custom source is retained for comparison and separate evaluation.
+`skills/astra/`. Custom source is available in Git history.
 _Avoid_: custom variant, production experiment
 
 **Experimental skill**
@@ -173,8 +188,7 @@ _Avoid_: pack manual, copied route map
 - For authoring agent instructions in this repository, use
   [Astra writing-for-agents](../../skills/astra/writing-for-agents/SKILL.md).
   Its conditional [skill-authoring reference](../../skills/astra/writing-for-agents/references/skill-authoring.md)
-  covers discovery and packaging. The custom version remains the legacy pack's
-  source, not the authoring method selected for this repository.
+  covers discovery and packaging. The custom version is historical.
 - Shared engineering judgment previously lived in
   [the archived repository contract](../../.archive/docs/agents/engineering-contract.md).
   Current project constraints belong to `AGENTS.md` and their specific owners;

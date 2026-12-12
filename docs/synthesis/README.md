@@ -3,8 +3,9 @@
 The composition contract, relationship map, and per-skill synthesis below describe
 the legacy custom pack. For current Astra composition and execution ownership,
 start with the [Astra design brief](../astra/design-brief.md) and source skills.
-These records are evidence, not a requirement to run a legacy campaign for Astra.
-Reusable methods apply only when that evidence workflow is explicitly selected.
+The [methods index](methods/README.md) separates optional source distillation
+from the retired composition and deployment procedures. The historical
+ownership model and campaign stages below explain the retained records.
 
 Synthesis docs are the decision-and-evidence bench between source discovery
 and final skills. They preserve decision-changing source pressure,
@@ -37,7 +38,7 @@ current applicable evidence cannot close.
 | File Or Folder | Role |
 | --- | --- |
 | [`skill-pack.md`](skill-pack.md) | Legacy marker-bounded composition and epoch-specific acceptance owner |
-| [`methods/`](methods/) | Reusable deployment, Fresh Composition Epoch, and source-distillation methods |
+| [`methods/`](methods/) | Source distillation and historical composition and deployment methods |
 | [`skill-context-relationships.md`](skill-context-relationships.md) | Legacy custom-pack context pointers, relationships, and boundary owners |
 | [`skills/`](skills/) | One whole-skill synthesis note per skill as coverage expands |
 
@@ -73,8 +74,7 @@ authority.
 
 ## Legacy campaign extraction
 
-When explicitly maintaining the legacy custom pack, `Run Deploy Campaign on <skill>`
-selects one controllerless campaign:
+The retired `Run Deploy Campaign on <skill>` request selected one campaign.
 
 ```text
 Contract Lock

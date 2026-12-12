@@ -13,11 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_lane_worktree import git, repository, run
-
-
-HELPER = Path(__file__).resolve().parents[1] / "skills/astra/parallel-implement/scripts/lane_worktree.py"
-LEGACY = HELPER.parents[3] / "custom/parallel-implement/scripts/lane_worktree.py"
+from test_lane_worktree import HELPER, git, repository, run
 
 
 def call(*args: str):
@@ -25,15 +21,14 @@ def call(*args: str):
     return result.returncode, json.loads(result.stdout)
 
 
-def lane(tmp_path: Path, *, named: bool = False, legacy: bool = False):
+def lane(tmp_path: Path, *, named: bool = False):
     repo, base = repository(tmp_path)
     root = tmp_path / "lanes"
     args = ["prepare", "--repo", str(repo), "--root", str(root), "--base", base, "--name", "one"]
     if named:
         args.extend(["--run", "delivery"])
-    result = run(sys.executable, str(LEGACY if legacy else HELPER), *args)
-    packet = json.loads(result.stdout)
-    assert result.returncode == 0, packet
+    code, packet = call(*args)
+    assert code == 0, packet
     return repo, root, base, packet
 
 
@@ -42,8 +37,16 @@ def target(repo, root, packet):
 
 
 def test_legacy_lane_remains_inspectable_and_preserved(tmp_path):
-    repo, root, base, packet = lane(tmp_path, legacy=True)
+    repo, root, base, packet = lane(tmp_path)
+    # Persist the v1 fields without carrying over any newer checkout identity.
+    fields = (
+        "repository", "worktree", "base", "runtime_root", "temp_root", "cache_root",
+        "pytest_basetemp", "pytest_cache", "lane_manifest", "cleanup_receipt",
+    )
+    legacy = {"schema_version": 1, **{key: packet[key] for key in fields}}
+    Path(packet["lane_manifest"]).write_text(json.dumps(legacy), encoding="utf-8")
     code, inspected = call("inspect", *target(repo, root, packet))
+    assert inspected["manifest"]["schema_version"] == 1
     assert code == 0 and inspected["readiness"]["state"] == "not-recorded"
     assert "predates checkout identity" in inspected["ownership_error"]
     assert not inspected["mechanical"]["resume_or_land_eligible"]

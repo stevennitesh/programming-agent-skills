@@ -348,11 +348,10 @@ validity does not establish lower cost or equivalent output quality.
 
 ## Installation and migration
 
-`skills/astra/` is the managed source. `skills/custom/` is historical source retained
-for comparison and separate evaluation; it is not deployed by the current installer.
-The custom pack contains more detailed instructions, but current model-specific
-comparisons are not sufficient to claim that smaller models perform better with
-that historical package.
+`skills/astra/` is the managed source. Separately installed packages in
+`skills/extra/` may hand work to Astra. Keep Astra self-contained so users
+can install it alone. The validator checks both sources and rejects shared
+skill names because they would occupy the same installation directory.
 
 Repo bootstrap owns initial guidance and requested setup migrations: accurate repository
 guidance, preserved deliberate decisions, reconciled obsolete routes, and a
@@ -370,9 +369,10 @@ when consequential meaning remains unresolved.
 Follow [installation and recovery](../../INSTALLATION.md) for managed-copy ownership
 and updates. Editing source does not install it. Global preferences and external
 repositories require their own authorized updates. Migrate changed skills, callers,
-references, and validation together; retain history as evidence, not an active
-compatibility route. Legacy composition epochs and Deploy Campaigns apply only to
-selected legacy work, not as prerequisites for Astra changes.
+references, and validation together. The custom pack, experiments, composition
+epochs and Deploy Campaigns are retired. The [legacy source guide](../agents/legacy-pack-context.md)
+links to the corresponding revisions. The installer still reads old ownership
+manifests for migration.
 
 ## Evidence, history, and next evaluation
 

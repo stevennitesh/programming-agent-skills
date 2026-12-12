@@ -174,8 +174,8 @@ The managed integration targets Codex. Other hosts need their own
 skill installation and tool integration. Package checks do not establish
 equivalent results across models.
 
-The historical [custom pack](../../skills/custom/) remains available for
-comparison and separate evaluation. The installer does not deploy it.
+[MLE Workflow](../../skills/extra/mle-workflow/SKILL.md) is available separately
+under `skills/extra/`. Managed installation and updates cover Astra only.
 
 ## Optional model allocation
 

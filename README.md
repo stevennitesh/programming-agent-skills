@@ -127,8 +127,12 @@ covers updates, custom targets, migration and recovery.
 For matching requests and realistic near-misses, see
 [selection examples](docs/astra/selection-examples.md). Current workflow rules live
 in each `skills/astra/*/SKILL.md`; the [design brief](docs/astra/design-brief.md)
-explains composition and evidence boundaries. Historical packages and evaluation
-records remain available without overriding the current pack.
+explains composition and evidence boundaries.
+
+[MLE Workflow](skills/extra/mle-workflow/SKILL.md) is an optional package for
+machine-learning projects. Repository validation covers it alongside Astra.
+Install it separately if needed. The [legacy source guide](docs/agents/legacy-pack-context.md)
+links to retired packages and tools in Git history.
 
 ## Sources and contributing
 

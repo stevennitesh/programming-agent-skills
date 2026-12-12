@@ -1,6 +1,6 @@
 # Source-Native Vocabulary Names Active Pack Concepts
 
-> **Current applicability — [ADR-0018](0018-astra-composition-and-decision-applicability.md):** Legacy scope only for frozen composition vocabulary, identifiers, and update protocols. Clear terminology remains useful, but Astra composition and guidance ownership follow current CONTEXT.md and ADR-0018, without mandatory paired contract copies.
+> **Current applicability — [ADR-0018](0018-astra-composition-and-decision-applicability.md).** The frozen composition vocabulary and update protocol are historical. Current terminology follows [CONTEXT.md](../../CONTEXT.md).
 > Status and decisions below preserve the original record; this notice controls present applicability.
 
 The active pack accumulated local labels that now obscure established
