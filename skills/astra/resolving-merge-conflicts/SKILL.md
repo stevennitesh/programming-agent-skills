@@ -1,81 +1,63 @@
 ---
 name: resolving-merge-conflicts
-description: Inspect or resolve conflicts in an active Git merge, rebase, cherry-pick, revert, or unmerged index.
+description: Inspect or resolve conflicts in an active Git merge, rebase, cherry-pick, revert or unmerged index. Exclude starting an integration and diagnosing failures after a completed merge.
 ---
 
 # Resolving merge conflicts
 
-Recover the intended combined behavior, preserve unrelated work, and stop at the
-requested Git endpoint. Removing conflict markers alone does not establish a
-correct resolution.
+## Decide where to stop
 
-## Establish the operation and authority
+In the intended worktree, compare Git status, operation metadata and
+unmerged entries (`git ls-files -u`). Ask Git for metadata paths in linked
+worktrees. A staged resolution can still await continuation, and
+`REBASE_HEAD` can survive completion. If neither an active operation
+nor unmerged entries remain, report the state and stop.
 
-Inspect worktree identity, status, Git-resolved operation metadata, unmerged
-index (`git ls-files -u`), relevant commits and paths, and staged, unstaged, and
-untracked work. In linked worktrees, `.git` need not be a directory.
+| Request | Stopping point |
+| --- | --- |
+| Inspect, explain or review | Report findings without changing files or Git state. |
+| Resolve without staging | Edit the requested files. Leave the index untouched and report any entries Git still marks unmerged. |
+| Resolve only | Stage the resolution without committing or continuing. |
+| Preserve no-commit behavior | Keep the resolution prepared. Check [no-commit safeguards](references/operations.md#no-commit-and-empty-replays) before proceeding. Continuation can create a commit despite saved options. |
+| Finish the active operation | Resolve, stage and use its native continuation within the original options and repository policy. |
 
-Establish the endpoint before mutation. Status, explanation, and review are
-read-only. Finishing an active operation carries its normal resolution, staging,
-and native continuation effects within repository policy; resolve-only work does
-not authorize a commit. Preserve explicit unstaged or no-commit endpoints.
+Before writing, confirm exclusive control and identify unrelated staged,
+unstaged and untracked work. Recheck after unexpected changes.
 
-If neither an active operation nor unmerged entries remain, report state rather
-than starting an integration. Staged resolutions can still await continuation.
-Do not share write custody with another integration owner; refresh state after
-another actor or unexpected change.
+## Resolve the intended behavior
 
-## Reconcile the intended combination
+Use [object roles and continuation](references/operations.md#object-roles-and-continuation)
+to identify the commits behind each side. Compare both changes with the
+base. Preserve compatible intent, honor deliberate removals and reconcile
+affected callers. Ask only when a consequential choice remains unsettled
+by the requirements and source history.
 
-Read the applicable operation row and any special conflict types actually present
-in [Operation details](references/operations.md). Map index stages and side names
-to their real objects before using side-selection commands; `ours`, `theirs`,
-and marker labels are not statements of intent.
+Review automatic resolutions too. For path or mode changes, generated
+files, filters, submodules, reused resolutions or restored local changes, see
+[special conflicts](references/operations.md#special-conflicts).
 
-When both sides change a contract, compare each side with the relevant base to
-identify new, altered, and retired behavior. Preserve compatible intent from both
-changes and follow the governing requirements where they disagree. Surface
-consequential decisions only when no owner-held answer exists.
+## Verify and finish
 
-Include neighboring consumers when a changed contract affects them. Whole-side
-selection is valid when it preserves required intent. Inspect final path presence,
-names, content, and modes, including changes beyond marker locations.
+Stage only the requested resolution changes. Check the lines being delivered
+for stray markers, allowing intentional examples and fixtures. For a
+[changed contract](references/operations.md#example-of-a-combined-contract),
+exercise the producer and consumer together with a check that would catch
+a plausible wrong resolution.
 
-## Verify the resolved candidate
+Before continuing, confirm that no unmerged entries remain. Inspect the
+staged diff and verify the staged content if the worktree differs. If
+continuation would absorb unrelated work or Git refuses to proceed because
+of it, preserve that work and report the blocker.
 
-Inspect manual, automatic, merge-driver, and `rerere` results as candidates.
-The resolved delta and index must represent the intended combination.
+For an [empty replay](references/operations.md#no-commit-and-empty-replays),
+account for the missing change first. When asked to finish, continue through
+subsequent conflicts, refreshing state at each stop. Respect intentional
+pauses. For failures, abort, skip or other recovery choices, see
+[recovery](references/operations.md#recovery).
 
-Scale intermediate checks to continuation risk and required per-commit policy.
-Verify the final combined result with required checks and focused evidence,
-reusing still-valid proof. For a changed integration seam, exercise the ordinary
-producer and consumer together with a check that would fail for a plausible wrong
-resolution. Before continuation, if relevant working-tree files differ from the
-index, verify the staged content Git will carry forward.
+Scale intermediate checks to risk and per-commit policy. Run required checks
+on the final result. Repair resolution errors and repeat affected checks.
 
-Repair resolution-caused failures and routine local tooling problems within
-existing scope and authority, then rerun affected checks without renewed permission.
-
-Stage only resolution-owned changes. Whole-worktree staging is appropriate only
-after verifying every included change belongs to the resolution.
-
-## Reach the authorized endpoint
-
-Before native continuation, require an empty unmerged index and inspect the staged
-delta. Stop if continuation would absorb unrelated work. Do not stash, discard,
-rewrite, unstage, or commit that work to make continuation possible without authority.
-
-Use the observed operation's authorized native continuation, preserving selected
-commits, mainline, messages, options, and policy; a plain commit cannot replace
-replay continuation. Continue through subsequent conflicts without renewed
-permission, refreshing state and context. Stop at the endpoint, for an unresolved
-consequential decision or missing authority, or for a blocker that cannot be
-resolved within scope.
-
-For no-commit endpoints, empty replays, editor/hook/signing failures, or recovery
-choices such as abort, skip, quit, or strategy/mainline changes, use
-[Operation details](references/operations.md).
-
-Finish by re-observing status, unmerged entries, and operation metadata. Report the
-endpoint reached, material intent choices, resulting revision when applicable,
-decisive checks, preserved unrelated work, and any remaining blocker.
+Recheck status, index and operation state. Report the stopping point,
+resulting revision if any, key choices, verification, preserved unrelated work
+and remaining blockers.

@@ -1,6 +1,6 @@
 interface:
   display_name: "Verification Harness"
-  short_description: "Improve reusable tools for product verification"
-  default_prompt: "Use $verification-harness to create or improve reusable repository tools for agents to exercise and verify the product's supported interfaces."
+  short_description: "Build and demonstrate reusable product verification tools"
+  default_prompt: "Use $verification-harness to give future agents a repeatable way to exercise the requested product interfaces. Demonstrate the documented route and show how failures reach the caller."
 policy:
   allow_implicit_invocation: false

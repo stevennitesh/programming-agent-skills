@@ -1,114 +1,88 @@
 ---
 name: portfolio-presentation
-description: Present demonstrated project work for first-time visitors, hiring managers, and external reviewers. Exclude isolated wording edits, new research, and generic site building.
+description: Audit or improve how a project's README, reports, charts or demos present the author's contribution and results to external readers. Exclude isolated wording edits, new research or analysis and generic site building.
 ---
 
 # Portfolio presentation
 
-Present the problem, the author's contribution, consequential decisions, and
-demonstrated results through a coherent reading path for an outside audience.
-Choose narrative, visuals, tools, and detail for the requested surfaces; no fixed
-template or new website is required. Use only when requested.
+Use only when explicitly requested. Match the work to the audience and the
+requested materials. A focused README pass covers the entry page and the
+evidence its claims depend on.
 
-An audit alone returns findings. Authorized edits use existing artifact owners
-and publishing conventions. Presentation alone grants no authority to publish,
-run new experiments, or change scientific meaning.
+For an **audit**, leave the artifacts unchanged. For each finding, identify
+the affected claim or location, show the evidence, explain what a reader
+could misunderstand or miss and propose a correction.
 
-## Establish the story the evidence supports
+For **requested edits**, follow the project's existing conventions. Publishing,
+changing the analysis, running experiments, retuning a model and reopening a
+held-out evaluation each require separate authority.
 
-Inspect actual implementation, maintained results, and accepted requirements,
-distinguishing demonstrated work from plans. Use the requested audience, purpose,
-and deliverables; settle only consequential gaps the context cannot answer and
-choose ordinary editorial details directly.
+## Establish what the evidence supports
 
-Explain the problem or learning objective, what the author built/investigated,
-why key choices matter, and what the evidence shows. Attribute contribution
-separately from dependencies, datasets, and inherited work. Include consequential
-tradeoffs and negative findings; invent no business impact, deployment experience,
-or independent validation.
+Check the implementation, accepted requirements and maintained results.
+Distinguish the author's work from inherited code, tools and datasets. Explain
+a consequential choice and its tradeoff where it helps a reviewer assess the
+work. Separate demonstrated capabilities from plans. Claim deployment,
+independent validation or business impact only with evidence. Put material
+limits beside the claims they qualify.
 
-Separate measurements, interpretation, and proposed applications. Preserve
-evaluation boundaries, label proxies/synthetic demonstrations, and attach material
-limits to their claims. Expose methodological defects to the analysis/engineering
-owner rather than concealing them or silently changing the analysis.
+Explain important metrics through the question they answer, who or what was
+measured and what the result supports. For example, a count of loan approval
+records cannot establish how many distinct borrowers received funds.
 
-For data-analysis work, explain what the data represent and consequential source,
-sampling, and preparation choices. Distinguish descriptive/exploratory findings
-from unseen-case or causal claims. Retain existing uncertainty; negative or
-inconclusive results can be credible. Use the existing analysis without requiring
-new statistical tests or reopening evaluation.
+For analysis, explain how data sources, sampling and preparation affect the
+finding. Label proxies and synthetic examples. Distinguish observed patterns
+from performance on unseen cases and from causal effects. Preserve uncertainty
+and negative or inconclusive results. When recommending action, explain who
+could act and under what conditions.
+A model score alone cannot establish the outcome of acting on a prediction.
 
-For decision-relevant findings, explain the user, supported choice, and material
-uncertainty or constraints. Recommendations stay conditional on evidence; model
-performance alone does not establish outcomes from acting on predictions.
+## Give readers a way to inspect the work
 
-## Write for the intended reader
+Make the problem, the author's contribution and the strongest supported result
+clear before setup or code reading. Link directly to the relevant figure,
+demo or report section. Use plain language and precise domain terms. Explain
+unfamiliar project names and abbreviations. If a sentence could describe an
+unrelated project just as well, replace it with a concrete action, constraint
+or result, or cut it.
 
-Assume the reader is new to the project. In the opening, explain the problem,
-what the author built or investigated, and what works or what the evidence
-shows. Link directly to the clearest demo, figure, or result. Make the main
-claim understandable before asking readers to install tools or read code.
+When presenting a runnable example, give the entry point, expected output and
+the claim it demonstrates. Keep private inputs and credentials out of public
+materials. Distinguish inspecting saved results, running an example and
+independently reproducing a finding.
 
-Use plain explanations and precise domain terms that help the reader understand
-the work. Define local names and unfamiliar abbreviations at first use. Explain
-important metrics through the question they answer, the population they describe,
-and the inference they support. Use clear sentences, active verbs, and consistent
-terms informed by [ASD-STE100](https://www.asd-ste100.org/about_STE.html).
+For GitHub notebooks, check the saved output in
+[GitHub's static viewer](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files).
+If the result depends on JavaScript interaction, use an available static figure,
+export one within scope or link to a renderer the reader can access.
 
-Give readers a path from the opening to the detail they need. A hiring manager
-should be able to find the author's scope, a consequential decision or tradeoff,
-and evidence of the result. A curious visitor can start with the clearest
-example or finding. Put material limits next to the claims they qualify and link
-to supporting methods or implementation where useful.
+## Reconcile claims at the source
 
-Apply pstack's [Unslop](https://github.com/cursor/plugins/blob/main/pstack/skills/unslop/SKILL.md)
-intent directly: concrete actions, constraints, tradeoffs, and observed results
-instead of generic flourish. Cut inflated claims, vague attributions, stock
-transitions, rhetorical contrasts, forced groupings, decorative emphasis, and
-compressed fragments. Let structure follow the content; invent no personal
-experience or emotion. No separate editing workflow is required.
+Compare claims, terminology and project status across the requested materials.
+Trace decisive numbers and visuals to the data and calculations for the version
+presented. When results disagree, check units, labels, denominators, cohorts,
+time windows, baselines and evaluation stages before changing any wording.
+Report unresolved discrepancies and route methodological defects to the
+analysis owner. Never relabel a quantity to force agreement.
 
-## Make the requested artifacts agree
+For generated figures or reports, locate the maintained inputs and renderer.
+When editing, fix the source of the presentation and regenerate affected
+outputs within scope. Check that the deliverable includes the corrected version.
 
-Keep a focused README pass on the entry page and the evidence it relies on.
-When the story spans multiple artifacts or a material claim needs reconciliation,
-compare the relevant surfaces. Keep claims, numbers, terminology, and status
-consistent across in-scope READMEs, reports, charts, resume material, or websites
-while preserving each artifact's purpose.
-
-Trace decisive numbers/visuals to current sources, reconciling units, labels,
-denominators, cohorts, time windows, baselines, and evaluation stage. Investigate
-disagreement at its producing data/calculation within existing authority; return
-needed analysis changes to that owner or expose the unresolved discrepancy.
-Do not copy a preferred number everywhere or relabel a different underlying
-quantity to make artifacts agree.
-
-Use visuals that support assessment, with interpretable labels, comparisons,
-and explanations. Axes, scales, and emphasis must preserve meaning. Supply useful
-text alternatives and cues beyond colour for consequential distinctions. Prefer
-existing evidence-generation paths; renderer changes do not authorize model
-retuning or reopening held-out evaluation for a better story.
-
-Offer available examples, outputs, or execution instructions for inspecting the
-work. Distinguish inspected, executed, and independently reproduced evidence;
-expose missing reproducibility rather than substituting unrelated demos or
-infrastructure. Exclude private inputs and credentials from public artifacts.
-
-For GitHub-hosted data science presentations, read
-[GitHub data science artifacts](references/github-data-science.md) for notebook
-viewer constraints and access to the supporting evidence.
+Keep axes, scales and comparisons faithful to the data. Provide text alternatives
+and cues beyond color for important distinctions.
 
 ## Verify the reader's experience
 
-Start at the rendered entry page with the access an intended reader has. Check
-whether a first-time visitor can find the problem, author contribution, main
-result, and its material limits. Follow the main evidence link and verify that
-the destination supports the claim. For a focused README pass, this check and
-the affected layout may be enough. When the presentation spans artifacts, check
-the relevant rendered surfaces, chart/text agreement, links, and legibility at
-the presentation sizes that matter. Use reader feedback when useful. Fix
-presentation defects in scope and identify surfaces whose rendering or access
-could not be checked.
+From the rendered opening alone, can a first-time visitor explain what the
+author contributed, what the result establishes and where to inspect it?
 
-Deliver the artifacts, material changes, checked surfaces, and evidence/rendering
-limits. Broader research, product work, and publication retain their own authority.
+Follow the main evidence link with the intended reader's access. For public
+work, check without the author's credentials. If access requires an account or
+special software, offer a shareable alternative or disclose the barrier. Check
+the affected layouts at the sizes readers use and compare chart labels and
+values with the surrounding text.
+
+Return audit findings or the revised artifacts with a summary of changes.
+Name what you checked, distinguish local previews from hosted results and
+identify any limits on access, rendering or reproduction.

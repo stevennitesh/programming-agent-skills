@@ -1,43 +1,41 @@
 # Tracker setup
 
-Use for requested tracker configuration or guidance for established tracking.
-A Git remote alone does not establish that issues are used.
+Use for requested configuration or guidance on an existing tracker. A Git
+remote does not establish the tracker provider. Its absence does not imply
+local tickets. Direct coding can proceed without a tracker.
 
-## Configuration contract
+## Adapt the project guide
 
-Preserve the chosen provider even when it differs from Git hosting. Resolve an
-unsettled choice from the request or repository evidence, asking only when needed.
-Record the exact hosted project or durable local path; do not choose Local
-Markdown merely because there is no remote.
+Preserve the project's provider and conventions. If a guide would help,
+adapt the applicable example.
 
-Adapt the applicable representation:
+- For [GitHub](../templates/issue-tracker-github.md) or
+  [GitLab](../templates/issue-tracker-gitlab.md), name the exact project.
+  Confirm whether pull or merge requests count as work requests, how to
+  represent relationships and claims, and whether to close completed issues.
+  Replace the example settings with project policy and check support in
+  the service and available tools.
+- For [Local Markdown](../templates/issue-tracker-local.md), replace
+  `<tracker-root>` with a durable repository-relative directory. Check
+  both a proposed parent and a child path. In Git, use
+  `git check-ignore -q --no-index -- <path>` for each. Exit code 0 means
+  Git ignores the path, 1 means it passes this check and any other result
+  needs investigation. Resolve conflicts before adopting the layout.
+  Change ignore rules only with authority. No sample tickets or commits
+  are needed.
 
-- [GitHub](../templates/issue-tracker-github.md)
-- [GitLab](../templates/issue-tracker-gitlab.md)
-- [Local Markdown](../templates/issue-tracker-local.md)
+Replace the `<mapping>` line with the project's category and state values
+or a link to their maintained definitions. Omit the line if unused. If a
+new mapping is needed, adapt [Triage labels](../templates/triage-labels.md)
+to existing labels or fields.
 
-The seeds' closure policy, request surfaces, relationship modes, and local paths
-are starting choices, not provider requirements. Preserve established choices or
-select suitable defaults within the setup request. In the adopted guide, replace
-setup commentary with the exact project or paths and settled configuration, and
-keep the operational guidance consistent with it.
+## Verify the adopted guide
 
-When role mapping is needed, adapt [the label seed](../templates/triage-labels.md)
-to existing equivalent values. Confirm that the configured relationships, claims,
-and closure behavior are supported by the service and available tools; convenience
-alone does not justify changing representation.
+Remove setup commentary, align the examples with the selected configuration
+and follow links from the guide's final location. Check that future agents
+can find it from the repository instructions.
 
-The consuming workflow owns readiness, claiming, transitions, and completion
-evidence. Configuration does not make tickets mandatory for direct coding.
-
-## Effects and completion
-
-A local guide or label mapping does not create remote state. Perform authorized
-remote changes and read them back; otherwise identify what remains unverified or
-unconfigured. For Local Markdown, keep the durable tracker path versionable,
-correcting conflicting ignore rules only within setup authority. Example tickets
-or commits are not needed to prove the layout.
-
-Finish when future agents can locate the tracker and use its configured
-representation, with local configuration distinguished from verified remote
-state and tool capability.
+The consuming workflow owns readiness, claims, transitions and completion
+evidence. Make remote changes only when separately authorized and read back
+the result. Report what the guide specifies, what the service and tools
+actually support and what remains unverified.

@@ -1,8 +1,10 @@
 # Document reconciliation
 
-Use when current specs, domain records, ADRs, plans, or guidance conflict, or when
-a durable update replaces, relocates, or retires an active source. Reconcile the
-documents and consumers affected by the task; a wider context audit is not required.
+Use when current specs, domain records, ADRs, plans or guidance conflict, or
+when an update replaces, relocates or retires an active source. Limit the
+work to affected documents and readers. Before changing requirements that
+active work or existing verification depends on, use
+[Active delivery revisions](active-delivery-revisions.md).
 
 ## Establish current authority and useful ownership
 

@@ -1,63 +1,70 @@
 ---
 name: hillclimb
-description: Optimize a measurable outcome through comparable experiments. Exclude causal debugging, one-off feasibility probes, and unmeasured cleanup.
+description: Improve performance, cost, accuracy, reliability or quality through measured experiments and keep the best verified result. Exclude one-off feasibility checks, root-cause diagnosis and routine implementation.
 ---
 
 # Hillclimb
 
-Improve a measurable outcome while preserving accepted behavior. Use
-[prototype](../prototype/SKILL.md) to resolve a feasibility question and
-[diagnosing-bugs](../diagnosing-bugs/SKILL.md) for an unexplained causal failure.
-Run reversible local experiments within scope. External spend, live-system
-effects, publication, and deployment require existing authority.
+Find an improvement worth keeping while preserving accepted behavior.
+Use [prototype](../prototype/SKILL.md) for a bounded feasibility question
+and [diagnosing-bugs](../diagnosing-bugs/SKILL.md) to explain an existing
+failure. Keep local trials reversible. External spending, effects on live
+systems, publication and deployment require existing authority.
 
-## Make a comparable measurement
+## Define the improvement
 
-Identify the metric the user cares about, a representative workload, and the
-behavior and material costs to preserve. Compare the baseline and candidate on
-equivalent useful work. Check the outputs separately from the metric and preserve
-existing correctness and quality requirements. A quick comparison can establish
-a clear gain. For a query-count optimization, count the calls and check that
-the same records come back.
+Identify the user outcome, metric and unit, representative workload and
+behavior to preserve. Establish the baseline. Check correctness separately
+from the score. For example, if the goal is fewer queries, count them and
+verify that the same records come back.
 
-Read [Measurement integrity](references/measurement-integrity.md) when noise
-or repeated tuning could change which candidate you keep, when a proxy or
-broader claim needs confirmation, when the benchmark changes, or when adding a
-regression threshold. Repair ordinary measurement problems within scope. A
-material change to the measurement requires rerunning both versions.
+Before comparing changes, decide what gain would justify extra complexity,
+dependencies or operating costs. Honor the user's target, budget and stopping
+conditions. Without a target, use a proportionate stopping rule. Ask the
+user before trading away an accepted requirement.
 
-## Choose and retain experiments
+## Choose experiments
 
-Choose the experiments most likely to change what you keep. Try a promising
-change directly, profile, vary parameters, or test a combination as the evidence
-warrants. Compare each candidate you would keep with the current best and
-verify the required behavior. Measure changes together before claiming a
-combined gain. Attribute the result to the measured combination unless the
-evidence isolates a component's contribution. Get the user's decision for
-unresolved tradeoffs between accepted requirements.
+Prioritize changes that could materially affect the user's outcome. When
+choosing where to optimize, estimate how much each change could save.
+Compare promising candidates with the best verified version on the same
+workload. Reject changes that violate required behavior.
 
-Keep experiments distinguishable from the retained candidate and unrelated
-work. For a longer search, record the baseline and current best, conditions,
-useful attempts, evidence, and remaining effort so the work can resume. Reuse
-existing notes when available.
+Use [Measurement integrity](references/measurement-integrity.md) when failures,
+retries, noise, repeated tuning or proxy measurements could affect the
+conclusion. Also consult it for surprising results, benchmark changes or
+regression thresholds.
 
-## Confirm and finish
+Keep experiments separate from unrelated work. For longer searches, record
+the baseline, best version, conditions, evidence and remaining budget.
+Reuse existing notes where possible. For expensive rejected approaches,
+note why they failed and what would justify revisiting them.
 
-Honor the user's target, budget, and stopping conditions. For a narrow task
-with no further search requested, one useful confirmed gain can suffice. Stop
-when further experiments are unlikely to change the decision or exceed the
-scope. Surface unresolved measurement or authority blockers when they prevent
-a sound comparison.
+## Confirm the result
 
-Report the final retained result against the original baseline under the final
-valid method. Reuse sufficient evidence for the exact final candidate. For a
-noisy or repeatedly tuned result, apply the reference's fresh-run and held-out
-rules as applicable. If confirmation fails, return to a still-supported
-candidate or the baseline. Preserve and report any state whose restoration
-would risk unrelated work. Keep regression protection at the existing
-benchmark or test owner when a material gain could otherwise be lost.
+Compare the exact final version with the original baseline under the same
+valid method. Measure combined changes together. Attribute a gain to one
+component only when the evidence isolates its contribution.
 
-For quick work, report the comparison, the behavior check, and material limits.
-For a longer search, also summarize what was kept, relevant variability or
-benchmark repairs, and why the search ended. Report inconclusive evidence or a
-comparison that found no useful gain plainly. Clean up only experiment-owned work.
+Reuse valid evidence for deterministic results. For variable results, confirm
+with fresh runs independent of selection. Reserve independent cases when
+claiming broader applicability.
+
+## Retain or restore
+
+Keep a verified improvement when it justifies its costs. Otherwise return
+to the best verified alternative or the baseline. Clean up only changes
+made for the experiment. If restoring the previous state could disturb
+unrelated work, preserve it and explain what remains.
+
+A narrow request may need only one confirmed gain. Continue toward an explicit
+target within the agreed limits. Stop when the goal is met, the budget is
+exhausted, progress is blocked or further trials are unlikely to change the
+decision.
+
+Report what you kept, the comparison, correctness checks and material limits.
+State whether the target was met. For example, cutting latency from 300 ms
+to 200 ms saves a third of the time but misses a 100 ms target.
+Say when there was no useful gain or the evidence was inconclusive. For a
+longer search, explain why it ended and how any benchmark repairs affected
+the result.

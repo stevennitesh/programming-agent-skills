@@ -1,31 +1,23 @@
 # Recovery
 
-Use for interrupted, blocked, or off-contract controlled assignments. Preserve
-the candidate, accepted work, unfinished obligations, useful context, active
-writers and subprocesses, and custody before choosing a response. Actor status
-does not prove quiescence or release; never create a competing writer.
+Preserve the work, latest accepted requirements, remaining obligations and
+evidence. Handle duplicate returns once. Keep the existing support limit.
 
-## Resolve the cause
+- **Blocked worker.** Supply the missing decision or context. Fix missing
+  access, dependencies or tools at their source. Resume authorized work
+  once the blocker clears.
+- **Changed assignment.** Reassess [model and effort](model-policy.md) when
+  the judgment required changes. A larger workload alone does not change
+  the route.
+- **Interruption or replacement.** A timeout, idle status or silence cannot
+  establish release. Confirm that the writer and its subprocesses have
+  stopped and the checkout is released before inspection or reassignment.
+  Reuse the original worker when safe. Otherwise pass the replacement the
+  current work, evidence, constraints and unfinished obligations.
 
-- **Consequential question:** supply the decision or missing codebase knowledge,
-  clarify the assignment, and return implementation to the worker.
-- **Missing prerequisite or contradictory acceptance:** resolve the requirement,
-  access, or environment problem rather than raising model effort.
-- **Correctable implementation finding:** reuse a suitable worker with focused
-  findings and freedom to choose the repair.
-- **Changed reasoning need:** preserve evidence and re-scope through
-  [Shared model routing](model-policy.md), retaining the controlled support limit.
-  Large volume alone does not change the route.
-- **Interruption or replacement:** establish quiescence, inspect preserved work,
-  and transfer the assignment, evidence, limits, and exclusive custody. Resume
-  useful context when safe.
+If ownership or a required input remains uncertain, leave the affected work
+intact. Report what is incomplete and what would allow it to resume.
 
-Process repeated returns once and reuse still-valid evidence and prior acceptance.
-Resume authorized work when the cause is resolved. If required input or authority
-remains unavailable, preserve the work and report the specific incomplete outcome;
-interruption does not reset accepted requirements.
-
-Parallel assignments use [parallel recovery](../../parallel-implement/references/recovery.md)
-for their lanes and replacements. Separately requested
-[takeover](../../takeover/SKILL.md) owns adopting another PR, branch, or conversation,
-including contributor credit; replacing a worker does not select that workflow.
+Use [parallel recovery](../../parallel-implement/references/recovery.md)
+for parallel lanes and their replacements. Use [takeover](../../takeover/SKILL.md)
+only for a separate request to adopt another person's or agent's work.

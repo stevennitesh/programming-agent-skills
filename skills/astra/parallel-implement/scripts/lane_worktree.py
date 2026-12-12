@@ -694,7 +694,11 @@ def run_inventory(
             or any(payload.get(key) != value for key, value in expected.items())
             or not isinstance(payload.get("lanes"), dict)):
         raise LaneError("run inventory does not match this repository and run")
-    for lane, item in payload["lanes"].items():
+    # JSON keys are case-sensitive even on hosts where two names denote one path.
+    lanes = payload["lanes"]
+    if len({Path(lane) for lane in lanes}) != len(lanes):
+        raise LaneError("run inventory contains ambiguous worktree paths")
+    for lane, item in lanes.items():
         if (not LANE_NAME.fullmatch(lane) or not isinstance(item, dict)
                 or item.get("worktree") != str(root / lane)
                 or not isinstance(item.get("base"), str)
@@ -715,10 +719,14 @@ def select_lanes(args: argparse.Namespace, repo: Path, root: Path, values: list[
         return validate_completed(root, values)
     _, inventory = run_inventory(repo, root, name)
     owned = [Path(item["worktree"]) for item in inventory["lanes"].values()]
-    selected = validate_completed(root, values) if values else owned
-    if any(lane not in owned for lane in selected):
+    if not values:
+        return owned
+    selected = validate_completed(root, values)
+    # Match by host path rules, then use the recorded spelling for manifests and retries.
+    recorded = {path: path for path in owned}
+    if any(lane not in recorded for lane in selected):
         raise LaneError("selected lane is not owned by the named run")
-    return selected
+    return [recorded[lane] for lane in selected]
 
 
 def run_ownership_blocker(args: argparse.Namespace, snapshot: dict[str, Any]) -> dict[str, str] | None:
@@ -811,6 +819,8 @@ def prepare(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     if getattr(args, "run", None):
         inventory_path, inventory = run_inventory(repo, root, args.run, create=True)
         previous = inventory["lanes"].get(args.name)
+        if previous is None and any(root / lane == worktree for lane in inventory["lanes"]):
+            raise LaneError("run already owns this worktree under another spelling")
         if previous and (previous["base"] != base or previous["state"] == "cleaned"):
             raise LaneError("run lane identity cannot be reused for a different candidate")
         inventory["lanes"][args.name] = {

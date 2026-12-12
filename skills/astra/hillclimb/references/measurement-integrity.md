@@ -1,90 +1,78 @@
 # Measurement integrity
 
-Read when variation, repeated tuning, proxy measurements, harness changes, or
-tradeoffs could change the keep decision, or when retaining regression thresholds.
-Use the smallest method that makes the comparison trustworthy; no universal sample
-count, significance threshold, or benchmark framework is required.
+Use the relevant sections for a one-off comparison or an optimization
+search. The calling task determines what may change. Match the amount of
+evidence to the claim.
 
-## Compare equivalent useful work
+## Count completed work
 
-Match the input scale, relevant configuration, runtime or build mode, concurrency,
-and measured boundaries closely enough for the requested claim.
+Compare the same workload, output requirements, configuration and operating
+conditions. Check the outputs independently. Look for skipped validation,
+stale results, lost precision or omitted work. Include downstream costs
+when work moves to a later stage or another process.
 
-Verify useful output independently of the optimization metric. Omitted work, lower
-precision, skipped validation, stale results, or reduced quality are not valid
-performance gains unless the corresponding tradeoff was explicitly accepted.
+Count requested tasks separately from attempts. Include failures, timeouts
+and incomplete tasks in completion rates. Include retry costs in total time
+or spend. For cost per completed task, divide total spend across all
+attempts by successful completions. If none completed, report that the
+rate is undefined. When reporting latency for successful requests, show
+how many succeeded out of all requests and account for the rest.
 
-If work moves to another process or later stage, include the downstream cost when
-the requested outcome requires it. A faster first response does not establish
-faster task completion. Account for material secondary costs such as memory growth,
-retry amplification, or quality loss.
+For example, p95 among successful requests might fall from 200 ms to 100 ms
+while 10 of 100 requests now time out. If all 100 previously succeeded and
+must still succeed, reject the change.
 
-Cheap or proxy measurements can screen candidates and guide the search. Confirm
-on the representative workload before retaining a result claimed to improve that
-workload; a proxy-only gain supports only the narrower observation.
+## Check whether the result is plausible
 
-## Distinguish signal from environmental drift
+Estimate the contribution of the work that changed. If a sequential step
+takes 10 seconds of a 100-second job, eliminating it can save at most 10
+seconds when everything else stays fixed. A larger gain warrants checking
+what else changed, including cache hits, skipped work and timing boundaries.
 
-Account for warmup, cache state, process reuse, thermal state, background load,
-ordering, and resource contention when they can change the conclusion. Separate
-processes or checkouts do not establish measurement independence when candidates
-share scarce resources.
+Separate profiling from reported timings when instrumentation affects them.
+Before trusting a flat score, check that the method can detect a difference
+large enough to matter. For a quality rubric, try a known good result and
+a plausible but incomplete answer. Keep expected results independent of
+the candidate.
 
-Use paired, alternating, or otherwise comparable runs when environmental drift
-could determine the winner. Report the range or distribution relevant to the
-claim rather than only the best sample.
+## Account for variation
 
-Tail-latency, reliability, or failure-rate claims require exposure capable of
-supporting that claim; an average alone is insufficient. Differences inside the
-observed noise are inconclusive, not wins rounded into existence.
+Control warmup, cache state, process reuse, ordering, background load and
+resource contention when they could change the decision. Separate checkouts
+can still compete for resources. Pair or alternate runs when conditions drift.
 
-State sampling limits rather than treating a finite clean run as proof of all
-future behavior.
+Report the relevant range or distribution and sampling limits. Tail latency
+and rare failures need enough observations to support the claim. Treat a
+difference within the observed noise as inconclusive.
 
-## Avoid selecting a lucky or overfit winner
+## Confirm improvements independently
 
-Repeated attempts on the same benchmark create selection pressure. For variable
-measurements, confirm the final candidate with fresh runs not used to select it.
-For deterministic metrics, verify the final candidate; repetition alone does not
-create independent evidence.
+Inexpensive proxy measurements can screen candidates. Confirm the chosen
+version on the workload the claim covers. Repeating a deterministic check
+on identical inputs adds no evidence about other inputs.
 
-When the claim concerns generalization across inputs, reserve representative
-evaluation cases or a held-out workload from iterative selection. Once tuning uses
-that evaluation result, it becomes development evidence; obtain new independent
-confirmation or narrow the claim.
+After tuning, use fresh runs for variable results. To claim generalization,
+reserve representative cases outside the search. Respect frozen evaluation
+sets and their access rules. If an evaluation result influenced tuning,
+treat it as development evidence. Obtain independent confirmation within
+authority or narrow the claim. A fixed workload is sufficient when that is
+the entire objective.
 
-Respect established frozen or held-out evaluation boundaries and their authority
-requirements. Do not consume reserved final evaluation as routine tuning feedback;
-use development measurements for the loop and run final evaluation only within
-existing authorization.
+## When the benchmark changes
 
-A deliberately optimized fixed workload is valid when that is the requested
-objective. Do not generalize the result to other inputs merely by collecting more
-samples of the same narrow case.
+Repair measurement problems within scope. If the workload, harness or
+scoring method changes materially, rerun both baseline and candidate under
+the corrected method. Preserve the original observations with their conditions.
+Separate the effect of the correction from any implementation gain. Keep
+the agreed success criteria intact.
 
-## Change the ruler honestly
+## Protect confirmed gains
 
-Make sure the measurement can detect differences large enough to matter before
-trusting a flat score.
+Use the existing test or benchmark when a material gain needs regression
+protection. Base thresholds on confirmed results under representative
+conditions. Allow for variation. A periodic comparison can be more useful
+than a noisy CI gate.
 
-If the harness, workload, or scoring method changes materially, rerun both the
-baseline and candidate under the revised method. Do not compare numbers produced
-under incompatible rulers. Verify that the repair restores intended measurement
-or improves its reliability without changing accepted success criteria. Attribute
-score changes caused by the correction to measurement, and assess system gains
-only from the corrected comparison.
-
-Preserve earlier measurements as observations under their original conditions,
-not as evidence for the revised comparison.
-
-## Keep regression protection representative
-
-Bind a retained threshold to a confirmed baseline and its relevant conditions.
-Tighten it only after a confirmed improvement; account for noise rather than making
-one unusually good run the permanent threshold. A noisy metric may warrant periodic
-comparisons instead of a hard CI gate.
-
-When accepted behavior or relevant workload or runtime conditions change, reassess
-the check using the comparison rules above. Repair or retire a misleading proxy
-while preserving the underlying correctness and quality obligations; do not loosen
-a valid check merely to make a regression pass.
+Reassess thresholds when requirements or operating conditions change.
+Replace misleading checks while preserving their correctness and quality
+obligations. Never relax a valid check just to pass a regression.

@@ -433,6 +433,42 @@ def test_named_inventory_keeps_all_lanes_and_cleanup_is_repeatable(tmp_path):
     assert code == 1 and Path(packet["worktree"], "new.txt").exists()
 
 
+def test_named_cleanup_uses_recorded_path_for_selection_and_retry(tmp_path):
+    repo, root, base, packet = lane(tmp_path, named=True)
+    worktree = Path(packet["worktree"])
+    run_args = ["--repo", str(repo), "--root", str(root), "--run", "delivery"]
+    cleanup_args = [*run_args, "--integration-head", base]
+    if os.name != "nt":
+        code, result = call("cleanup", *cleanup_args, "--completed", str(worktree.with_name("ONE")))
+        assert code == 1 and "not owned" in result["error"]
+        assert worktree.is_dir()
+        return
+
+    for spelling in ("One", "ONE"):
+        code, result = call("cleanup", *cleanup_args, "--completed", str(worktree.with_name(spelling)))
+        assert code == 0 and result["removed"] == [str(worktree)], result
+        assert not worktree.exists()
+
+    code, result = call("prepare", *run_args, "--base", base, "--name", "ONE")
+    assert code == 1 and not worktree.exists(), result
+    code, result = call("verify-cleanup", *cleanup_args)
+    assert code == 0 and result["finish_clean"], result
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows path aliases")
+def test_ambiguous_named_inventory_blocks_cleanup_before_removal(tmp_path):
+    repo, root, base, packet = lane(tmp_path, named=True)
+    inventory = root / ".runs" / "delivery.json"
+    payload = json.loads(inventory.read_text(encoding="utf-8"))
+    payload["lanes"]["ONE"] = {**payload["lanes"]["one"], "worktree": str(root.resolve() / "ONE")}
+    inventory.write_text(json.dumps(payload), encoding="utf-8")
+    code, result = call("cleanup", "--repo", str(repo), "--root", str(root),
+                        "--run", "delivery", "--integration-head", base)
+    assert code == 1 and "ambiguous" in result["error"], result
+    assert Path(packet["worktree"]).is_dir() and Path(packet["lane_manifest"]).is_file()
+    assert not Path(packet["cleanup_receipt"]).exists()
+
+
 def test_run_cannot_adopt_another_runs_lane(tmp_path):
     repo, root, base, packet = lane(tmp_path, named=True)
     code, result = call("prepare", "--repo", str(repo), "--root", str(root),

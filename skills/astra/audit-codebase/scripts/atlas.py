@@ -37,143 +37,9 @@ _STATE = re.compile(
     r'<script id="audit-codebase-state" type="application/json" data-sha256="([0-9a-f]{64})">(.*?)</script>',
     re.S,
 )
-_STYLE = r"""
-:root{color-scheme:dark;--bg:#071019;--panel:#0d1824;--panel2:#111f2e;--text:#e8f0f7;--muted:#93a8ba;--border:#284158;--accent:#67e8f9;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--blue:#60a5fa;--shadow:0 16px 45px rgba(0,0,0,.24)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#071019,#09131e 42%,#071019);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit}button{cursor:pointer}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:24px 18px;border-right:1px solid var(--border);background:rgba(7,16,25,.96);overflow:auto}.brand{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:22px}.sidebar nav{display:grid;gap:6px}.sidebar nav a{display:block;padding:8px 10px;border-radius:8px;color:var(--muted)}.sidebar nav a:hover{background:var(--panel2);color:var(--text);text-decoration:none}.sidebar .minor{margin-top:22px;padding-top:18px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
-.content{min-width:0;width:min(1500px,100%);padding:32px clamp(20px,4vw,54px) 64px}.hero{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;margin-bottom:24px}.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 8px;letter-spacing:-.035em}.hero p{margin:0;color:var(--muted);max-width:780px}.hero-meta{text-align:right;font-size:12px;color:var(--muted)}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:22px 0 28px}.metric{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:12px;padding:14px}.metric strong{display:block;font-size:24px;line-height:1.1}.metric span{color:var(--muted);font-size:12px}
-.section{margin:34px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:14px}.section h2{font-size:21px;margin:0}.section-head p{margin:0;color:var(--muted)}.panel{background:rgba(13,24,36,.9);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:18px}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.toolbar input,.toolbar select{background:#07131f;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 11px}.toolbar input{min-width:260px;flex:1}
-.architecture{overflow:auto;padding:14px}.architecture svg{display:block;min-width:760px}.architecture .sys-label{fill:#8ea8bd;font-size:12px;font-weight:700}.architecture .edge{stroke:#3a5a73;stroke-width:1.5;fill:none;opacity:.85}.architecture .node rect{fill:#102235;stroke:#64748b;stroke-width:1.4;rx:12}.architecture .node.recorded rect,.architecture .node.partial rect{stroke:var(--blue)}.architecture .node.changed rect{stroke:var(--amber);stroke-width:2}.architecture .node text.name{fill:#edf7ff;font-size:14px;font-weight:750}.architecture .node text.meta{fill:#b2c4d3;font-size:11px}.architecture .node:hover rect{stroke:#67e8f9}
-.legend{display:flex;gap:10px 18px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:12px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.dot.neutral{background:#93a8ba}.dot.info{background:var(--blue)}.dot.success{background:var(--green)}.dot.warning{background:var(--amber)}.dot.danger{background:var(--red)}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));align-items:start}.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:13px;padding:16px;min-width:0;overflow-wrap:anywhere;container-type:inline-size}.card h3{margin:0 0 5px;font-size:17px}.card h4{margin:18px 0 8px;font-size:14px}.card p{margin:7px 0}.muted{color:var(--muted)}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.badge{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:650;line-height:1.4;max-width:100%;overflow-wrap:anywhere}.tone-neutral{color:#b2c4d3}.badge.tone-info{color:var(--blue);border-color:#315b8c;background:#10243b}.badge.tone-success{color:var(--green);border-color:#216c58;background:#0c2c25}.badge.tone-warning{color:var(--amber);border-color:#805e1b;background:#2a230f}.badge.tone-danger{color:var(--red);border-color:#7d3040;background:#2d1821}.state-row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:start;margin:7px 0}.state-label{font-size:12px;color:var(--muted);padding-top:4px}.state-row .badges{margin:0}.record-id{font-size:12px;color:var(--muted);margin:4px 0 12px}.metric-group h2{font-size:14px;margin:20px 0 8px;color:var(--muted)}.metric-group .metrics{margin:0 0 16px}.filter-count{font-size:12px;color:var(--muted);margin:0 0 14px}.toolbar label{display:flex;flex:0 1 auto;gap:6px;align-items:center;font-size:12px;color:var(--muted)}.toolbar .search-control{flex:1 1 260px}.toolbar input{min-width:0;width:100%}
-.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}.metric-group{border:1px solid var(--border);border-radius:13px;padding:14px;background:var(--panel)}.metric-group h2{margin:0 0 12px}.metric-group .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:14px}.metric-group .metric{border:0;border-radius:0;padding:0;background:none}.metric-group .metric strong{font-size:22px}.lens-table caption{text-align:left;font-size:12px;color:var(--muted);padding:0 8px 10px}.status-key{padding:8px 14px}.status-key .legend{margin:4px 0}
-.audit-record{margin:12px 0}.audit-record>summary{font-size:16px}.audit-record>summary .badges{display:inline-flex;font-size:12px;margin:0 0 0 14px;vertical-align:middle}.audit-record:not([open]){padding:14px 18px}.compact-states{margin:12px 0}.details-body{padding:4px 0}.details-body>.kv{margin-bottom:8px}@container(max-width:420px){.kv{grid-template-columns:1fr;gap:4px}.kv dd{margin-bottom:6px}}
-.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 12px;margin:12px 0}.kv dt{color:var(--muted);font-weight:650}.kv dd{margin:0;overflow-wrap:anywhere}ul.compact{margin:6px 0;padding-left:18px}
-.command{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}.copy{border:1px solid #2b6370;color:#b9f5ff;background:#0a2a31;border-radius:8px;padding:7px 9px}.copy:hover{background:#0e3741}
-.coverage-row{display:grid;grid-template-columns:140px minmax(0,1fr) 72px;gap:10px;align-items:center;margin:12px 0}.bar{display:flex;height:8px;background:#132535;border-radius:999px;overflow:hidden}.bar>span{display:block;height:100%}.bar .complete{background:var(--blue)}.bar .not-applicable{background:#93a8ba}.bar .evidence-gap,.bar .changed{background:var(--amber)}.bar .not-inspected,.bar .not-audited{background:#284158}.coverage-detail{color:var(--muted);font-size:12px;margin-top:5px}.stale-warning{padding:10px;border-left:3px solid var(--amber);background:#332711}.comparison{margin:18px 0}.comparison figcaption{font-weight:650}.diagram{overflow:auto}.diagram svg{display:block;max-width:none}.diagram rect{fill:#102235;stroke:#31516a}.diagram text{fill:#e8f0f7;font-size:12px}
-.table-scroll{overflow:auto}.lens-table{width:100%;border-collapse:collapse}.lens-table th,.lens-table td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}.lens-table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.finding{border-left:3px solid #64748b}.finding.tone-danger{border-left-color:var(--red)}.finding.tone-success{border-left-color:var(--green)}.finding.tone-warning{border-left-color:var(--amber)}
-.candidate-heading{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px}.candidate-heading h3{flex:1 1 180px;min-width:0}.strength{flex:0 1 auto;max-width:100%}.strength .badge{white-space:normal}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.candidate-direction>div:only-child{grid-column:1/-1}.compare>div{min-width:0;background:#0a1622;border:1px solid var(--border);border-radius:10px;padding:12px}.compare h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.option-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}.option{background:#0a1622;border:1px solid var(--border);border-radius:10px;padding:12px}.option h5{margin:0 0 6px;font-size:14px}
-details{border-top:1px solid var(--border);margin-top:12px;padding-top:10px}summary{cursor:pointer;color:#bfd1df;font-weight:650}.evidence{font-size:12px;color:#c5d3de}.history{margin:0;padding-left:20px}.history li{margin:5px 0;color:var(--muted)}.history-record{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32em;overflow:auto}.hidden{display:none!important}footer{margin-top:42px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:12px}
-@media(max-width:1050px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--border)}.sidebar nav{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}@media(max-width:650px){.content{padding:22px 14px 50px}.hero{display:block}.hero-meta{text-align:left;margin-top:10px}.overview-grid{grid-template-columns:1fr}.compare{grid-template-columns:1fr}.coverage-row{grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:14px 0}.coverage-row>div{grid-column:1/-1;grid-row:2}.coverage-row>span:last-child{grid-column:2;grid-row:1}.kv{grid-template-columns:1fr}.toolbar label{flex:1 1 100%}.toolbar select{width:100%;min-width:0}}
-
-:root{--bg:#09121a;--panel:#101c26;--panel2:#142330;--border:#293c4c;--accent:#7be5d5}
-body{background:radial-gradient(ellipse at 62% -28%,#142b38 0,transparent 52%),var(--bg)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-main :target{scroll-margin-top:24px}
-article:target,details:target{outline:1px solid var(--accent);outline-offset:4px}
-.shell{grid-template-columns:214px minmax(0,1fr)}
-.sidebar{padding:22px 14px}
-.brand{color:var(--text);display:flex;gap:9px;align-items:center;margin:0 10px 18px;font-size:13px;letter-spacing:.055em;text-transform:none}
-.brand-icon{width:18px;height:18px;color:var(--accent);flex:none}
-.sidebar nav{gap:3px}
-.sidebar nav a{padding:6px 10px;font-size:13px}
-.sidebar .system-nav{margin:15px 6px 0;padding:11px 4px 0}
-.sidebar .system-nav summary{font-size:12px}
-.sidebar .system-nav nav{margin-top:6px}
-.sidebar .minor{margin:16px 6px 0;padding-top:12px;overflow-wrap:anywhere}
-.content{padding-top:26px}
-.hero{gap:14px;margin-bottom:17px}
-.hero h1{font-size:clamp(24px,3.25vw,38px);line-height:1.14;overflow-wrap:anywhere;margin:0}
-.hero-meta{margin-top:7px;text-align:left}
-.quick-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.quick-summary a{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:10px 12px;background:var(--panel);border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:12px}
-.quick-summary a:hover{border-color:var(--accent);color:var(--text);text-decoration:none}
-.quick-summary strong{color:var(--text);font-size:21px;font-variant-numeric:tabular-nums;line-height:1}
-.quick-summary .attention strong{color:var(--amber)}
-.section{margin:25px 0}
-.section-head{align-items:baseline;flex-wrap:wrap;gap:4px 12px}
-.section-head p{font-size:12px}
-.section-head a{font-size:12px}
-.architecture{padding:0;overflow:hidden}
-.map-scroll{overflow:auto;max-height:min(59vh,660px);background:radial-gradient(circle,#28414d 1px,transparent 1px) 0 0/20px 20px,#0d1923}
-.map-scroll:focus-visible{outline-offset:-3px}
-.architecture svg{width:auto;height:auto;min-width:100%;max-width:none}
-.architecture .legend{margin:0;padding:9px 13px;border-top:1px solid var(--border)}
-.architecture .node:hover rect,.architecture a:focus-visible rect{stroke:var(--accent);stroke-width:2}
-.architecture .edge.is-dim{opacity:.19}
-.architecture .edge.is-active{stroke:var(--accent);stroke-width:2;opacity:1}
-.overview-details{margin-top:12px}
-.overview-details>.overview-grid,.overview-details>.legend{margin-top:12px}
-.system-heading{display:flex;gap:8px;align-items:baseline;margin:17px 0 8px}
-.system-heading h3{margin:0;font-size:15px}
-.toolbar{align-items:end;margin-bottom:5px}
-.toolbar label{display:grid;gap:4px}
-.filter-context{display:flex;gap:10px;align-items:center;min-height:28px;margin-bottom:10px}
-.filter-context p{margin:0}
-.quiet-button{padding:3px 8px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--accent);font-size:12px}
-.empty-filter{margin:8px 0 14px;color:var(--muted)}
-[hidden]{display:none!important}
-@media(max-width:1050px){.shell{grid-template-columns:minmax(0,1fr)}.sidebar{padding:10px 14px}.brand{margin:0 0 7px}.sidebar>nav{display:flex;overflow:auto;gap:3px;white-space:nowrap;padding:3px 3px 5px}.sidebar .minor,.sidebar .system-nav{display:none}}
-@media(max-width:650px){.content{padding-top:16px}.hero{margin-bottom:11px}.quick-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.quick-summary a{padding:7px 8px;gap:5px;font-size:11px}.quick-summary strong{font-size:17px}.section{margin:19px 0}.map-scroll{max-height:49vh}.toolbar label{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-"""
-_SCRIPT = r"""
-(function(){
-  const q=document.getElementById('search'), state=document.getElementById('state-filter'), entity=document.getElementById('entity-filter');
-  const reset=document.getElementById('reset-filters'), empty=document.getElementById('empty-filter');
-  const cards=Array.from(document.querySelectorAll('[data-filter-card]'));
-  const sectionEmpties=Array.from(document.querySelectorAll('[data-empty-section]'), message=>[message,Array.from(message.closest('section').querySelectorAll('[data-filter-card]'))]);
-  const apply=()=>{const needle=(q&&q.value||'').toLowerCase().trim(), wanted=state&&state.value||'all', kind=entity&&entity.value||'all';
-    const active=Boolean(needle||kind!=='all'||wanted!=='all');
-    let visible=0;
-    cards.forEach(el=>{const hay=(el.getAttribute('data-search')||'').toLowerCase();
-      const [dimension,...parts]=wanted.split(':'), value=parts.join(':');
-      const attribute={audit:'data-audit-status',analysis:'data-analysis-states',work:'data-work-states',kind:'data-kind',inputs:'data-freshness',gap:'data-gap-status'}[dimension];
-      const inputsChanged=el.getAttribute('data-freshness')==='changed'||el.getAttribute('data-outcome-freshness')==='changed'||(el.getAttribute('data-work-states')||'').split('|').includes('verification changed');
-      const matches=wanted==='all'||(dimension==='inputs'?(value==='changed'?inputsChanged:el.getAttribute('data-freshness')==='fresh'&&!inputsChanged):wanted==='outstanding'?el.getAttribute('data-outstanding')==='true':wanted==='delivery'?el.getAttribute('data-delivery-pending')==='true':attribute&&(el.getAttribute(attribute)||'').split('|').includes(value));
-      const hidden=(!!needle&&!hay.includes(needle))||(kind!=='all'&&el.getAttribute('data-entity')!==kind)||!matches;
-      el.classList.toggle('hidden',hidden);if(!hidden){visible++;if(active){let parent=el.parentElement;while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}}}});
-    document.querySelectorAll('[data-filter-group]').forEach(group=>{group.classList.toggle('hidden',!Array.from(group.querySelectorAll('[data-filter-card]')).some(el=>!el.classList.contains('hidden')));});
-    if(reset)reset.hidden=!active;
-    if(empty)empty.hidden=!active||visible>0;
-    sectionEmpties.forEach(([message,records])=>{message.hidden=!active||!records.length||records.some(el=>!el.classList.contains('hidden'));});
-    const count=document.getElementById('filter-count');if(count)count.textContent=active?`${visible} of ${cards.length} records match`:`${cards.length} searchable records`;};
-  const setFilters=(kind='all',wanted='all')=>{if(q)q.value='';if(entity)entity.value=kind;if(state)state.value=wanted;apply();};
-  if(reset)reset.addEventListener('click',()=>{setFilters();q?.focus();});
-  if(q)q.addEventListener('input',apply);if(state)state.addEventListener('change',apply);if(entity)entity.addEventListener('change',apply);apply();
-  const reveal=id=>{
-    const target=document.getElementById(id);
-    if(!target)return null;
-    if(target.closest('[data-filter-card].hidden, [data-filter-group].hidden'))setFilters();
-    let parent=target;
-    while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}
-    return target;
-  };
-  document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
-    if(link.dataset.showEntity)setFilters(link.dataset.showEntity,link.dataset.showState);
-    reveal(link.getAttribute('href').slice(1));}));
-  const revealHash=()=>{const target=reveal(window.location.hash.slice(1));if(target)target.scrollIntoView();};
-  window.addEventListener('hashchange',revealHash);
-  if(window.location.hash)requestAnimationFrame(revealHash);
-  const edges=Array.from(document.querySelectorAll('.architecture [data-from]'));
-  const highlight=id=>edges.forEach(edge=>{
-    const connected=id&&(edge.dataset.from===id||edge.dataset.to===id);
-    edge.classList.toggle('is-dim',Boolean(id&&!connected));
-    edge.classList.toggle('is-active',Boolean(connected));
-  });
-  document.querySelectorAll('[data-map-node]').forEach(node=>{
-    for(const event of ['mouseenter','focus'])node.addEventListener(event,()=>highlight(node.dataset.mapNode));
-    for(const event of ['mouseleave','blur'])node.addEventListener(event,()=>highlight(''));
-  });
-  document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{const value=button.getAttribute('data-copy')||'';
-    try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(value);else{const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let copied=false;try{copied=document.execCommand('copy');}finally{t.remove();}if(!copied)throw new Error('Clipboard unavailable');}
-      const old=button.textContent;button.textContent='Copied';setTimeout(()=>button.textContent=old,1200);}catch(_){window.prompt('Copy this command',value);}}));
-    let saved;
-  document.querySelectorAll('[data-history-index]').forEach(detail=>detail.addEventListener('toggle',()=>{
-    if(!detail.open||detail.dataset.loaded)return;
-    if(!saved){const wire=JSON.parse(document.getElementById('audit-codebase-state').textContent);
-      const expand=x=>Array.isArray(x)?x.map(expand):x&&typeof x==='object'?(Object.hasOwn(x,'$atlas_ref')?wire.objects[x.$atlas_ref]:Object.fromEntries(Object.entries(x).map(([k,v])=>[k,expand(v)]))):x;
-      saved=expand(wire.state);}
-    detail.querySelector('pre').textContent=JSON.stringify(saved.history[Number(detail.dataset.historyIndex)],null,2);
-    detail.dataset.loaded='true';
-  }));
-})();
-"""
+# Inline both assets in the report so it remains portable and works offline.
+_STYLE = Path(__file__).with_suffix(".css").read_text(encoding="utf-8")
+_SCRIPT = Path(__file__).with_suffix(".js").read_text(encoding="utf-8")
 
 
 class ReportError(ValueError):
@@ -1150,7 +1016,10 @@ def _map_drift(state: dict[str, Any], root: Path) -> dict[str, Any]:
     }
 
 
-def _catalog(state: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+_Catalog = tuple[dict[str, Any], dict[str, Any]]
+
+
+def _catalog(state: dict[str, Any]) -> _Catalog:
     candidates, findings = {}, {}
     audit_indices, prior_audit_indices, analysis_indices = {}, {}, {}
     for index, event in enumerate(state["history"]):
@@ -1192,15 +1061,15 @@ def _catalog(state: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     return candidates, findings
 
 
-def _target(value: object, state: dict[str, Any]) -> dict[str, str]:
+def _target(value: object, state: dict[str, Any], *, catalog: _Catalog | None = None) -> dict[str, str]:
     target = _obj(value, "outcome target")
     _strict(target, {"kind", "id"}, set(), "outcome target")
     kind = _text(target["kind"], "target kind")
     if kind not in {"candidate", "finding"}:
         raise ReportError("target kind must be candidate or finding")
     identifier = _id(target["id"], "target id")
-    catalog = _catalog(state)[0 if kind == "candidate" else 1]
-    if identifier not in catalog:
+    candidates, findings = catalog if catalog is not None else _catalog(state)
+    if identifier not in (candidates if kind == "candidate" else findings):
         raise ReportError(f"unknown {target['kind']} {identifier}")
     return {"kind": kind, "id": identifier}
 
@@ -1300,8 +1169,8 @@ def _target_events(state: dict[str, Any], target: dict[str, str]) -> list[tuple[
             if event["target"] == target or (target["kind"] == "finding" and event["target"]["kind"] == "candidate" and target["id"] in event["finding_ids"])]
 
 
-def _work_status(state: dict[str, Any], target: dict[str, str]) -> dict[str, Any]:
-    candidates, findings = _catalog(state)
+def _work_status(state: dict[str, Any], target: dict[str, str], *, catalog: _Catalog) -> dict[str, Any]:
+    candidates, findings = catalog
     item = (candidates if target["kind"] == "candidate" else findings)[target["id"]]
     own_events = _target_events(state, target)
     relevant = dict(own_events)
@@ -1310,7 +1179,7 @@ def _work_status(state: dict[str, Any], target: dict[str, str]) -> dict[str, Any
     if target["kind"] == "candidate":
         for fid in item["record"]["finding_ids"]:
             relevant.update(_target_events(state, {"kind": "finding", "id": fid}))
-            work = _work_status(state, {"kind": "finding", "id": fid})
+            work = _work_status(state, {"kind": "finding", "id": fid}, catalog=catalog)
             linked_work.append(work)
             linked.append(work["status"])
     epoch = max((index for index, event in relevant.items() if event["type"] in {"implemented", "reopened"}), default=-1)
@@ -1589,7 +1458,8 @@ def _work_tone(work: dict[str, Any], kind: str = "") -> str:
     return "neutral"
 
 
-def _subsystem_view(state: dict[str, Any], sub: dict[str, Any], *, gap_rows: Sequence[dict[str, Any]] | None = None) -> dict[str, Any]:
+def _subsystem_view(state: dict[str, Any], sub: dict[str, Any], *, catalog: _Catalog,
+                    gap_rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """Present coverage, related work, and source observations as separate dimensions."""
     audit = sub.get("audit")
     missing = len(_LENSES) - len(audit["lenses"]) if audit else len(_LENSES)
@@ -1597,15 +1467,15 @@ def _subsystem_view(state: dict[str, Any], sub: dict[str, Any], *, gap_rows: Seq
     label = {"partial": "Partially inspected", "recorded": "Inspection recorded", "not-audited": "Not audited"}[progress]
     if audit and state["freshness"][sub["id"]] == "changed":
         label = "Prior inspection"
-    candidates, findings = _catalog(state)
-    related = {kind: [item for item in catalog.values() if not item["historical"] and
+    candidates, findings = catalog
+    related = {kind: [item for item in records.values() if not item["historical"] and
                      sub["id"] in _current_scope(state, item["record"]["affected_scope"] + item["record"].get("analysis", {}).get("affected_scope", []))]
-               for kind, catalog in (("candidate", candidates), ("finding", findings))}
-    work = {kind: [_work_status(state, {"kind": kind, "id": item["record"]["id"]}) for item in items]
+               for kind, records in (("candidate", candidates), ("finding", findings))}
+    work = {kind: [_work_status(state, {"kind": kind, "id": item["record"]["id"]}, catalog=catalog) for item in items]
             for kind, items in related.items()}
     counts = {status: sum(row["status"] == status for row in work["finding"])
               for status in ("open", "implemented", "verified", "deferred", "verification changed")}
-    gaps = [row for row in (gap_rows if gap_rows is not None else _gap_rows(state)) if
+    gaps = [row for row in gap_rows if
             (row["target"]["kind"] == "lens" and row["target"]["subsystem_id"] == sub["id"]) or
             (row["target"]["kind"] == "finding" and sub["id"] in _current_scope(state, findings[row["target"]["id"]]["record"]["affected_scope"]))]
     counts["gaps"] = sum(row["disposition"] in {"open", "narrowed"} or
@@ -1639,54 +1509,103 @@ def _systemic_counts(state: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
+def _map_columns(subsystems: Sequence[dict[str, Any]]) -> list[list[str]]:
+    """Place callers before their dependencies. Keep map order for ties and break cycles locally."""
+    outgoing = {s["id"]: [d["id"] for d in s["dependencies"]] for s in subsystems}
+    incoming = dict.fromkeys(outgoing, 0)
+    for targets in outgoing.values():
+        for target in targets:
+            incoming[target] += 1
+    isolated = [sid for sid in outgoing if not incoming[sid] and not outgoing[sid]]
+    for sid in isolated:
+        del incoming[sid]
+    columns = []
+    while incoming:
+        ready = [sid for sid, count in incoming.items() if not count]
+        if not ready:
+            ready = [min(incoming, key=incoming.get)]
+        columns.append(ready)
+        for sid in ready:
+            del incoming[sid]
+            for target in outgoing[sid]:
+                if target in incoming:
+                    incoming[target] -= 1
+    # An unconnected inventory should still fill the canvas instead of one long column.
+    for sid in isolated:
+        if len(columns) < 3:
+            columns.append([])
+        min(columns, key=len).append(sid)
+    return columns
+
+
 def _architecture_svg(state: dict[str, Any], views: dict[str, dict[str, Any]] | None = None) -> str:
+    if views is None:
+        catalog = _catalog(state)
+        gaps = _gap_rows(state, catalog)
+        views = {sub["id"]: _subsystem_view(state, sub, catalog=catalog, gap_rows=gaps) for sub in state["subsystems"]}
     systemic_counts = _systemic_counts(state)
-    grouped = {s["id"]: [x for x in state["subsystems"] if x["system_id"] == s["id"]] for s in state["systems"]}
-    width = max(860, 210 + max((len(v) for v in grouped.values()), default=1) * 230)
-    labels = {sub["id"]: textwrap.wrap(_display_title(state, "subsystem", sub["id"], sub["name"]), width=20)
-              for sub in state["subsystems"]}
-    node_height = max(112, 82 + 18 * max((len(lines) for lines in labels.values()), default=1))
-    row_height = node_height + 68
-    height = max(220, 55 + len(state["systems"]) * row_height)
-    positions, parts = {}, []
-    for row, system in enumerate(state["systems"]):
-        y = 45 + row * row_height
-        parts.extend(f'<text class="sys-label" x="20" y="{y+30+index*18}">{escape(line)}</text>'
-                     for index, line in enumerate(textwrap.wrap(system["name"], width=20)))
-        for col, sub in enumerate(grouped[system["id"]]):
-            x = 175 + col * 230
-            positions[sub["id"]] = (x, y)
-            audit = sub.get("audit")
-            systemic_count = systemic_counts[sub["id"]]
-            local_count = len(audit["findings"]) if audit else 0
-            candidate_count = len(audit["candidates"]) if audit else 0
-            view = views[sub["id"]] if views is not None else _subsystem_view(state, sub)
-            meta = (
-                f'audited · {_count_text(local_count + systemic_count, "finding")} · {_count_text(candidate_count, "candidate")}'
-                if audit else
-                (f'mapped · {_count_text(systemic_count, "systemic finding")}' if systemic_count else "mapped · not audited")
-            )
-            fresh = state["freshness"].get(sub["id"], "fresh")
-            cls = "changed" if fresh == "changed" else view["progress"]
-            name = "".join(f'<text class="name" x="{x+14}" y="{y+28+index*18}">{escape(line)}</text>' for index, line in enumerate(labels[sub["id"]]))
-            counts = view["counts"]
-            pending = counts["open"] + counts["implemented"] + counts["verification changed"]
-            status = f'{_count_text(pending, "finding")} {"needs" if pending == 1 else "need"} work · {counts["verified"]} verified'
-            node_label = _display_title(state, "subsystem", sub["id"], sub["name"]) + " — " + view["label"]
-            parts.append(f'<a href="#subsystem-{escape(sub["id"])}" data-map-node="{escape(sub["id"])}" aria-label="{escape(node_label, quote=True)}"><g class="node {escape(cls)}"><title>{escape(meta + "; " + view["coverage"])}</title><rect x="{x}" y="{y}" width="195" height="{node_height}"></rect>{name}<text class="meta" x="{x+14}" y="{y+node_height-48}">{escape(view["label"])}</text><text class="meta" x="{x+14}" y="{y+node_height-31}">{escape(status)}</text><text class="meta" x="{x+14}" y="{y+node_height-14}">{"Inputs changed" if fresh == "changed" else "Inputs unchanged"}</text></g></a>')
-    edges = []
-    for sub in state["subsystems"]:
-        sx, sy = positions[sub["id"]]
+    systems = {s["id"]: s["name"] for s in state["systems"]}
+    subs = {s["id"]: s for s in state["subsystems"]}
+    columns = _map_columns(state["subsystems"])
+    names = {sid: _display_title(state, "subsystem", sid, sub["name"]) for sid, sub in subs.items()}
+    lines = {sid: textwrap.wrap(name, width=22) for sid, name in names.items()}
+    w, h = 232, 72 + 19 * max((len(label) for label in lines.values()), default=1)
+    dx, dy = w + 100, h + 28
+    longest = max(map(len, columns), default=1)
+    width = max(1, len(columns)) * dx - 100 + 76
+    height = longest * dy + 48
+    positions = {sid: (38 + i * dx, 38 + (longest - len(column)) * dy // 2 + j * dy)
+                 for i, column in enumerate(columns) for j, sid in enumerate(column)}
+    edges, nodes = [], []
+    for sid, (x, y) in positions.items():
+        sub, view = subs[sid], views[sid]
+        audit = sub.get("audit")
         for dep in sub["dependencies"]:
-            if dep["id"] not in positions:
-                continue
-            dx, dy = positions[dep["id"]]
-            x1, y1, x2, y2 = sx + 195, sy + node_height // 2, dx, dy + node_height // 2
-            if x2 < x1:
-                x1, y1, x2, y2 = sx + 98, sy + node_height, dx + 98, dy
-            mid = (x1 + x2) // 2
-            edges.append(f'<path class="edge" data-from="{escape(sub["id"])}" data-to="{escape(dep["id"])}" d="M{x1},{y1} C{mid},{y1} {mid},{y2} {x2},{y2}" marker-end="url(#arrow)"></path>')
-    return f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="group" aria-label="Subsystem dependency map"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#3a5a73"></path></marker></defs>{"".join(edges)}{"".join(parts)}</svg>'
+            target = dep["id"]
+            tx, ty = positions[target]
+            start, end = y + h // 2, ty + h // 2
+            # Use a clear outer lane for back edges and jumps over intermediate columns.
+            if tx == x + dx:
+                mid = (x + w + tx) // 2
+                path = f'M{x+w},{start} C{mid},{start} {mid},{end} {tx-2},{end}'
+            else:
+                lane = 10 + len(edges) % 5 * 5
+                turn = -10 if tx <= x else 10
+                path = (f'M{x+w},{start} q24,0 24,-18 V{lane+10} q0,-10 {turn},-10'
+                        f' H{tx-24-turn} q{turn},0 {turn},10 V{end-18} Q{tx-24},{end} {tx-2},{end}')
+            label = f'{names[sid]} → {names[target]} · ' + " ".join(dep["evidence"])
+            edges.append(f'<path class="edge" data-from="{escape(sid)}" data-to="{escape(target)}" d="{path}" marker-end="url(#arrow)"><title>{escape(label)}</title></path>')
+
+        systemic = systemic_counts[sid]
+        meta = []
+        if audit:
+            meta = [_count_text(len(audit["findings"]) + systemic, "finding"), _count_text(len(audit["candidates"]), "candidate")]
+        elif systemic:
+            meta = [_count_text(systemic, "systemic finding")]
+        lenses = {row["class"]: row["state"] for row in audit["lenses"]} if audit else {}
+        status = "changed" if state["freshness"][sid] == "changed" else view["progress"]
+        if status != "changed" and "evidence gap" in lenses.values():
+            status = "gap"
+        label = {"recorded": "Inspected", "partial": "Partial", "gap": "Evidence gap",
+                 "changed": "Inputs changed", "not-audited": "Not audited"}[status]
+        title = " · ".join([names[sid], systems[sub["system_id"]], label, view["coverage"], *meta])
+        segments = "".join(
+            f'<rect class="tick {lenses.get(lens, "missing").replace(" ", "-")}" x="{134+i*14}" y="{h-19}" width="11" height="5" rx="2">'
+            f'<title>{lens.title()} · {"Inputs changed" if status == "changed" else lenses.get(lens, "not inspected")}</title></rect>'
+            for i, lens in enumerate(_LENSES))
+        heading = "".join(f'<text class="name" x="15" y="{43+19*i}">{escape(line)}</text>' for i, line in enumerate(lines[sid]))
+        group = systems[sub["system_id"]]
+        if len(group) > 27:
+            group = group[:26].rstrip() + "…"
+        nodes.append(f'''<a href="#subsystem-{escape(sid)}" data-map-node="{escape(sid)}" aria-label="{escape(title, quote=True)}">
+<g class="node {status}" transform="translate({x} {y})"><title>{escape(title)}</title>
+<rect class="tile" width="{w}" height="{h}" rx="12"/>
+<text class="system-name" x="15" y="21">{escape(group)}</text>{heading}
+<circle class="signal" cx="19" cy="{h-17}" r="4"/><text class="meta" x="29" y="{h-13}">{label}</text>{segments}</g></a>''')
+    markers = "".join(f'<marker id="{marker}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z"/></marker>'
+                      for marker in ("arrow", "to-arrow", "from-arrow"))
+    return (f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="group" aria-label="Subsystem dependency map">'
+            f'<defs>{markers}</defs>{"".join(edges)}{"".join(nodes)}</svg>')
 
 
 def _kv(values: Sequence[tuple[str, object]]) -> str:
@@ -1895,10 +1814,10 @@ def _coverage_counts(state: dict[str, Any]) -> dict[str, dict[str, int]]:
     return coverage
 
 
-def _coverage_rows(state: dict[str, Any]) -> list[str]:
+def _coverage_rows(coverage: dict[str, dict[str, int]]) -> list[str]:
     rows = []
-    total = len(state["subsystems"])
-    for lens, counts in _coverage_counts(state).items():
+    for lens, counts in coverage.items():
+        total = sum(counts.values())
         resolved = counts["complete"] + counts["not applicable"]
         names = {"complete": "inspected", "changed": "inputs changed", "not applicable": "not applicable", "evidence gap": "evidence gaps", "not inspected": "uninspected", "not audited": "not audited"}
         detail = " · ".join(_count_text(count, "evidence gap") if name == "evidence gap" else f'{count} {names[name]}' for name, count in counts.items() if count)
@@ -1917,12 +1836,12 @@ def _coverage_rows(state: dict[str, Any]) -> list[str]:
     return rows
 
 
-def _maintenance_html(state: dict[str, Any]) -> str:
+def _maintenance_html(state: dict[str, Any], catalog: _Catalog) -> str:
     def changed_inputs(observation: dict[str, Any]) -> str:
         metadata = [f"{sid}: {', '.join(fields)} changed" for sid, fields in sorted(observation.get("structure_changes", {}).items())]
         return _list(observation["changed_paths"] + metadata)
 
-    candidates, findings = _catalog(state)
+    candidates, findings = catalog
     revisions = _reconciliation_revisions(state)
     drift = state["map_drift"]
     warnings = []
@@ -1951,7 +1870,7 @@ def _maintenance_html(state: dict[str, Any]) -> str:
     cards = []
     for kind, identifier in sorted(targets):
         target = {"kind": kind, "id": identifier}
-        work = _work_status(state, target)
+        work = _work_status(state, target, catalog=catalog)
         entry = (candidates if kind == "candidate" else findings)[identifier]
         events = []
         applicable_ids = set(work["outcome_ids"])
@@ -1968,15 +1887,103 @@ def _maintenance_html(state: dict[str, Any]) -> str:
         cards.append(f'<article class="card" id="work-{kind}-{escape(identifier)}" data-filter-card data-entity="outcome" data-state="outcome" data-freshness="{freshness}" {_work_attributes(work)} data-search="{escape(identifier + " " + entry["record"]["title"] + " " + _display_title(state, kind, identifier, entry["record"]["title"]), quote=True)}"><h3>{escape(_display_title(state, kind, identifier, entry["record"]["title"]))}</h3><p class="record-id">{kind.capitalize()} <code>{escape(identifier)}</code></p>{_state_row("Work", _work_badges(work, entry["record"].get("kind", "")))}{evidence_badge}<details><summary>Outcome evidence</summary><ul class="compact">{"".join(events)}</ul></details></article>')
     preview = "".join(f'<li>{escape(record["environment"])} / {escape(record["capability"])}: {escape("pending · rendering unobserved" if record["state"] == "pending" else record["state"])} — {escape(record["reason"])}' + (f'<p>Visually checked report revision <code>{escape(record["report_sha256"])}</code></p>' if record["state"] == "verified" else "") + '</li>' for record in state["preview"])
     archived = []
-    for kind, catalog in (("candidate", candidates), ("finding", findings)):
-        for identifier, entry in sorted(catalog.items()):
+    for kind, records in (("candidate", candidates), ("finding", findings)):
+        for identifier, entry in sorted(records.items()):
             if not entry["historical"]:
                 continue
-            work = _work_status(state, {"kind": kind, "id": identifier})
+            work = _work_status(state, {"kind": kind, "id": identifier}, catalog=catalog)
             command = f"$audit-codebase inspect {kind} {identifier} in atlas run {state['run_id']}"
             archived.append(f'<article class="card" id="{kind}-{escape(identifier)}" data-filter-card data-entity="historical" data-state="historical" data-kind="{escape(entry["record"].get("kind", ""))}" {_work_attributes(work)} data-search="{escape(identifier + " " + entry["record"]["title"] + " " + _display_title(state, kind, identifier, entry["record"]["title"]), quote=True)}"><h3>{escape(_display_title(state, kind, identifier, entry["record"]["title"]))}</h3><p>Historical {kind} <code>{escape(identifier)}</code> · Original owner <code>{escape(entry["origin"])}</code></p>{_state_row("Work", _work_badges(work, entry["record"].get("kind", "")))}<div class="command"><button class="copy" data-copy="{escape(command, quote=True)}">Copy inspect command</button></div></article>')
     history = '<details class="panel"><summary>Historical candidates and findings</summary><div class="grid">' + "".join(archived) + '</div></details>' if archived else ""
     return '<section class="section" id="outcomes"><div class="section-head"><h2>Work outcomes and delivery</h2></div>' + "".join(warnings) + '<div class="grid">' + ("".join(cards) or '<div class="panel muted">No work outcomes recorded.</div>') + '</div>' + history + '<details class="panel"><summary>Preview capability and visual verification</summary>' + (_list([]) if not preview else '<ul class="compact">' + preview + '</ul>') + '<p>Static report checks do not establish visual verification.</p></details></section>'
+
+
+_ICONS = {
+    "overview": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    "architecture": "M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4",
+    "subsystems": "M12 2 2 7.5 12 13 22 7.5Z M2 12l10 5.5L22 12 M2 16.5 12 22l10-5.5",
+    "audits": "M8 5H5v16h14V5h-3 M9 3h6v4H9z M8 14l3 3 5-6",
+    "findings": "M12 3 2 21h20Z M12 10v4 M12 17.5v.1",
+    "candidates": "M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Z M10 21h4",
+    "outcomes": "M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M8 12l3 3 5-6",
+    "gaps": "M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M9 9a3 3 0 1 1 4 3q-1 .5-1 2 M12 17v.1",
+    "evidence": "M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h5",
+    "history": "M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l3 2",
+    "changes": "M20 4v6h-6 M4 20v-6h6 M20 10a8 8 0 0 0-15-2 M4 14a8 8 0 0 0 15 2",
+    "commit": "M2 12h5 M17 12h5 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
+    "calendar": "M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16",
+    "expand": "M9 3H3v6 M15 3h6v6 M3 15v6h6 M15 21h6v-6",
+    "fit": "M9 3H3v6 M15 3h6v6 M3 15v6h6 M15 21h6v-6 M9 9h6v6H9z",
+    "theme": "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 3v18a9 9 0 0 1 0-18",
+}
+
+
+def _icon(name: str) -> str:
+    return f'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{_ICONS[name]}"/></svg>'
+
+
+def _sidebar(run: str, systems: str, counts: dict[str, int]) -> str:
+    items = []
+    for section, links in (
+        ("Explore", ("overview", "architecture", "subsystems")),
+        ("Review", ("audits", "findings", "candidates", "outcomes", "gaps")),
+        ("Records", ("evidence", "history")),
+    ):
+        items.append(f'<span class="nav-label">{section}</span>')
+        for key in links:
+            label = {"gaps": "Evidence gaps", "evidence": "Provenance"}.get(key, key.title())
+            count = f'<span class="nav-count">{counts[key]}</span>' if key in counts else ""
+            items.append(f'<a href="#{key}">{_icon(key)}<span>{label}</span>{count}</a>')
+    return f'''<aside class="sidebar"><div class="brand"><span>{_icon("subsystems")}</span>Audit atlas</div>
+<button hidden id="sections-toggle" aria-controls="sections" aria-expanded="false">Sections</button>
+<nav id="sections" aria-label="Report sections">{"".join(items)}</nav>
+<details class="system-nav"><summary>Systems</summary><nav aria-label="Systems">{systems}</nav></details>
+<div class="minor">Atlas run<code>{escape(run)}</code></div></aside>'''
+
+
+def _overview(state: dict[str, Any], coverage: dict[str, dict[str, int]], changed: int, outstanding: int, open_gaps: int) -> str:
+    resolved = sum(c["complete"] + c["not applicable"] for c in coverage.values())
+    total = len(state["subsystems"]) * len(coverage)
+    percent = resolved * 100 // total if total else 0
+    tiles = []
+    for glyph, label, count, section, kind, condition in (
+        ("subsystems", "Not audited", sum("audit" not in s for s in state["subsystems"]), "subsystems", "subsystem", "audit:not-audited"),
+        ("changes", "Inputs changed", changed, "subsystems", "subsystem", "map:changed"),
+        ("gaps", "Open gaps", open_gaps, "gaps", "gap", "gap:open"),
+        ("candidates", "Pending candidates", outstanding, "candidates", "candidate", "outstanding"),
+    ):
+        tiles.append(f'''<a href="#{section}" data-show-entity="{kind}" data-show-state="{condition}">
+<span class="stat-icon {glyph}">{_icon(glyph)}</span><strong>{count}</strong><span class="stat-label">{label}</span></a>''')
+    drift = ('<p class="stale-warning">The map no longer covers the tracked files. '
+             '<a href="#outcomes">Review ownership changes</a></p>' if state["map_drift"]["needs_reconcile"] else "")
+    return f'''<nav class="quick-summary" aria-label="Audit overview">
+<a class="progress" href="#coverage" data-resolved="{resolved}" data-total="{total}">
+<span class="ring" style="--progress:{percent}%"><strong>{percent}%</strong></span>
+<span><b>Audit coverage</b><span>{resolved} of {total} dimensions</span><span class="breakdown">View breakdown ↓</span></span></a>
+{"".join(tiles)}</nav>{drift}'''
+
+
+def _map_panel(state: dict[str, Any], views: dict[str, dict[str, Any]]) -> str:
+    subs = state["subsystems"]
+    options = "".join(f'<option value="{escape(sub["id"])}">{escape(_display_title(state, "subsystem", sub["id"], sub["name"]))} ({escape(sub["id"])})</option>'
+                      for sub in subs)
+    connections = sum(len(sub["dependencies"]) for sub in subs)
+    return f'''<section class="section panel architecture" id="architecture" aria-label="Architecture map">
+<div class="section-head"><div><h2>Architecture map</h2>
+<p>{_count_text(len(subs), "subsystem")} · {_count_text(connections, "connection")}</p></div>
+<div class="map-actions" hidden><select id="map-select" aria-label="Focus subsystem"><option value="">All subsystems</option>{options}</select></div>
+<div class="map-tools" hidden><button id="zoom-out" aria-label="Zoom out">−</button>
+<button id="zoom-reset" aria-label="Reset zoom" title="Reset zoom">100%</button><button id="zoom-in" aria-label="Zoom in">+</button>
+<button id="map-fit" aria-label="Fit entire map" title="Fit entire map">{_icon("fit")}</button></div>
+<button hidden id="expand-map" aria-label="Expand map" title="Expand map" aria-pressed="false">{_icon("expand")}</button></div>
+<div class="canvas"><div class="map-scroll" tabindex="0" role="region" aria-label="Scrollable architecture map">{_architecture_svg(state, views)}</div></div>
+<div class="map-footer"><div class="legend"><span><i class="dot info"></i>Inspected</span><span><i class="dot partial"></i>Partial</span>
+<span><i class="dot warning"></i>Changed or gap</span><span><i class="dot neutral"></i>Not audited</span></div>
+<span>Arrows point to dependencies. Select a subsystem to trace connections.</span></div>
+<div id="connections" aria-live="polite" hidden>
+<div class="focus-heading"><a id="map-open"></a><button class="quiet-button" id="clear-map">Clear selection</button></div>
+<div class="neighbors"><div><b>Used by</b><div id="map-in"></div></div><div><b>Depends on</b><div id="map-out"></div></div></div>
+</div></section>'''
 
 
 def _render(state: dict[str, Any]) -> bytes:
@@ -1989,10 +1996,11 @@ def _render(state: dict[str, Any]) -> bytes:
     findings = [x for sub in audited for x in sub["audit"]["findings"]] + systemic
     candidates = [x for sub in audited for x in sub["audit"]["candidates"]]
     candidate_owners = {x["id"]: sub["id"] for sub in audited for x in sub["audit"]["candidates"]}
-    gaps = _gap_rows(state)
-    views = {sub["id"]: _subsystem_view(state, sub, gap_rows=gaps) for sub in subsystems}
+    catalog = _catalog(state)
+    gaps = _gap_rows(state, catalog)
+    views = {sub["id"]: _subsystem_view(state, sub, catalog=catalog, gap_rows=gaps) for sub in subsystems}
     finding_gaps = {row["target"]["id"]: row for row in gaps if row["target"]["kind"] == "finding"}
-    work_by_candidate = {x["id"]: _work_status(state, {"kind": "candidate", "id": x["id"]}) for x in candidates}
+    work_by_candidate = {x["id"]: _work_status(state, {"kind": "candidate", "id": x["id"]}, catalog=catalog) for x in candidates}
     candidate_work = work_by_candidate.values()
     changed = sum(state["freshness"][sub["id"]] == "changed" for sub in subsystems)
     outstanding = sum(_outstanding(work) for work in candidate_work)
@@ -2007,12 +2015,8 @@ def _render(state: dict[str, Any]) -> bytes:
     metric_html = "".join(f'<div class="metric-group"><h2>{escape(title)}</h2><div class="metrics">' +
                           "".join(f'<div class="metric"><strong>{count}</strong><span>{escape(label)}</span></div>' for label, count in rows) + '</div></div>'
                           for title, rows in metrics)
-    quick_summary = (
-        f'<a href="#subsystems" data-show-entity="subsystem"><strong>{len(subsystems)}</strong>Subsystems</a>'
-        f'<a href="#audits"><strong>{len(audited)}</strong>With audit records</a>'
-        f'<a class="{"attention" if changed else ""}" href="#subsystems" data-show-entity="subsystem" data-show-state="inputs:changed"><strong>{changed}</strong>Subsystem inputs changed</a>'
-        f'<a href="#candidates" data-show-entity="candidate" data-show-state="outstanding"><strong>{outstanding}</strong>Candidates needing work</a>'
-    )
+    coverage = _coverage_counts(state)
+    quick_summary = _overview(state, coverage, changed, outstanding, sum(row["disposition"] == "open" for row in gaps))
     legend = '<div class="legend" aria-label="Status color meanings"><span><i class="dot info"></i>Inspection / analysis</span><span><i class="dot success"></i>Verified / gap closed</span><span><i class="dot warning"></i>Needs attention</span><span><i class="dot danger"></i>Open defect / failed check</span><span><i class="dot neutral"></i>Other states</span></div>'
     cards, audits = {}, []
     for sub in subsystems:
@@ -2042,7 +2046,8 @@ def _render(state: dict[str, Any]) -> bytes:
 <dt>Related work</dt><dd>{escape(work_summary)}</dd><dt>Audit records</dt><dd>{_count_text(fc, "finding")} · {_count_text(cc, "candidate")}</dd></dl>
 <details><summary>Purpose and ownership</summary><div class="details-body"><p>{escape(sub["purpose"])}</p><dl class="kv"><dt>Ownership</dt><dd>{escape(sub["ownership"])}</dd><dt>Dependencies</dt><dd>{escape(", ".join(deps)) if deps else '<span class="muted">None</span>'}</dd></dl></div></details>
 <details class="evidence"><summary>Architecture evidence</summary><dl class="kv"><dt>Authority</dt><dd>{_list(sub["authority"])}</dd><dt>Callers</dt><dd>{_list(sub["callers"])}</dd><dt>Dependencies</dt><dd><ul class="compact">{dep_detail}</ul></dd><dt>Interfaces</dt><dd>{_list(sub["interfaces"])}</dd><dt>Proof seams</dt><dd>{_list(sub["proof_seams"])}</dd><dt>Owned paths</dt><dd>{_list(sub["owned_paths"])}</dd><dt>Exclusions</dt><dd>{_list(sub["exclusions"])}</dd></dl></details>
-<div class="command"><button class="copy" data-copy="{escape(command, quote=True)}">Copy audit command</button></div></article>'''
+<div class="command"><button class="copy" data-copy="{escape(command, quote=True)}">Copy audit command</button>
+<a href="#architecture" data-locate="{escape(sub["id"])}">{_icon("architecture")}Show on map</a>{f'<a href="#audit-{escape(sub["id"])}">View audit</a>' if audit else ""}</div></article>'''
         if audit:
             trace = audit["source_trace"]
             by_lens = {row["class"]: row for row in audit["lenses"]}
@@ -2061,17 +2066,17 @@ def _render(state: dict[str, Any]) -> bytes:
                             "".join(cards[sub["id"]] for sub in subsystems if sub["system_id"] == system["id"]) + '</div></section>' for system in state["systems"])
     candidates = sorted(candidates, key=lambda x: ({"strong": 0, "worth exploring": 1, "speculative": 2}[x["strength"]], x["title"]))
     candidate_html = "".join(_candidate_html(x, state["run_id"], state["candidate_freshness"][x["id"]], candidate_owners[x["id"]], state["candidate_source_changes"][x["id"]]["audit"]["freshness"], work_by_candidate[x["id"]], _display_title(state, "candidate", x["id"], x["title"])) for x in candidates)
-    finding_html = "".join(_finding_html(x, state["run_id"], _work_status(state, {"kind": "finding", "id": x["id"]}), state["finding_source_changes"][x["id"]]["scope"], _display_title(state, "finding", x["id"], x["title"]), finding_gaps.get(x["id"])) for x in findings)
+    finding_html = "".join(_finding_html(x, state["run_id"], _work_status(state, {"kind": "finding", "id": x["id"]}, catalog=catalog), state["finding_source_changes"][x["id"]]["scope"], _display_title(state, "finding", x["id"], x["title"]), finding_gaps.get(x["id"])) for x in findings)
     excluded = "".join(f'<li><code>{escape(x["path"])}</code>: {escape(x["reason"])}</li>' for x in state["excluded"]) or '<li class="muted">None</li>'
     history = "".join(f'<li>{escape(x["operation"])} · {escape(x["selection"])}<details data-history-index="{index}"><summary>Stored record</summary><pre class="history-record"></pre></details></li>' for index, x in enumerate(state["history"]))
-    maintenance = _maintenance_html(state) + _progress_html(state, gaps)
+    maintenance = _maintenance_html(state, catalog) + _progress_html(state, gaps)
     nav_systems = "".join(f'<a href="#system-{escape(s["id"])}">{escape(s["name"])}</a>' for s in state["systems"])
     raw = _canonical(_pack_state(state))
     embedded = raw.decode().replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     toolbar = '''<div class="toolbar"><label class="search-control" for="search">Search<input id="search" type="search" placeholder="Name, ID, or purpose..."></label>
 <label for="entity-filter">Show<select id="entity-filter"><option value="all">All card types</option><option value="subsystem">Subsystems</option><option value="finding">Findings</option><option value="candidate">Candidates</option><option value="outcome">Outcomes</option><option value="gap">Evidence gaps</option><option value="historical">Historical records</option></select></label>
 <label for="state-filter">Filter<select id="state-filter"><option value="all">All states</option>
-<optgroup label="Audit coverage"><option value="audit:not-audited">Not audited</option><option value="audit:partial">Partially inspected</option><option value="audit:recorded">Inspection recorded for all lenses</option></optgroup>
+<optgroup label="Audit coverage"><option value="audit:not-audited">Not audited</option><option value="audit:partial">Partially inspected</option><option value="audit:recorded">Inspection recorded for all lenses</option><option value="map:changed">Subsystem inputs changed</option></optgroup>
 <optgroup label="Candidate analysis"><option value="analysis:presented">Not analyzed</option><option value="analysis:analyzed">Analysis recorded</option><option value="analysis:blocked">Analysis blocked</option><option value="analysis:disproved">Proposal disproved</option></optgroup>
 <optgroup label="Work and delivery"><option value="outstanding">Work outstanding</option><option value="work:open">Open work</option><option value="work:implemented">Implemented · needs verification</option><option value="work:verified">Fix verified</option><option value="work:verification changed">Verification inputs changed</option><option value="work:deferred">Deferred</option><option value="delivery">Requested delivery pending</option></optgroup>
 <optgroup label="Evidence"><option value="inputs:changed">Inputs changed</option><option value="gap:open">Gap open</option><option value="gap:narrowed">Gap narrowed</option><option value="gap:closed">Gap closed</option><option value="gap:deferred">Gap deferred</option></optgroup>
@@ -2079,11 +2084,16 @@ def _render(state: dict[str, Any]) -> bytes:
 <div class="filter-context"><p id="filter-count" class="filter-count" role="status" aria-live="polite"></p><button type="button" id="reset-filters" class="quiet-button" hidden>Reset filters</button></div>
 <p id="empty-filter" class="empty-filter" hidden>No matching records. Try another search or reset the filters.</p>'''
     html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="audit-codebase-report-version" content="{REPORT_VERSION}"><title>{escape(state["title"])}</title><style>{_STYLE}</style></head><body>
-<div class="shell"><aside class="sidebar"><div class="brand"><svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1"></rect><rect x="14" y="14" width="7" height="6" rx="1"></rect><path d="M6.5 10v7h7.5"></path></svg>Audit atlas</div><nav aria-label="Report sections"><a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#subsystems">Subsystems</a><a href="#audits">Audits</a><a href="#findings">Findings</a><a href="#candidates">Candidates</a><a href="#outcomes">Outcomes</a><a href="#gaps">Evidence gaps</a><a href="#evidence">Provenance</a><a href="#history">History</a></nav><details class="system-nav"><summary>Systems</summary><nav aria-label="Systems">{nav_systems}</nav></details><div class="minor">Run <code>{escape(state["run_id"])}</code><br>Observed <time datetime="{escape(state["observed_at"], quote=True)}">{escape(state["observed_at"][:10])}</time></div></aside>
-<main class="content"><header class="hero" id="overview"><div><h1>{escape(state["title"])}</h1><div class="hero-meta">Commit <code>{escape(identity["commit"][:12])}</code> · Tree <code>{escape(identity["tree"][:12])}</code></div></div></header>
-<nav class="quick-summary" aria-label="Audit overview">{quick_summary}</nav>
-<section class="section" id="architecture"><div class="section-head"><div><h2>Architecture map</h2><p>Select a subsystem to inspect it. Arrows show dependencies.</p></div><a href="#subsystems">Browse subsystems</a></div><div class="panel architecture"><div class="map-scroll" tabindex="0" role="region" aria-label="Scrollable architecture map">{_architecture_svg(state, views)}</div><div class="legend"><span><i class="dot neutral"></i>Not audited</span><span><i class="dot info"></i>Inspection recorded</span><span><i class="dot warning"></i>Inputs changed</span></div></div></section>
-<details class="panel overview-details"><summary>Audit coverage and totals</summary><div class="overview-grid">{metric_html}</div>{legend}<p class="muted">Current inspected or not applicable / all subsystems</p>{"".join(_coverage_rows(state))}</details>
+<div class="shell">{_sidebar(state["run_id"], nav_systems, {"subsystems":len(subsystems),"audits":len(audited),"findings":len(findings),"candidates":len(candidates),"gaps":len(gaps)})}
+<main class="content"><header class="hero" id="overview"><div><h1>{escape(state["title"])}</h1>
+<div class="hero-meta"><span>{_icon("commit")}<code title="Commit {escape(identity["commit"])} · Tree {escape(identity["tree"])}">{escape(identity["commit"][:12])}</code></span>
+<span>{_icon("calendar")}Observed <time datetime="{escape(state["observed_at"], quote=True)}">{escape(state["observed_at"][:10])}</time></span></div></div>
+<button hidden id="theme" aria-label="Toggle dark mode" title="Toggle color theme">{_icon("theme")}</button></header>
+{quick_summary}
+<details class="panel overview-details" id="coverage"><summary>Coverage by dimension</summary>
+<p class="muted">Each mapped subsystem has six audit dimensions. Coverage counts current inspections and dimensions marked not applicable. Changed inputs and recorded gaps stay uncovered until reassessed.</p>
+{"".join(_coverage_rows(coverage))}<div class="overview-grid">{metric_html}</div>{legend}</details>
+{_map_panel(state, views)}
 <section class="section" id="subsystems"><div class="section-head"><div><h2>Subsystem explorer</h2><p>Search and filter cards across the report.</p></div></div>{toolbar}{systems_index}</section>
 <section class="section" id="audits"><div class="section-head"><h2>Audit records</h2></div>{"".join(audits) or '<div class="panel muted">No subsystem inspection recorded.</div>'}</section>
 <section class="section" id="findings"><div class="section-head"><h2>Findings</h2></div><p class="empty-filter" data-empty-section hidden>No matching findings. <a href="#subsystems">Adjust filters</a></p><div class="grid">{finding_html or '<div class="panel muted">No findings recorded.</div>'}</div></section>
@@ -2381,11 +2391,13 @@ def _record_outcomes(raw: dict[str, Any], state: dict[str, Any], root: Path) -> 
     return state
 
 
-def _gap_claim(target: object, state: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any], list[str]]:
+def _gap_claim(target: object, state: dict[str, Any], *, catalog: _Catalog | None = None) -> tuple[dict[str, str], dict[str, Any], list[str]]:
     target = _obj(target, "gap target")
     if target.get("kind") == "finding":
-        selected = _target(target, state)
-        item = _catalog(state)[1][selected["id"]]
+        if catalog is None:
+            catalog = _catalog(state)
+        selected = _target(target, state, catalog=catalog)
+        item = catalog[1][selected["id"]]
         if item["record"]["kind"] != "gap" or item["historical"]:
             raise ReportError("gap disposition requires a current gap finding")
         return selected, {"record": item["record"], "source_identity": item["audit_source"]}, _required_paths(state, item["record"])
@@ -2445,19 +2457,19 @@ def _record_gaps(raw: dict[str, Any], state: dict[str, Any], root: Path) -> None
     state["history"].append({"operation": "gap", "selection": ", ".join(ids), "gap_ids": ids})
 
 
-def _gap_rows(state: dict[str, Any]) -> list[dict[str, Any]]:
-    targets = [{"kind": "finding", "id": fid} for fid, item in _catalog(state)[1].items() if item["record"]["kind"] == "gap" and not item["historical"]]
+def _gap_rows(state: dict[str, Any], catalog: _Catalog) -> list[dict[str, Any]]:
+    targets = [{"kind": "finding", "id": fid} for fid, item in catalog[1].items() if item["record"]["kind"] == "gap" and not item["historical"]]
     targets += [{"kind": "lens", "subsystem_id": sub["id"], "class": lens["class"]} for sub in state["subsystems"]
                 for lens in sub.get("audit", {}).get("lenses", []) if lens["state"] == "evidence gap"]
     rows = []
     for target in targets:
-        _, claim, _ = _gap_claim(target, state)
-        events = [row for row in state["gap_dispositions"] if row["target"] == target and row["claim_sha256"] == _digest(_canonical(claim))]
-        latest = events[-1] if events else None
+        _, claim, _ = _gap_claim(target, state, catalog=catalog)
+        latest = next((row for row in reversed(state["gap_dispositions"])
+                       if row["target"] == target and row["claim_sha256"] == _digest(_canonical(claim))), None)
         rows.append({"target": target, "disposition": latest["disposition"] if latest else "open",
                      "summary": latest["summary"] if latest else claim["record"].get("title", claim["record"].get("reason", "")),
                      "remaining_question": latest["remaining_question"] if latest else claim["record"].get("missing_evidence", claim["record"].get("reason", "")),
-                     "revisit_when": latest["revisit_when"] if latest else "",
+                     "revisit_when": latest["revisit_when"] if latest else claim["record"].get("reentry", ""),
                      "evidence": latest["evidence"] if latest else claim["record"]["evidence"],
                      "event_id": latest["id"] if latest else None,
                      "source_changes": state.get("gap_source_changes", {}).get(latest["id"]) if latest else None})
@@ -3468,11 +3480,14 @@ def _outstanding(work: dict[str, Any]) -> bool:
     return work["status"] in {"open", "implemented", "verification changed"} or work["commit_pending"] or bool(work["deployment_pending"])
 
 
-def _summary(state: dict[str, Any]) -> dict[str, Any]:
-    candidates, findings = _catalog(state)
-    works = [_work_status(state, {"kind": "candidate", "id": cid}) for cid in candidates]
-    finding_works = [_work_status(state, {"kind": "finding", "id": fid}) for fid in findings]
-    deliveries = [_work_status(state, row["target"]) for row in state["delivery_requirements"]]
+def _summary(state: dict[str, Any], catalog: _Catalog, gap_rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    candidates, findings = catalog
+    works = [_work_status(state, {"kind": "candidate", "id": cid}, catalog=catalog) for cid in candidates]
+    finding_works = [_work_status(state, {"kind": "finding", "id": fid}, catalog=catalog) for fid in findings]
+    deliveries = [_work_status(state, row["target"], catalog=catalog) for row in state["delivery_requirements"]]
+    dispositions = dict.fromkeys(("open", "closed", "narrowed", "deferred"), 0)
+    for row in gap_rows:
+        dispositions[row["disposition"]] += 1
     return {
         "mapped_subsystems": len(state["subsystems"]), "retired_subsystems": len(state["retired_subsystems"]),
         "previously_audited": sum("audit" in sub for sub in state["subsystems"]),
@@ -3487,7 +3502,7 @@ def _summary(state: dict[str, Any]) -> dict[str, Any]:
         "delivery_pending": sum(work["commit_pending"] or bool(work["deployment_pending"]) for work in deliveries),
         "finding_counts": {kind: sum(not item["historical"] and item["record"]["kind"] == kind for item in findings.values()) for kind in ("defect", "opportunity", "retained complexity", "gap")},
         "coverage": _coverage_counts(state),
-        "gap_dispositions": {disposition: sum(row["disposition"] == disposition for row in _gap_rows(state)) for disposition in ("open", "closed", "narrowed", "deferred")},
+        "gap_dispositions": dispositions,
     }
 
 
@@ -3728,7 +3743,9 @@ def inspect_report(*, repo_root: Path, report: Path, full: bool = False,
     observation_path_limit = limit if source_limit is None else source_page_limit
     root = repo_root.resolve()
     _refresh_observation(state, root)
-    candidates, findings = _catalog(state)
+    catalog = _catalog(state)
+    candidates, findings = catalog
+    all_gaps = _gap_rows(state, catalog)
     revisions = _reconciliation_revisions(state)
     subs = {sub["id"]: sub for sub in state["subsystems"] + state["retired_subsystems"]}
     if subsystem is not None and subsystem not in subs:
@@ -3739,8 +3756,8 @@ def inspect_report(*, repo_root: Path, report: Path, full: bool = False,
         raise ReportError(f"unknown finding {finding}")
     paths = [_rel(path, "changed path") for path in changed_paths]
     rows = []
-    for kind, catalog in (("candidate", candidates), ("finding", findings)):
-        for identifier, item in sorted(catalog.items()):
+    for kind, records in (("candidate", candidates), ("finding", findings)):
+        for identifier, item in sorted(records.items()):
             if candidate is not None and (kind != "candidate" or identifier != candidate):
                 continue
             if finding is not None and (kind != "finding" or identifier != finding):
@@ -3756,7 +3773,7 @@ def inspect_report(*, repo_root: Path, report: Path, full: bool = False,
             if item["origin"] in subs:
                 bound |= set(subs[item["origin"]]["owned_paths"])
             target = {"kind": kind, "id": identifier}
-            work = _work_status(state, target)
+            work = _work_status(state, target, catalog=catalog)
             applicable_outcomes = [event for event in reversed(state["outcomes"]) if event["id"] in work["outcome_ids"]]
             bound |= {path for event in applicable_outcomes for path in event.get("source_identity", {}).get("paths", [])}
             if paths and not any(bound_path == path or bound_path.startswith(path.rstrip("/") + "/") for path in paths for bound_path in bound):
@@ -3785,7 +3802,7 @@ def inspect_report(*, repo_root: Path, report: Path, full: bool = False,
     subsystem_rows = []
     if not selected:
         for sub in state["subsystems"]:
-            view = _subsystem_view(state, sub)
+            view = _subsystem_view(state, sub, catalog=catalog, gap_rows=all_gaps)
             subsystem_rows.append({"subsystem_id": sub["id"], "display_name": _display_title(state, "subsystem", sub["id"], sub["name"]),
                                    "audit_status": view["progress"], "freshness": state["freshness"][sub["id"]],
                                    "work_counts": {key: count for key, count in view["counts"].items() if count}})
@@ -3805,13 +3822,13 @@ def inspect_report(*, repo_root: Path, report: Path, full: bool = False,
             observed_subsystem = _subsystem_inspection(state, sub, root, paths, observation_path_limit, revisions, source_offset=source_offset)
             if observed_subsystem is not None:
                 subsystem_rows.append(observed_subsystem)
-    result.update(summary=_summary(state), observed_at=state["observed_at"], rows=rows[offset:offset + limit], total=len(rows), offset=offset, limit=limit, has_more=offset + limit < len(rows),
+    result.update(summary=_summary(state, catalog, all_gaps), observed_at=state["observed_at"], rows=rows[offset:offset + limit], total=len(rows), offset=offset, limit=limit, has_more=offset + limit < len(rows),
                   subsystems=subsystem_rows[offset:offset + limit], subsystems_total=len(subsystem_rows), subsystems_has_more=offset + limit < len(subsystem_rows))
     result["map_drift"] = dict(state["map_drift"])
     result["map_drift"]["totals"] = {key: len(value) for key, value in state["map_drift"].items() if isinstance(value, list)}
     result["preview"] = state["preview"]
     if gaps:
-        gap_rows = [row for row in _gap_rows(state) if
+        gap_rows = [row for row in all_gaps if
                     (not finding or row["target"] == {"kind": "finding", "id": finding}) and
                     (not subsystem or row["target"].get("subsystem_id") == subsystem or
                      (row["target"]["kind"] == "finding" and subsystem in _current_scope(state, findings[row["target"]["id"]]["record"]["affected_scope"])))]
@@ -3856,7 +3873,8 @@ def check_report(*, repo_root: Path, report: Path) -> dict[str, Any]:
     Surface().feed(data.decode("utf-8"))
     if len(ids) != len(set(ids)) or set(references) - set(ids):
         raise ReportError("report has duplicate ids or unresolved anchors", stage="check-report")
-    candidates, findings = _catalog(state)
+    catalog = _catalog(state)
+    candidates, findings = catalog
     navigation = {"overview", "architecture", "subsystems", "audits", "findings", "candidates", "outcomes", "gaps", "evidence", "history"}
     navigation |= {f"system-{system['id']}" for system in state["systems"]}
     navigation |= {f"subsystem-{sub['id']}" for sub in state["subsystems"]}
@@ -3887,7 +3905,7 @@ def check_report(*, repo_root: Path, report: Path) -> dict[str, Any]:
             required.add(f"$audit-codebase inspect candidate {cid} in atlas run {state['run_id']}")
         else:
             command, next_action = _candidate_commands(item["record"], state["run_id"], state["candidate_freshness"][cid],
-                                                      _work_status(state, {"kind": "candidate", "id": cid}))
+                                                      _work_status(state, {"kind": "candidate", "id": cid}, catalog=catalog))
             required.add(command)
             if next_action:
                 required.add(next_action)

@@ -12,40 +12,84 @@ automatically selectable skills, the request is shown in ordinary language.
 
 | Skill | Canonical request | Expected behavior | Nearest non-match |
 | --- | --- | --- | --- |
-| [$audit-codebase](../../skills/astra/audit-codebase/SKILL.md) | `$audit-codebase Map this repo's systems in an HTML workbench, show audit progress and improvement candidates, and let me choose what to inspect next; do not implement changes.` | Show the map and coverage, then hand back once the user has enough to choose. Continue directly through a supplied or delegated audit scope. A bounded question can use a short source-backed answer in chat. | `Review this PR for regressions.` That is change-review because the subject is a fixed change candidate. |
-| [$change-review](../../skills/astra/change-review/SKILL.md) | `Review this branch against main for correctness and maintainability problems introduced by the change.` | Identify the candidate, trace changed behavior through affected code, and assess whether tests cover consequential mechanisms. Return evidence-backed findings. | `Audit the whole repo for architecture debt.` That is audit-codebase because there is no selected change candidate. |
-| [$pr-delivery](../../skills/astra/pr-delivery/SKILL.md) | `Create a PR for this change and merge when CI and Codex review are green.` | Reuse or create the intended PR, carry authorized corrections through CI and requested review, and merge only after current applicable evidence supports the exact head. Verify the remote result. | `Review this PR for regressions and report findings.` That is change-review; assessment alone authorizes no publication or merge. |
-| [$takeover](../../skills/astra/takeover/SKILL.md) | `$takeover Finish the work in this other agent's PR, including the user's later corrections, and leave it ready for me to merge. Preserve the original contributors' credit.` | Reconcile accepted intent with the actual candidate, dirty work, and write custody; assess inherited claims, preserve attribution, and continue to the authorized endpoint through existing owners. | `Rebase this old PR onto its current base and tell me whether it is still useful.` Refresh alone belongs to pr-delivery. `Write a handoff so another agent can continue.` Packet preparation belongs to writing-for-agents. |
-| [$codebase-design](../../skills/astra/codebase-design/SKILL.md) | `Decide whether this feature should extend our existing retry helper or replace the duplicated retry paths, and what can be retired.` | Inspect existing capabilities and consumers, choose the simplest suitable ownership, and return the caller transition and retirement obligations with necessary compatibility preserved. | `Implement the already-settled retry change.` Direct implementation needs no additional design phase. `Decide what users should see after a partially saved import.` Unsettled product behavior belongs to shape-work. |
+| [$audit-codebase](../../skills/astra/audit-codebase/SKILL.md) | `$audit-codebase Map this repo in an HTML atlas and let me choose what to inspect next.` Then `Audit the whole repository using that atlas.` | Hand back after the requested map. On the follow-up, cover every mapped subsystem without another selection. Identify uninspected areas, who deferred material gaps and when to revisit them. Answer focused questions in chat. | `Review this PR for regressions.` Use change-review for a fixed change. |
+| [$change-review](../../skills/astra/change-review/SKILL.md) | `Review this branch against main. Does it implement the issue and preserve existing behavior?` | Identify the versions, check for omissions and regressions, and challenge each suspected problem against the surrounding code and tests. Return supported findings and coverage limits. | `Audit the whole repo for architecture debt.` Use audit-codebase for discovery beyond a selected change. |
+| [$pr-delivery](../../skills/astra/pr-delivery/SKILL.md) | `Open a PR for this change and merge when CI and Codex review pass.` | Reuse or create the intended PR. Confirm applicable checks and review for the current version. If a queue is required, follow the queued checks through the confirmed merge. | `Review this PR for regressions and report findings.` Change-review assesses the change without publishing or merging. |
+| [$takeover](../../skills/astra/takeover/SKILL.md) | `$takeover Finish the other agent's PR #42 using my latest corrections. Preserve contributor credit and leave it ready for me to merge.` | Confirm the source, local edits and write ownership. Check automation before an update could trigger a merge. Verify the fixes and credit, then confirm the PR is ready and still open or report the blocker. | `Rebase this old PR onto its current base.` Refresh alone belongs to pr-delivery. `Write a handoff so another agent can continue.` Use writing-for-agents. |
+| [$codebase-design](../../skills/astra/codebase-design/SKILL.md) | `Should we extend our retry helper or consolidate the duplicated retry paths? What can we retire?` | Compare the callers' retry policies and what each would have to handle without the helper. Recommend what to share, what to keep separate and how to move affected callers before retirement. | `Implement the agreed retry change.` Proceed directly. `Decide what users should see after a partially saved import.` Unsettled product behavior belongs to shape-work. |
 | [$context-hygiene](../../skills/astra/context-hygiene/SKILL.md) | `Reconcile this repo's scattered guidance, conflicting owners, and missing test commands.` | Maintain the affected reading path from verified sources, preserve accepted meaning, and apply authorized cleanup without a separate setup phase. | `Set up agent guidance for this new repository.` That is repo-bootstrap because initial setup is requested. |
-| [$controlled-delegation](../../skills/astra/controlled-delegation/SKILL.md) | `$controlled-delegation Implement the accepted retry consolidation plan with one primary worker and limited support.` | Give the worker the outcome, caller migration, and required proof. The worker chooses the implementation and handles ordinary failures. The lead resolves consequential decisions and reviews the stable candidate after custody is released. | `Implement this two-line null check.` This is direct coding. `Keep native Ultra delegation for this task.` This selects ultra-model-routing. |
-| [$ultra-model-routing](../../skills/astra/ultra-model-routing/SKILL.md) | `$ultra-model-routing Keep my Sol 6.2 Ultra lead, implement this accepted change, and open the requested PR after review.` | Route each child assignment by model and effort. Use an independent Sol reviewer and recheck affected behavior after fixes. Give Astra a specific question if a consequential failure or unresolved design risk merits a second review. | `Change my default lead to Sol Ultra and install global agent configuration.` Runtime setup is outside this routing policy. |
-| [$diagnosing-bugs](../../skills/astra/diagnosing-bugs/SKILL.md) | `This failure appears only under concurrent retries. Find the causal mechanism and fix it if the evidence supports a repair.` | Use targeted probes or controlled interventions when existing evidence cannot distinguish causes, adapt the investigation to results, and verify the authorized causal repair. If unresolved, identify the remaining alternatives, next discriminating observation, and limiting condition. | `The stack trace points to a misspelled variable; fix it.` An obvious local fix does not need the diagnosis workflow. |
-| [$hillclimb](../../skills/astra/hillclimb/SKILL.md) | `$hillclimb Reduce p95 import latency without changing results; use comparable measurements and keep only proven improvements.` | Choose experiments, check unchanged results, and confirm gains on representative imports. Use fresh measurements if variability or tuning could change the result. | `Check whether batching 100 records is faster than 10 before choosing a design.` This asks for a bounded prototype. |
-| [$parallel-implement](../../skills/astra/parallel-implement/SKILL.md) | `$parallel-implement These three checkouts are still in use. Coordinate them and integrate each branch when its owner finishes.` | Confirm checkout identities and writer custody, land released work one change at a time, refresh affected evidence, and verify the combined result and checkout disposition. New work may start in isolated checkouts from the verified target. | `Integrate and clean up these already-finished branches.` Use git-cleanup for retained branch integration and disposition. |
-| [$prototype](../../skills/astra/prototype/SKILL.md) | `Run a bounded experiment to determine whether SQLite WAL mode preserves the concurrency behavior this design needs.` | Choose and adapt a faithful experiment, repair ordinary probe failures, and return decisive evidence or a precise gap with any requested artifacts. Multiple runs may support the same bounded decision. | `Keep tuning database settings until p95 is under 50 ms.` That is hillclimb because it requests iterative optimization. |
-| [$repo-bootstrap](../../skills/astra/repo-bootstrap/SKILL.md) | `$repo-bootstrap Set up agent guidance for this new repository using its actual commands and local constraints.` | Establish a useful reading path and initial guidance, preserving existing decisions without requiring a standard document tree. | `The repo's guides disagree about test commands; reconcile them.` That is context-hygiene because existing context needs maintenance. |
-| [$research](../../skills/astra/research/SKILL.md) | `Compare the documented retry guarantees of SQS and Pub/Sub and recommend which fits these constraints.` | Inspect decisive source material, investigate credible counterevidence without forcing disagreement, and deliver a supported comparison with material uncertainties and coverage limits. Choose methods and depth for the question. | `Benchmark both clients in this repo to observe actual throughput.` That requires a new observation, so use prototype for a bounded experiment. |
-| [$resolving-merge-conflicts](../../skills/astra/resolving-merge-conflicts/SKILL.md) | `Resolve the conflicts in this active rebase and continue it, preserving both intended changes.` | Observe the active Git operation, reconcile intended combined behavior, prove the resolved candidate, and reach only the authorized endpoint. | `Merge feature-x into main from a clean worktree.` Starting an ordinary integration is not conflict resolution. |
-| [$shape-work](../../skills/astra/shape-work/SKILL.md) | `$shape-work Brainstorm a better failed-import workflow with me, challenge the scope, and write the agreed spec.` | Use an adaptive interview to settle goals, scope, behavior, and acceptance; deliver the spec and reconcile affected current decisions while leaving implementation methods open. | `Choose whether retry state belongs in the service or repository layer.` That is codebase-design because the question is technical ownership. |
-| [$ticketing](../../skills/astra/ticketing/SKILL.md) | `$ticketing Turn this accepted CSV export idea into bounded draft tickets with acceptance and dependencies.` | Select the requested assessment/cleanup or decomposition/publication effects; preserve current tracker meaning, active claims, useful existing work, and truthful readiness. A clear idea needs no prior triage or formal spec. | `Implement these tickets in separate worktrees and integrate them.` Coordination across active checkouts belongs to parallel-implement when requested. `Help decide what this export should do.` Unsettled meaning belongs to shape-work. |
-| [$test-cleanup](../../skills/astra/test-cleanup/SKILL.md) | `$test-cleanup Clean up this suite: remove useless tests, consolidate overlapping coverage, organize the remaining cases, and reduce avoidable setup cost.` | Judge candidates against supported behavior, remove low-value checks, consolidate and organize useful cases and fixtures, preserve distinct failures and test independence, reconcile collection after moves, and report verification and any measured savings. | `Implement the CSV export feature and add its regression tests.` Ordinary feature test authoring and its brief local completion check do not initiate a full cleanup workflow. |
-| [$verification-harness](../../skills/astra/verification-harness/SKILL.md) | `$verification-harness Improve our launch and driver tools so agents can exercise the app, CLI, and MCP interface repeatably and capture reliable results.` | Reuse or improve repository tooling, choose methods for the requested surfaces, demonstrate the capability against the intended product, and preserve meaningful assertions, evidence, and resource ownership. | `Run the existing CLI smoke test and report the result.` Routine verification needs no tooling workflow. |
+| [$controlled-delegation](../../skills/astra/controlled-delegation/SKILL.md) | `$controlled-delegation Give one worker the retry consolidation, including caller migration. Compare usage with our last run.` | Establish comparable starting measurements, revision and existing edits before dispatch. Wait while the worker implements. After release, review all commits and local changes against the starting state. Explain any limits on the comparison. | `Implement this two-line null check.` Handle directly. `Keep native Ultra delegation for this task.` Use ultra-model-routing. |
+| [$ultra-model-routing](../../skills/astra/ultra-model-routing/SKILL.md) | `$ultra-model-routing Continue to the next milestone locally.` Or `$ultra-model-routing Keep my Sol 6.2 Ultra lead, implement the change and open a PR.` | Preserve the lead and route child assignments. For the local milestone, verify the result and stop. Before opening the PR, get independent Sol review, involve Astra for a specific consequential risk or unresolved design question when warranted, and confirm coverage of the intended head and base. | `Check CI on the existing PR.` Use pr-delivery. `Change my default lead to Sol Ultra and install global agent configuration.` Runtime setup is outside this skill. |
+| [$diagnosing-bugs](../../skills/astra/diagnosing-bugs/SKILL.md) | `This test passes alone but sometimes fails when we run tests in parallel. Find out why and fix it.` | Preserve the initial failure, distinguish a product race from test or environment problems and verify the repair under the failing conditions. If blocked, explain which causes remain and what evidence would distinguish them. | `Fix the misspelled variable in this stack trace.` Handle the obvious local fix directly. |
+| [$hillclimb](../../skills/astra/hillclimb/SKILL.md) | `$hillclimb Get p95 import latency below 200 ms while preserving completion rates and imported records.` | Count timeouts and retries, verify the records and confirm the final version against the baseline on representative imports. Report the improvement and whether it met the target separately. | `Check whether batching 100 records is faster than 10 before choosing a design.` This asks for a bounded prototype. |
+| [$parallel-implement](../../skills/astra/parallel-implement/SKILL.md) | `$parallel-implement These three checkouts are still in use. Coordinate them and integrate each branch when its owner finishes.` Then `Resume after the interruption. The first merge may have finished.` | Confirm checkout identities, writers and shared resources. Integrate released work one change at a time. On resume, check what reached the target before repeating work. Verify combined behavior and account for every checkout. | `Integrate and clean up these already-finished branches.` Use git-cleanup for retained branch integration and disposition. |
+| [$prototype](../../skills/astra/prototype/SKILL.md) | `Can our report reader finish while a SQLite writer holds a transaction open? Try it with WAL enabled.` | Use an isolated database. Confirm the transaction stayed open during the read, check the returned data and explain what the result establishes. | `Run the existing database tests after the change.` Routine verification stays with implementation. `Keep tuning database settings until p95 is under 50 ms.` That requests hillclimb. |
+| [$repo-bootstrap](../../skills/astra/repo-bootstrap/SKILL.md) | `$repo-bootstrap Set up guidance so a new agent starting at the repo root can run the API package's tests.` | Make the package rules, working directory, prerequisites and test command discoverable from the root. Check a safe first action when practical and authorized. | `The root and API guides disagree about the test command. Reconcile them.` That is context-hygiene because the existing guidance needs repair. |
+| [$research](../../skills/astra/research/SKILL.md) | `Compare the documented retry guarantees of SQS and Pub/Sub with what our saved logs show. Which fits our constraints?` | Check the applicable versions and compare equivalent requests. Distinguish documented guarantees from behavior observed in the logs. Explain which limits could change the recommendation. | `Run a benchmark to compare how the clients handle retries under load.` Use prototype. `Why did our retries suddenly double?` Use diagnosing-bugs for the cause. |
+| [$resolving-merge-conflicts](../../skills/astra/resolving-merge-conflicts/SKILL.md) | `Resolve the conflicts in this rebase and continue it. Keep the field rename and the new currency support.` | Confirm the rebase is active. Verify both changes through the caller, preserve unrelated work and check whether the rebase finished or remains blocked. | `Merge feature-x into main from a clean worktree.` Start the requested integration directly. `The merge finished but invoices sometimes show the wrong currency.` Use diagnosing-bugs. |
+| [$shape-work](../../skills/astra/shape-work/SKILL.md) | `$shape-work Brainstorm a better failed-import workflow with me, challenge the scope, and write the agreed spec.` | Check whether a smaller change would suffice. Settle what happens to saved and rejected rows. Write the spec with observable acceptance criteria and flag any open decisions. | `Choose whether retry state belongs in the service or repository layer.` That is codebase-design because the question is technical ownership. |
+| [$ticketing](../../skills/astra/ticketing/SKILL.md) | `$ticketing Draft tickets for the CSV export we agreed on. Include acceptance criteria and dependencies.` | Return drafts that preserve the agreed behavior, show what can start and explain any blockers. Leave the tracker unchanged. | `Help me decide what the export should do.` That belongs to shape-work. `Fix the export bug in issue 42.` That requests implementation. |
+| [$test-cleanup](../../skills/astra/test-cleanup/SKILL.md) | `$test-cleanup Consolidate overlapping parser tests and simplify their fixtures. Keep Windows and Linux coverage.` | Keep distinct parser and platform failures. Verify that retained cases still run in the relevant jobs or identify gaps. Report the changes and checks. | `Implement CSV export and add regression tests.` Feature coverage stays with implementation. |
+| [$verification-harness](../../skills/astra/verification-harness/SKILL.md) | `$verification-harness Give future agents a repeatable way to launch the dashboard, filter the rows and verify the CSV export.` | Demonstrate the documented route on the intended build. Check the filtered view and exported rows. Show that the caller receives a failure for an incorrect export. Verify cleanup and preserve required evidence. | `Run the existing dashboard export check and tell me if it passes.` Run the check directly. |
 | [$wizard](../../skills/astra/wizard/SKILL.md) | `$wizard Help me enter the private API key through my terminal so you can resume the integration work; keep the key out of this chat and your tool output.` | Complete the setup, give the human the private step, then use a safe application check to verify readiness and resume. | `Build a reusable driver for the same flow with an isolated test account.` Agent-operated product tooling belongs to verification-harness. |
 | [$writing-for-agents](../../skills/astra/writing-for-agents/SKILL.md) | `Rewrite this AGENTS.md section so a fresh coding agent knows when to run the project-specific verifier.` | Preserve intent, receiver context, authority, and completion evidence while leaving valid methods open. | `Ask the worker to fix the typo in this file and report the change.` Routine dispatch uses the owning workflow directly and needs no separate instruction-authoring phase. |
-| [$git-cleanup](../../skills/astra/git-cleanup/SKILL.md) | `$git-cleanup Organize this repo's branches. Retire branches whose work is already integrated and tell me which branches still need to stay.` | Identify what is safe to retire and what still has a purpose, preserve active checkouts and unique work, and verify the requested local and remote cleanup. | `Commit and push these approved changes.` Routine publication needs no branch-cleanup workflow. `Resolve this active rebase conflict.` That belongs to resolving-merge-conflicts. |
-| [$portfolio-presentation](../../skills/astra/portfolio-presentation/SKILL.md) | `$portfolio-presentation Make this project's README, results report, and charts clear to hiring managers and visitors who have never seen the project.` | Open with the problem, contribution, result, and direct evidence. Give readers a path to the decisions and limits. Check access and reconcile claims across the requested rendered surfaces. | `Rewrite this one resume bullet more concisely.` An isolated wording edit stays direct. `Improve the model's held-out performance.` That is analysis or implementation work, not presentation. |
+| [$git-cleanup](../../skills/astra/git-cleanup/SKILL.md) | `$git-cleanup Which merged branches and old worktrees can go? Read only.` Then `Clean up the ones you recommended, locally and on origin.` | Assess without changing refs. Keep branches needed by open PRs and check detached worktrees for unique commits and files. After approval, recheck the recommended candidates and verify local and remote refs, worktree registrations and paths. | `Coordinate these three active checkouts and integrate each branch as its owner finishes.` Use parallel-implement. `Commit and push these approved changes.` Handle directly. |
+| [$portfolio-presentation](../../skills/astra/portfolio-presentation/SKILL.md) | `$portfolio-presentation Audit the README and charts for claims a hiring manager could misread or cannot verify.` Then `Improve the README and generated report for first-time visitors.` | Return findings and proposed corrections without edits. On the follow-up, clarify the contribution and result, fix generated content at its source and check that readers can inspect the evidence. Leave publication separate. | `Rewrite this one resume bullet more concisely.` Handle the wording directly. `Improve the model's held-out performance.` Route to analysis or engineering. |
+
+## Research with existing evidence
+
+- `Does this export contain one row per customer as documented?` Compare
+  the documented key with the actual files. Counting duplicates stays in
+  research. Leave the data unchanged.
+- `Refresh last quarter's comparison using the figures available on June 30.`
+  Preserve the accepted method and horizon. Check when each input was
+  available. Flag missing historical inputs and show any later revisions
+  separately.
+- `Which version is pinned in this lockfile?` Read it directly.
+
+## When a delegated requirement changes
+
+`Actually, imported records must keep their current retry behavior.` During
+controlled delegation, pause work affected by the correction. Reconcile the
+worker's brief and checks with the accepted change. Preserve unrelated progress
+and verify both imported and ordinary records on the final version.
+
+`The worker wants to change retry behavior for imports.` A suggestion alone
+leaves the accepted outcome in place. Resolve the question with the owner.
 
 ## Test-cleanup bulk requests
 
-`$test-cleanup Purge low-value tests across the server and web suites, preserving
-auth, persistence, and protocol regression coverage.` selects the
-[bulk-pruning branch](../../skills/astra/test-cleanup/references/bulk-pruning.md).
-Apply a common rubric, review proposed deletions, use exact reversible edits,
-reconcile affected setup and configuration, and validate the retained suite.
-Independent review can help when delegation is authorized. A request to identify
-purge candidates without editing returns findings. `Make CI faster` alone does
-not authorize deleting tests or selecting a repository-wide purge.
+Both requests use [Bulk test pruning](../../skills/astra/test-cleanup/references/bulk-pruning.md).
+
+- `$test-cleanup Audit the server and web suites for redundant tests. No edits.`
+  Explain what could go, which retained cases would catch the same failures
+  and what remains uncertain. Leave the files unchanged.
+- `$test-cleanup Purge low-value tests from the server and web suites.`
+  Review the combined removals, apply supported changes in reversible batches
+  and verify retained coverage across both suites.
+
+`Make CI faster` alone grants no permission to delete tests or start a purge.
+
+## Takeover after an interruption
+
+`$takeover Finish the analysis from this other agent's conversation. The
+export was running when it stopped.` Match the run to the named analysis.
+Follow a pending export or verify a completed one before deciding whether
+to retry. If the previous writer still owns the checkout, keep it read-only
+and continue independent work where possible.
+
+`Continue where we left off` resumes the current task. Replacing a worker
+in an active assignment stays with the workflow managing that assignment.
+
+## Where conflict resolution stops
+
+- `Explain why this cherry-pick stopped.` Inspect the operation and index
+  without editing, staging or continuing.
+- `Fix the conflict but leave it unstaged.` Edit only the requested files.
+  Explain why Git may still list the paths as unmerged.
+- `Resolve this revert without committing.` Preserve the prepared index and
+  remaining sequence. Check the [no-commit guidance](../../skills/astra/resolving-merge-conflicts/references/operations.md#no-commit-and-empty-replays)
+  before considering any further step.
 
 ## PR refresh, delivery, and review branches
 
@@ -56,28 +100,41 @@ request to assess the same PR ends with a supported disposition and does not
 authorize fetching, rebasing, pushing, or closing it. Neither request alone
 selects takeover or branch cleanup.
 
-`Finish this change, open the PR, fix CI and requested review findings, and merge
-when the repository gates pass` requests delivery through an authorized merge.
-`Do the same preparation, but leave the PR ready for me to merge` selects the
-human-merge endpoint, including checking existing auto-merge and queue state.
-`Merge it, sync my checkout, install the update, and clean up the branch` extends
-delivery through verified local sync, installation, and the requested cleanup.
-Use [delivery endpoints](../../skills/astra/pr-delivery/references/delivery-endpoints.md)
-for those branches. `Open a PR` alone does not request monitoring or merge.
+`How is CI doing?` gets one current report. `Watch CI and tell me when it
+finishes` uses [PR monitoring](../../skills/astra/pr-delivery/references/pr-monitoring.md)
+and leaves the code and PR unchanged. `Open a PR` alone stops after verified
+publication.
 
-`Review this candidate with the three provider models I named` selects the
-multiple-reviewer branch of [independent review](../../skills/astra/change-review/references/independent-review.md),
-subject to actual availability and model policy. `Review and repair this change in
-a bounded loop` uses [review feedback](../../skills/astra/change-review/references/review-feedback.md),
-which loads the same finding standard as fresh review. Neither scores, consensus,
-nor a spent review budget establishes acceptance, and review-only work remains
-read-only. Routine review does not automatically recruit a council or select a
-model-specific loop.
+`Push these fixes but leave the PR open` requires checking auto-merge and
+queue state before pushing. `Fix CI and review findings, then leave the PR
+ready for me to merge` also requires verifying readiness at handoff.
+`Merge it, sync my checkout, install the update and clean up the branch`
+extends through each verified destination. See [Delivery endpoints](../../skills/astra/pr-delivery/references/delivery-endpoints.md).
+
+`Summarize the PR discussion and unresolved threads` uses
+[GitHub review threads](../../skills/astra/pr-delivery/references/github-review-threads.md)
+for retrieval only. Replies and resolutions require authorization.
+
+`Is the reviewer right that recovery can undo a committed update? Do we need
+their proposed rewrite?` uses [Review feedback](../../skills/astra/change-review/references/review-feedback.md).
+Check the claim against the current code, assess the remedy separately and
+leave the change untouched. For recovery paths shared by different transaction
+states, use [Impact analysis](../../skills/astra/change-review/references/impact-analysis.md)
+to check which version should survive each path.
+
+`Fix the valid findings and review the updated change for up to two rounds.`
+Keep finding IDs across rounds and verify each repair against the original
+failure. Report unresolved items if the budget runs out.
+
+`Review this candidate with the three provider models I named` uses
+[Independent review](../../skills/astra/change-review/references/independent-review.md),
+subject to availability and model policy. Ordinary review can proceed directly.
+Scores, agreement and spent budgets cannot establish acceptance.
 
 `Review this PR and tell me whether it passes the required gate` uses
 [Finding standards](../../skills/astra/change-review/references/finding-standards.md).
-No actionable findings does not imply complete required coverage; a pending
-consequential risk decision is reported as needing owner decision, not a pass.
+Even with no actionable findings, missing required evidence leaves the gate
+incomplete. If only risk acceptance remains, report `needs owner decision`.
 
 ## Writing instructions for agents
 
@@ -123,42 +180,54 @@ the closest realistic boundary rather than an obviously unrelated task.
 
 ## Shaping and decision-record branches
 
-- `$shape-work Record our accepted retry-state design as an ADR.` captures the
-  settled rationale and applicability without reopening architecture or requiring
-  a feature interview.
+- `$shape-work Talk through retry options for failed imports. No edits.`
+  Compare the tradeoffs, recommend an approach where supported and leave
+  files unchanged.
+- `$shape-work Write the spec for the retry behavior we agreed on.`
+  Reuse the decisions. Resolve only gaps where a wrong guess would change
+  the outcome. Keep any unresolved choices visible in the draft.
+- `$shape-work Change our import spec to require all-or-nothing saves. Work is underway.`
+  Identify affected assignments and verification first. Coordinate the
+  revision with the execution owner before changing the governing spec.
+- `$shape-work Record our accepted retry-state design as an ADR.`
+  Capture the settled rationale and applicability without reopening
+  architecture or requiring a feature interview.
 - `$shape-work Reconcile what "complete" means in this spec, domain record, and ADR.`
-  resolves the consequential meaning and reconciles its affected current owners.
-- `Turn this agreed spec into an implementation plan.` belongs to the execution
-  lead, using controlled-delegation when selected; it does not require another shaping
-  interview.
-- `Find and fix stale commands and scattered repository guidance.` belongs to
-  context-hygiene. Broader context cleanup does not become shaping merely because
-  some documents are ADRs.
+  Compare the outcomes under each definition. Resolve the difference using
+  accepted decisions or the responsible owner and update the affected records.
+- `Turn this agreed spec into an implementation plan.` The execution lead
+  owns the plan, using controlled-delegation when selected.
+- `Find and fix stale commands and scattered repository guidance.`
+  Context-hygiene owns broader cleanup even when some documents are ADRs.
 
-## Ticketing input branches
+## Ticketing outcomes
 
-`$ticketing Draft tickets for the CSV export idea we just agreed, including its
-dependencies.` can proceed from a sufficiently clear conversation without a formal
-specification. The draft must carry the agreed facts or point to an accessible
-shared source. `Help me decide what this export feature should do` belongs to
-shape-work while consequential behavior is unresolved; independent settled parts
-can still be decomposed when ticketing is requested.
+- `$ticketing Show which issues need attention since our last review.`
+  Report new evidence, remaining questions and coverage limits without edits.
+- `$ticketing Clean up the backlog, including suspected duplicates.`
+  Correct supported cases, preserve active claims and leave possible
+  regressions open for investigation. Create no new tickets.
+- `$ticketing Split our agreed export into tickets.` A clear conversation
+  is sufficient. Carry the accepted decisions into usable drafts. A formal
+  specification and prior triage are optional.
+- `$ticketing Publish those drafts.` Reuse existing issues, verify the
+  resulting relationships and report which tickets can start. A missing
+  internal dependency does not justify asking the reporter for information.
 
-## Ticketing assessment and cleanup branches
+For `Implement the tickets in separate worktrees and integrate them`,
+parallel-implement owns coordination across active checkouts.
 
-`$ticketing Show which tickets need attention; do not change them` returns a
-read-only overview with useful priorities and coverage limits. A request to clean
-up the same queue can apply supported corrections within its authority. Existing
-ready tickets remain eligible for assessment; their active claims and assignments
-must be preserved unless a coordinated change is authorized. One item needing
-deep investigation does not prevent independent cleanup of the rest. Assessment
-or cleanup alone does not authorize ticket creation or decomposition.
+## Wizard delivery and continuation
 
-## Wizard delivery and continuation branches
-
-`$wizard Write a script I can run later to enter this key privately` ends with
-the checked procedure and exact run command. For a simple sign-in that unblocks
-authorized integration work, give the human the existing login action and use
-a safe check of the application for the intended target. A brief acknowledgement
-can signal when to run the check. If the host cannot verify private terminal
-launch, give the human the exact command to run privately.
+- `$wizard Write a script I can run later to enter this key privately.`
+  Check it with dummy input, give the exact command and leave the live step
+  to the user.
+- `$wizard Open a private terminal so I can sign in.` If the host cannot
+  establish that the session is private, give the exact sign-in command for
+  the user to run privately.
+- `$wizard Help me switch to the new key, then finish the integration.`
+  When the user says “done,” check the intended application. If a cached
+  session could explain success, leave the key change unverified until
+  safe evidence identifies the credential source.
+- `Why does the application still return 403 after I signed in?` Investigate
+  the cause. An access error alone does not establish a need for another login.

@@ -13,7 +13,7 @@ import pytest
 
 from test_astra_atlas import SCRIPT, analysis_manifest, atlas, audit_manifest, candidate, elements, finding, identity, publish, report, sha
 from test_astra_atlas_maintenance import event, outcomes, reconcile, started, state
-from test_astra_atlas_usability import mapped
+from test_astra_atlas_usability import cli, mapped
 
 
 def prepared_audit(root: Path, sid: str, output: str | None = None, append: bool = False) -> dict:
@@ -36,7 +36,8 @@ def add_gap_finding(root: Path) -> dict:
     gap = finding()
     for key in ("severity", "scenario"):
         gap.pop(key)
-    gap.update(id="scope-gap", kind="gap", missing_evidence="A runtime trace is needed.")
+    gap.update(id="scope-gap", kind="gap", missing_evidence="A runtime trace is needed.",
+               reentry="Revisit when the full fixture is available.")
     packet.update(findings=[gap], source_trace={"summary": "Inspected the shared uncertainty."})
     publish(root, "append-findings", packet)
     return gap
@@ -1023,6 +1024,37 @@ def test_gap_dispositions_do_not_rewrite_audit_or_fix_status(tmp_path: Path) -> 
                      "lenses": [{"class": "performance", "state": "evidence gap", "reason": "Different question."}]}
     publish(tmp_path, "audit-subsystem", changed_audit)
     assert atlas.status_report(repo_root=tmp_path, report=report(tmp_path), gaps=True)["gaps"][0]["disposition"] == "open"
+
+
+def test_finding_reentry_follows_current_gap_in_status_and_html(tmp_path: Path) -> None:
+    started(tmp_path)
+    gap = add_gap_finding(tmp_path)
+    path = report(tmp_path)
+
+    def check_gap(disposition: str, expected: str) -> None:
+        code, result = cli(tmp_path, "status", "--gaps", "--finding", gap["id"])
+        assert code == 0, result
+        row, = result["gaps"]
+        assert row["disposition"] == disposition and row["revisit_when"] == expected
+        # The original finding and history can still contain superseded text.
+        section = path.read_text(encoding="utf-8").split('id="gaps"', 1)[1].split("</section>", 1)[0]
+        if expected:
+            assert expected in section
+        if disposition != "open":
+            assert gap["reentry"] not in section
+
+    check_gap("open", gap["reentry"])
+    for disposition, question, trigger in (
+        ("deferred", "How long does the import take?", "After access to the trace is approved."),
+        ("closed", "", ""),
+    ):
+        prepared = atlas.prepare_gaps(repo_root=tmp_path, report=path, findings=[gap["id"]],
+                                      output=Path(f"{disposition}.json"))
+        packet = json.loads(Path(prepared["packet"]).read_text(encoding="utf-8"))
+        packet["gaps"][0].update(disposition=disposition, remaining_question=question, revisit_when=trigger,
+                                 summary=f"Trace investigation {disposition}.", evidence=["Reviewed trace availability."])
+        publish(tmp_path, "record-gaps", packet)
+        check_gap(disposition, trigger)
 
 
 def test_compact_gap_status_omits_evidence_without_losing_selected_detail(tmp_path: Path) -> None:

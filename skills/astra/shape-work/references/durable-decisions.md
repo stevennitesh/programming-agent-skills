@@ -1,57 +1,48 @@
 # Durable decisions
 
-Use when producing a specification, domain update, or decision record. Capture
-what future readers need to preserve the agreed result; choose the format and
-level of detail for its consumers.
+Use for specifications, requested records and decisions spanning sessions.
+Follow project conventions.
+Update the existing source when it serves the reader. If there is no
+established location, choose a suitable one within the authorized scope.
 
-## Choose the owner
+## Write a specification someone can implement
 
-Follow repository conventions and reuse an existing useful owner. When no location
-is established, choose a proportionate home within the authorized scope. Let the
-content and its consumers determine the structure. If the intended destination is
-unavailable, keep an accessible draft and report that limit.
+Capture the goal, who needs it, scope and exclusions, expected behavior,
+constraints and acceptance criteria. Include an example when two plausible
+interpretations would produce different results. Link to maintained
+definitions and decisions. Separate accepted requirements from suggestions,
+assumptions and unresolved choices.
 
-For domain definitions or ADR rationale, use
-[Domain meaning and decision records](domain-modeling.md). For conflicting or
-displaced current sources, use [Document reconciliation](document-reconciliation.md).
+Read the draft as an implementer who cannot consult the original conversation.
+Where would a wrong guess change the outcome? Resolve those gaps from the
+evidence or identify who can settle them. If a consequential choice remains
+open, label the specification as a draft and explain what depends on it.
 
-## Make the specification useful
+Record product stages and dependencies when they constrain the outcome.
+Keep suggested sequencing distinct from requirements. The execution lead
+can adapt the plan, assignments and checkpoints as evidence changes.
 
-A requested specification is a deliverable, not merely an outline or interview
-transcript. Capture the goal and relevant users or workflow, scope and exclusions,
-agreed features and behavior, consequential constraints, acceptance, and material
-uncertainty as applicable. Include concrete scenarios or rationale where their
-omission would let an implementer satisfy the words but miss the intended result.
+## Carry decisions across sessions
 
-Distinguish accepted decisions, recommendations, assumptions, and unresolved
-choices. Do not promote a suggested mechanism or unanswered proposal into a
-requirement. Link maintained domain and decision owners rather than copying them.
-A small example, schema, or state table can carry meaning more precisely than prose.
+For a long discussion, retain the goal, exclusions, settled choices and
+rationale, open questions and what would answer them. Identify which
+decisions can proceed and which depend on earlier answers or evidence.
+Revisit affected conclusions when new information changes them.
 
-Read the result as a future implementer: the intended outcome and evidence should
-be recoverable without guessing product policy. Mark readiness honestly when a
-consequential decision remains open.
+Use existing notes when they suffice. An unexplored idea can stay open
+without becoming a ticket, a separate planning document or a fixed sequence
+of work.
 
-## Keep planning adaptable
+## Save within scope
 
-Shaping may establish product priorities, stages, and dependencies that affect the
-accepted outcome. A delivery outline can help explain feasibility or order of
-work; distinguish accepted sequencing constraints from a suggested approach.
+If active work or prior evidence depends on a requirement, follow
+[Active delivery revisions](active-delivery-revisions.md) before revising it. If the
+update conflicts with or replaces current guidance, use
+[Document reconciliation](document-reconciliation.md).
 
-The execution lead owns implementation sequencing, assignments, checkpoints, and
-run state, using controlled-delegation when selected. Those decisions may adapt as
-evidence changes. Ordinary planning does not require that workflow.
+Preserve unrelated work. Verify the saved result at the intended destination.
+Inspect actual state before retrying an uncertain write. If the destination
+is unavailable, return an accessible draft and identify the gap.
 
-Keep speculative file lists, model settings, worker state, and orchestration
-mechanics out of the durable product contract. A plan can live alongside the spec
-or in the same document if their roles remain clear; separate files are optional.
-
-## Persist within authority
-
-Write the requested local artifact under repository rules. External tracker or
-publication effects need authority for that target. Preserve divergently owned
-content and unrelated work; inspect actual state before retrying an uncertain
-write, and verify consequential persisted content at its intended destination.
-
-A saved record does not itself establish acceptance, readiness, or permission for
-implementation, ticketing, delegation, commit, push, or deployment.
+Saving a record does not establish agreement or authorize implementation,
+tracker changes, delegation, commits, publication or deployment.

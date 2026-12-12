@@ -1,80 +1,60 @@
 ---
 name: parallel-implement
-description: Coordinate and integrate requested work across active branches or worktrees in one repository. Use for new isolated checkouts or existing checkouts still in use. Exclude routine delegation and cleanup of finished branches.
+description: Coordinate implementation across separate checkouts in one repository. Start isolated worktrees or manage existing active checkouts, integrate released changes and verify the combined result. Exclude ordinary delegation and cleanup of finished branches.
 ---
 
 # Parallel implement
 
-Use only when requested to start or coordinate work across separate checkouts
-while changes are still in flight. One lead owns the integration checkout,
-landing, and the final combined result. Keep at most one active writer per
-checkout and shared writable resource. Scheduling and implementation methods
-are adaptable.
-Use [git-cleanup](../git-cleanup/SKILL.md) when the request is to integrate or
-organize finished branches. Writes and external effects require existing authority.
+Use only when requested. One lead owns the integration checkout, scheduling,
+recovery and the combined result. Writes and external effects require authority.
+For a request to integrate or organize already-finished branches, use
+[git-cleanup](../git-cleanup/SKILL.md).
 
-If the user explicitly combines this skill with
-[controlled-delegation](../controlled-delegation/SKILL.md), this skill owns concurrency,
-lane custody, integration, and parallel recovery. Apply
-[Shared model routing](../controlled-delegation/references/model-policy.md).
-Controlled-delegation retains budget constraints and its final review requirement.
+When explicitly combined with [controlled-delegation](../controlled-delegation/SKILL.md),
+preserve the agreed staffing, budget, [model routing](../controlled-delegation/references/model-policy.md)
+and final review. Shared routing alone imposes no staffing limits.
 
-## Establish ownership and the integration target
+## Can the work run concurrently?
 
-Establish the accepted scope, actual dependencies, and required proof. Identify
-the integration branch and pin its current revision. Preserve unrelated work in
-place and use a separate clean integration checkout when needed.
+Pin the integration branch and revision. Preserve unrelated work in place,
+using a separate clean integration checkout when needed. For authorized tracker
+claims or closeout, follow [Tracker delivery](references/tracker-delivery.md)
+before dispatch. The lead owns tracker changes.
 
-Use [Agent lanes](references/agent-lanes.md) for either starting point.
+Compare planned writes, shared contracts and dependencies. Different files can
+still share a schema, fixture, database or service. Give each checkout and
+shared writable resource one active writer at most. Serialize work when changes
+or checks could interfere. Integrate prerequisites before starting dependents.
 
-- **Existing checkouts.** Identify each checkout's actual branch or detached tip,
-  base, current writer, and unresolved work. Preserve its lifecycle and custody.
-- **New checkouts.** Prepare isolated worktrees from the current integration HEAD
-  once required predecessors are present. Check that the worker can use its
-  runtime, shared inputs, and isolated writable paths before starting.
+## Who owns each checkout?
 
-Allow concurrent writes where the affected contracts and writable resources can
-be owned independently. Check shared schemas, callers, fixtures, environments,
-data, and services. Land an enabling change first when others require its result.
-Serialize coupled work or work that cannot be isolated. For new assignments, give
-the worker the scope, acceptance, exact checkout and base, write boundaries,
-prerequisites, and proof needed. Keep tracker and landing effects with the lead.
-Read [Tracker delivery](references/tracker-delivery.md) before taking on work that
-includes authorized tracker claims or closeout.
+Use [Agent lanes](references/agent-lanes.md) to establish ownership of existing
+checkouts or choose a compatible worktree before creation. Verify readiness
+before assigning implementation. Give each worker the scope, acceptance criteria,
+checkout, base, write boundaries and checks to return.
 
-Retain each checkout's identity, lifecycle owner, base, candidate, and writer
-until verified cleanup or release. Keep helper packets with their lanes. Use the
-existing handoff or run record when interruption could lose state.
+## Is the change ready to integrate?
 
-## Land work as checkouts are released
+Confirm the writer has stopped its processes and released the checkout before
+integration or reassignment. Compare the actual diff against the agreed scope
+and evidence for the exact commit or captured patch. Use
+[Recovery](references/recovery.md) for interrupted work, uncertain ownership,
+dirty returns, conflicts or partial operations.
 
-Inspect the actual returned diff, acceptance, and evidence. Bind it to the commit
-or captured change the lead will integrate. A helper lane returns a task-scoped
-commit and must pass its lifecycle checks before landing. Preserve the ancestry
-that helper cleanup requires. Other checkouts follow their own Git and lifecycle
-contracts.
+Integrate accepted changes one at a time while independent work continues.
+Read back the target after each integration. Start newly eligible work and
+reassess pending changes against the updated contracts, inputs and runtime.
+Refresh affected evidence before integrating them, even after a clean merge.
 
-Confirm the writer and its mutating processes have stopped and released the
-checkout before landing its work or transferring custody. Use
-[Recovery](references/recovery.md) for uncertain custody, dirty returns, conflicts,
-or partial operations. Integrate eligible candidates one at a time while independent
-siblings continue. Read back the target after each landing and check which
-dependencies are now satisfied. If a landing changes a sibling's contract, inputs,
-runtime, or proof assumptions, reconcile that lane against the new target and
-rerun the affected checks before it lands. Keep evidence that still applies.
+## Does the combined result work?
 
-## Verify the combined result and close out
+Once writers have stopped, verify the accepted behavior on the integrated
+revision. Exercise important handoffs through the ordinary consumer using
+actual outputs from the other changes. Use [change-review](../change-review/SKILL.md)
+when requested, required or needed to settle a material integration risk.
+Use [pr-delivery](../pr-delivery/SKILL.md) for authorized PR work.
 
-Prove the accepted outcome on the actual integration candidate once the accepted
-changes are integrated and the writers have stopped. Exercise material handoffs
-through the ordinary consumer using the integrated changes. Use
-[change-review](../change-review/SKILL.md) when requested, required, or needed to
-settle a material integration risk. Use [pr-delivery](../pr-delivery/SKILL.md) for
-requested PR delivery.
-
-Finish authorized tracker transitions and verify their effects. Verify authorized
-cleanup or release of each checkout and its owned resources through its lifecycle
-owner. Preserve active, dirty, unintegrated, or uncertain work and shared data.
-Report the integration revision, decisive proof, checkout dispositions, and
-outstanding work. On interruption, retain the affected checkout and writer
-identities, proof gaps, and next safe action in the handoff.
+Verify authorized tracker transitions and [cleanup or release](references/agent-lanes.md#cleanup).
+Report the integration revision, decisive checks, each checkout's disposition
+and anything outstanding. On interruption, preserve ownership, evidence gaps
+and the next safe action in the handoff.

@@ -56,8 +56,7 @@ locates retired packages, tools and historical references in Git. The
 [research catalog](docs/research/skill-pack-composition/README.md) has its own
 validation command.
 
-Global templates have separate consumers:
-`GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md` supplies the installer's managed bootstrap
-section; `skills/astra/repo-bootstrap/templates/global-agents.md` is an optional
-setup seed. Neither overrides personal preferences automatically. Source cleanup
-does not update installed skills, global instructions, or other repositories.
+The [installer template](GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md) supplies the
+[managed global bootstrap section](INSTALLATION.md#global-instructions).
+Personal preferences remain user-owned. Editing source does not update
+installed skills, global instructions or other repositories.

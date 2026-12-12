@@ -1,115 +1,86 @@
 # Bulk test pruning
 
-Use for a requested suite-wide purge or a deletion batch large enough that
-inconsistent judgments or mechanical edits could hide lost protection. The
-entrypoint's scope, authority, and preservation rules still apply. Aim to remove
-low-signal maintenance cost; no deletion percentage is a success criterion.
+Use for suite-wide purges, broad audits of removal candidates and large
+deletion batches. Apply the same criteria across the selected scope.
+A deletion target says nothing about the value of the remaining suite.
 
-## Establish one rubric and a comparable baseline
+## Establish coverage and track progress
 
-Collect the selected suite using its existing runner. Record source state,
-commands, collected counts, failures, and relevant durations where feasible.
-Distinguish individual file durations, suite wall time, and CI critical-path time;
-their reductions are not interchangeable. Preserve enough of the starting state
-and results to inspect or reverse each batch without overwriting unrelated work.
-For a whole-suite request, account for every collected file and report any
-unreviewed portion rather than claiming the purge covered it.
+Identify the selected suites, their runners and any platform-specific jobs.
+When permitted, collect tests with the existing runner. Record the source
+state, commands, collected identities and counts, known failures and relevant
+timings where available. If collection is unavailable or would violate a
+read-only request, use existing evidence and state what remains uncertain.
 
-Apply the same keep, rewrite, consolidate, remove, or unresolved criteria across
-files. Inspect assertions and the exercised implementation; names and framework
-syntax are insufficient. These patterns identify candidates, not deletion rules:
+For a whole-suite request, account for every collected file. Track reviewed
+and remaining scope, unresolved candidates, applied changes and completed
+checks. If blocked or interrupted, identify where to resume. For read-only
+work, keep this information in the response. Recheck changed inputs before
+reusing earlier decisions. No permanent per-test record is required.
 
-| Candidate | Evidence for removal | Protection that can justify keeping or rewriting it |
+## Review the proposed removals together
+
+For each candidate or unambiguous group, identify the exact cases, why they
+can go and what would still catch the regression if coverage overlaps. Use
+patterns to find candidates, then inspect the assertions and exercised code.
+
+| Candidate | Reason to trim | Reason to keep or rewrite |
 | --- | --- | --- |
-| Type, constant, or trivial getter checks | The check only restates a compile-time guarantee or the same literal, with no runtime obligation | Runtime validation of untrusted input, serialization, external formats, or an auth policy expressed as a mapping |
-| Tautologies or mock-call mirrors | Assertions restate their setup, repeat the computation they claim to verify, or mirror an incidental private call sequence | Protocol translation, ordering, cancellation, retries, or preventing duplicate external actions |
-| Basic DOM or smoke checks | They repeat framework behavior or another retained check without a distinct failure | Application wiring, accessibility behavior, packaging, compiler output, or an actual dependency regression |
-| Timers and performance assertions | A sleep or machine-speed threshold has no continuing contract and adds no distinct protection | Deterministic expiry, debounce, race, cancellation, or a documented performance/dependency guard |
-| Repeated table cases or snapshots | Retained cases catch the same fault without losing a boundary or outcome | Distinct invalid inputs, platforms, permissions, recovery paths, and state transitions |
+| Constant, type or getter | Repeats a literal or compile-time guarantee | Runtime validation, external formats or authorization policy |
+| Mock or call sequence | Echoes the setup or incidental implementation order | Protocol translation, cancellation, retry order or duplicate external actions |
+| DOM or smoke check | Repeats framework behavior | Accessibility, application wiring, packaging or dependency regressions |
+| Timer or speed check | Arbitrary wait with no timing requirement | Deterministic expiry, debounce, races or an accepted performance limit |
+| Table or snapshot | Other cases catch every relevant fault | Distinct permissions, parser boundaries, persistence, migrations or calculations |
 
-Types do not validate runtime data. Fake clocks can make essential timing behavior
-cheap and deterministic. Small assertions can enforce important boundaries. Keep
-or improve protection for auth, credential isolation, persistence, migrations,
-calculations, protocol handling, orchestration, and deterministic races according
-to the actual supported workflow. Do not retire these obligations by classifying
-their tests as trivial, timing, mock, or smoke tests.
+Challenge the combined proposal before editing. If A relies on B and B
+relies on A, retain a case that still detects the fault. Check whether a
+replacement runs where it matters. A Linux job may run every test while a
+Windows job selects a few by name. Moving a case can silently remove its
+Windows protection even when local collection succeeds.
 
-## Review proposed deletions before applying them
-
-Keep a temporary candidate list with exact test identities, a brief retirement
-reason, and the retained protection when claiming redundancy. Group related
-cases where that remains unambiguous; no permanent per-test audit ledger is
-required. Record unresolved cases separately and keep them while other cleanup
-proceeds.
-
-When delegation is authorized and available, independent read-only passes can
-apply the same rubric to the same source snapshot. Give reviewers the tests,
-relevant implementation, accepted requirements, and scope without the other
-pass's verdicts. Reviewers return candidates rather than competing edits; the
-coordinator owns reconciliation and applies changes serially. Allocate extra
-review to consequential boundaries and uncertain deletions rather than requiring
-a particular model, swarm size, or pass count.
-
-Agreement makes a candidate eligible for reconciliation, not automatically safe
-to delete. Resolve disagreements from the protected behavior and evidence; an
-additional reviewer can help but a majority vote cannot retire a requirement.
-Without delegation, use a separate skeptical review of proposed deletions and
-report that it was not independent. In either case, inspect the proposed batch
-for lost safeguards, including deterministic-clock tests and small policy checks.
+For solo work, revisit questionable removals and describe the review as solo.
+If using authorized independent review, ask for findings on the same source
+state. One editor reconciles the batch. Resolve disagreements from evidence
+about the protected behavior. Keep uncertain cases. For an audit, return
+the findings, reasons, scope and gaps. For a cleanup request, continue
+through the edits and verification.
 
 ## Apply exact, reversible batches
 
-For bulk automation, prefer the language's AST or an existing framework-aware
-tool. Identify tests by file, enclosing suites, and runner/node identity or source
-location tied to the inspected source state. Titles alone may collide, and a
-parameterized declaration may generate both removable and essential cases.
-Preview matched declarations and expected removals. On ambiguous matches, parse
-failure, unexpected counts, or source drift, leave the affected file unchanged
-and inspect it before retrying. Avoid broad regex deletion. Small contextual
-patches remain suitable when automation adds no value.
+For authorized cleanup, preserve enough state to reverse each batch without
+overwriting unrelated work. Use small contextual edits or syntax-aware tools.
+Match the file, enclosing suite and runner identity or source location.
+Titles can collide and a parameterized declaration can generate both essential
+and redundant cases. Preview automated matches and counts. On ambiguity,
+parse failure, unexpected counts or source drift, leave the affected file
+unchanged until reconciled.
 
-Remove newly unused imports, test helpers, and fixtures only after checking all
-consumers. Deleting the last test may leave suite hooks, resource setup, or
-side-effect imports that still execute. Review those explicitly rather than
-deleting an enclosing suite whose remaining children still need them. Parse or
-typecheck edited files and run affected tests before extending a doubtful batch.
+Check for hooks, side-effect imports and setup left behind after removing
+the last case. If retained tests relied on setup in a removed case, move
+that setup to the appropriate fixture. Update affected fixture discovery,
+imports, scripts, test-only dependencies, coverage inputs, CI selectors and
+shard weights, unused-code configuration and docs.
+Preserve intentional exclusions. Flag apparently unused production code
+separately. A dead-code report can miss package entry points, dynamic loading,
+generated uses or external consumers.
 
-Reconcile references affected by retirement: setup files, fixture discovery,
-explicit test lists, package scripts and test-only dependencies, coverage inputs,
-CI shard weights, dead-code tool configuration, and maintained documentation.
-Removing tests can expose implicit setup or dependency discovery that retained
-tests relied on; repair necessary setup explicitly. Do not disable checks or
-erase intentional coverage exclusions just to satisfy tooling.
+## Validate the selected scope
 
-A dead-code report is a lead, not proof that a production export or declaration
-is unused. Check supported external consumers, dynamic loading, package entry
-points, and generated uses. Retiring production interfaces or code is separate
-from test-only cleanup unless that effect is already authorized; surface those
-candidates without expanding scope.
+Run affected tests and applicable type, lint and unused-code checks as needed
+between batches. Finish validation across the selected scope. Explain changes
+in collected identities, counts and skipped cases. Compare failures against
+the baseline and report unresolved candidates and unverified portions.
 
-## Verify protection and measure the result
-
-Run the retained tests and repository-required checks for the affected surface,
-including existing type, lint, and unused-code checks where relevant. Reconcile
-collected test identities and counts with intended removals so missing discovery,
-disabled scripts, or added skips cannot masquerade as success. Broad purges need
-validation across the selected scope; staged checks need not rerun every suite
-after each edit. Compare remaining failures with the applicable baseline before
-attributing them to cleanup.
-
-If claiming a speed improvement, repeat the same commands in comparable
-environments and disclose cache state, concurrency, and timing noise that limit
-the comparison. Report counts and measured durations with their meaning. A green
-surviving suite does not prove that retired tests lacked value, and one clean run
-does not establish a lower flake rate. Report the retained safeguards, unresolved
-deletions, and checks or improvements that remain unproved.
+For speed claims, compare the same commands under comparable conditions.
+Distinguish file timings, suite wall time and the jobs that determine CI
+completion. For noisy timings, retries or changed measurement methods, use
+[Measurement integrity](../../hillclimb/references/measurement-integrity.md).
+One clean run cannot establish a lower failure rate.
 
 ## Source and caution
 
-Adapted from [t3code PR #22557](https://github.com/pingdotgg/t3code/pull/22557):
-shared judgments, syntax-aware removal, orphan cleanup, and before/after evidence.
-Its [auth restoration commit](https://github.com/pingdotgg/t3code/commit/374959ebe9ec57ab4543ff1923ec68ef3065db39)
-shows why category-based deletion needs semantic review: deterministic expiry,
-scope, and credential-isolation tests were restored. The PR also repaired browser
-dependency pre-bundling after pruning changed discovery. These are useful failure
-cases, not evidence that this skill reproduces the PR's reported savings.
+[t3code PR #22557](https://github.com/pingdotgg/t3code/pull/22557) informed the
+batch review and editing approach. Its
+[auth restoration](https://github.com/pingdotgg/t3code/commit/374959ebe9ec57ab4543ff1923ec68ef3065db39)
+reinstated deterministic expiry, scope and credential-isolation tests.
+The PR also repaired browser dependency discovery after pruning.

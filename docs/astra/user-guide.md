@@ -18,10 +18,10 @@ Examples:
 - Develop an idea into agreed behavior with [shape-work](../../skills/astra/shape-work/SKILL.md).
 - Compare options with [research](../../skills/astra/research/SKILL.md).
 - Investigate a difficult failure with [diagnosing-bugs](../../skills/astra/diagnosing-bugs/SKILL.md).
-- Review a proposed change with [change-review](../../skills/astra/change-review/SKILL.md).
+- Review a proposed change or check a reviewer's claims with [change-review](../../skills/astra/change-review/SKILL.md).
 - Create a PR or follow it through CI and review to the requested endpoint with [pr-delivery](../../skills/astra/pr-delivery/SKILL.md).
-- Adopt and finish another actor's unfinished work with an explicit [takeover](../../skills/astra/takeover/SKILL.md) request.
-- Clean up a stale test suite with [test-cleanup](../../skills/astra/test-cleanup/SKILL.md).
+- Ask for [takeover](../../skills/astra/takeover/SKILL.md) to finish another person's or agent's work.
+- Audit or simplify an existing test suite with [test-cleanup](../../skills/astra/test-cleanup/SKILL.md).
 - Maintain repository guidance with [context-hygiene](../../skills/astra/context-hygiene/SKILL.md).
 - Coordinate and integrate work across active checkouts with [parallel-implement](../../skills/astra/parallel-implement/SKILL.md).
 
@@ -34,9 +34,9 @@ existing authorization to determine what work can proceed.
 
 | You need | Skill | Result |
 | --- | --- | --- |
-| Retire, consolidate, organize, or streamline a selected test suite | [$test-cleanup](../../skills/astra/test-cleanup/SKILL.md) | Less maintenance/execution burden with meaningful regression protection retained |
-| Improve reusable tools for agents to exercise real product interfaces | [$verification-harness](../../skills/astra/verification-harness/SKILL.md) | Demonstrated tooling, usage instructions, and honest coverage/resource limits |
-| Complete a private or human-only prerequisite | [$wizard](../../skills/astra/wizard/SKILL.md) | Agent-handled setup, the human step, and a safe check to resume |
+| Audit or simplify a selected test suite | [$test-cleanup](../../skills/astra/test-cleanup/SKILL.md) | An audit explains what could change and which tests would still catch regressions. Cleanup applies and verifies supported changes. |
+| Build or improve reusable tools for agents to verify product interfaces | [$verification-harness](../../skills/astra/verification-harness/SKILL.md) | A documented route demonstrated on the intended product, how failures reach the caller, coverage limits and cleanup responsibilities |
+| Get help with a private sign-in, credential entry or other human-only step | [$wizard](../../skills/astra/wizard/SKILL.md) | A checked procedure for later use, a private launch where supported, or a verified prerequisite to resume work |
 
 All three require an explicit request. Running tests or adding feature coverage
 stays with the implementation; its local completion check does not invoke a full
@@ -49,23 +49,24 @@ agent-visible; wizard private-session input/output remains with the human.
 
 | You need to decide | Skill | Evidence and endpoint |
 | --- | --- | --- |
-| What existing sources establish | [$research](../../skills/astra/research/SKILL.md) | Inspected sources and a supported synthesis |
-| Whether a bounded approach or interaction works | [$prototype](../../skills/astra/prototype/SKILL.md) | A faithful new observation and its limits |
-| Why an existing failure occurs | [$diagnosing-bugs](../../skills/astra/diagnosing-bugs/SKILL.md) | A supported causal mechanism, with a verified repair when requested |
-| Improve a measurable outcome | [$hillclimb](../../skills/astra/hillclimb/SKILL.md) | A before-and-after comparison and behavior check, with deeper measurement when the claim needs it |
+| What existing documents, code or data establish | [$research](../../skills/astra/research/SKILL.md) | A supported answer or comparison with evidence and limits |
+| Whether a proposed approach or interaction works | [$prototype](../../skills/astra/prototype/SKILL.md) | An experiment or demo showing what worked, what remains uncertain and how that affects the decision |
+| Why a difficult failure, flaky test or slowdown occurs | [$diagnosing-bugs](../../skills/astra/diagnosing-bugs/SKILL.md) | Evidence for the cause or an explanation of what remains uncertain. Diagnosis alone leaves the product unchanged. A requested fix includes verification. |
+| Improve speed, cost, accuracy, reliability or quality | [$hillclimb](../../skills/astra/hillclimb/SKILL.md) | A verified comparison with the original baseline, what was kept and whether the target was met |
 | Where worthwhile codebase improvements exist | [$audit-codebase](../../skills/astra/audit-codebase/SKILL.md) | A focused answer in chat, or an atlas for mapping, guided exploration, and whole-codebase audit coverage |
 
-Choose by the question, not the number of runs. A prototype may need several
-attempts; that does not make it an optimization loop. Descriptive dataset profiling
-can remain research. A hotspot is not a measured gain, and a mitigation is not a
-causal repair. A source recommendation or audit finding grants no new implementation
-authority; already-authorized combined work continues within its scope.
+Choose by the question. Recalculating throughput from existing logs can stay
+in research. Running a new benchmark to decide whether a client meets a
+target fits prototype, even if it takes several attempts. A hotspot alone
+cannot establish a speedup, and a mitigation alone cannot establish a cause.
+A recommendation or audit finding grants no new implementation authority.
+Continue already-authorized combined work within its scope.
 
 ## Choose agent-guidance work
 
 | You need | Skill | Result |
 | --- | --- | --- |
-| Initial repository guidance or a requested setup migration | [$repo-bootstrap](../../skills/astra/repo-bootstrap/SKILL.md) | A usable reading path, verified local commands where practical, and any missing repo or host prerequisites |
+| Set up or migrate agent guidance for a repository or package | [$repo-bootstrap](../../skills/astra/repo-bootstrap/SKILL.md) | A verified path to a first task, with checks run and any missing repository or host prerequisites |
 | Reconcile existing guidance, review memory, or analyze agent sessions | [$context-hygiene](../../skills/astra/context-hygiene/SKILL.md) | Scoped context repairs or supported findings |
 | Write or audit a selected instruction, skill, or handoff | [$writing-for-agents](../../skills/astra/writing-for-agents/SKILL.md) | A usable artifact or focused assessment |
 
@@ -82,62 +83,70 @@ Choose by the unresolved decision rather than following a sequence:
 
 | You need | Skill | Result |
 | --- | --- | --- |
-| Assess/reconcile tracked work or divide accepted work into tickets | [$ticketing](../../skills/astra/ticketing/SKILL.md) | Supported dispositions, requested corrections, or bounded tickets and dependencies |
-| Settle intended behavior, acceptance, or domain meaning | [$shape-work](../../skills/astra/shape-work/SKILL.md) | Agreed meaning or the requested specification/decision record |
+| Assess or clean up issues, draft tickets or publish tracker changes | [$ticketing](../../skills/astra/ticketing/SKILL.md) | Findings, drafts with dependencies or verified tracker changes |
+| Explore an idea, settle behavior or clarify domain meaning | [$shape-work](../../skills/astra/shape-work/SKILL.md) | Options and tradeoffs, agreed behavior or a requested spec or decision record |
 | Choose code ownership, reuse, interfaces, or migration | [$codebase-design](../../skills/astra/codebase-design/SKILL.md) | An implementable technical decision within accepted behavior |
 
-A clear idea can go directly to ticketing; a settled small change can go directly
-to implementation. Reuse accepted decisions without repeating an interview or
-creating a formal spec merely to reach the next skill. Draft tickets may remain
-blocked. Readiness requires an actionable next step and available prerequisites,
-not just a closed predecessor. Assessment stays read-only unless cleanup is requested and does not create new
-work. Decomposition/publication and execution retain their own authority.
+A clear idea can go directly to tickets. A settled small change can go
+directly to implementation. Neither needs a formal spec or another interview.
+
+Assessment leaves the tracker unchanged. Cleanup can correct existing items.
+Ask for drafts to review a breakdown before publication. A published ticket
+can still be blocked until the recipient has the inputs and permissions to
+act. Implementation requires its own authorization.
 
 ## Choose review and delivery work
 
 | You need | Skill | Boundary |
 | --- | --- | --- |
-| Assess a selected change or supplied findings | [$change-review](../../skills/astra/change-review/SKILL.md) | Technical assessment; repairs only when authorized |
-| Publish, refresh, check, monitor, or merge a PR | [$pr-delivery](../../skills/astra/pr-delivery/SKILL.md) | The requested remote endpoint; a status inquiry stays read-only |
-| Inspect or resolve an active Git conflict | [$resolving-merge-conflicts](../../skills/astra/resolving-merge-conflicts/SKILL.md) | The observed operation and authorized continuation; it does not start an integration |
-| Adopt another actor's unfinished goal | [$takeover](../../skills/astra/takeover/SKILL.md) | Explicitly requested responsibility, custody, and contributor credit |
-| Assess or clean branches/worktrees, integrating retained work when requested | [$git-cleanup](../../skills/astra/git-cleanup/SKILL.md) | Explicitly requested disposition; preserves unique work, custody, and lifecycle contracts |
+| Assess a selected change, review comments or proposed fixes | [$change-review](../../skills/astra/change-review/SKILL.md) | Review alone leaves the change untouched. Authorized fixes include verification. |
+| Publish, refresh, check, monitor or merge a PR | [$pr-delivery](../../skills/astra/pr-delivery/SKILL.md) | A status request gets one report. Monitoring follows the requested conditions. Repairs and merging need authorization. |
+| Inspect or resolve an active Git conflict | [$resolving-merge-conflicts](../../skills/astra/resolving-merge-conflicts/SKILL.md) | Inspection is read-only. Say whether to leave edits unstaged, stage the resolution or finish the operation. |
+| Take responsibility for unfinished work | [$takeover](../../skills/astra/takeover/SKILL.md) | Identify the source and say how far to go. The agent checks who can edit and preserves contributor credit. |
+| Assess or clean up existing branches and worktrees | [$git-cleanup](../../skills/astra/git-cleanup/SKILL.md) | An assessment is read-only. Request cleanup or selective integration to act on the findings. |
 
 Review uses one [finding standard](../../skills/astra/change-review/references/finding-standards.md)
-for fresh observations and supplied feedback. Findings, incomplete required proof,
-and owner-held risk acceptance are different outcomes. A clean review grants no
-merge authority. These owners compose when needed; they are not required stages.
+for fresh observations and supplied feedback. A reviewer can identify a real
+defect and propose an unnecessary rewrite. The assessment explains both the
+evidence for the defect and what correction would suffice. It also identifies
+missing required checks and risks that need an owner's decision. A clean review
+grants no merge authority.
 
-Use `$takeover` when responsibility is moving from another actor:
+Name the source and the outcome you want.
 
 ```text
-$takeover Finish this other agent's PR using the user's latest corrections.
+$takeover Finish the other agent's PR #42 using my latest corrections.
 Preserve contributor credit and leave it ready for me to merge.
 ```
 
-The agent reconciles the handoff with actual code and write ownership, verifies
-the inherited work, and continues within the accepted scope. Preparing a handoff
-or replacing a worker in the current assignment does not itself start takeover.
+The agent checks which edits exist only in the original checkout and whether
+the previous writer has released it. If an earlier job is still running,
+the agent follows that run without submitting a duplicate. Preparing a handoff
+or replacing a worker in the current assignment stays with its own workflow.
 
 For an existing PR, ask `Bring this PR up to date with its current base and
 update the branch`. PR-delivery first checks whether the goal still belongs in
 the current codebase. A request only to assess the PR stays read-only.
 
-Specify delivery's finish line in ordinary language: `Open the PR`, `Prepare it
-for me to merge`, or `Fix CI and requested review findings, then merge when the
-gates pass`. These are different endpoints of pr-delivery. Human-merge preparation
-includes accounting for existing auto-merge or queue state. No extra full-send,
-full-stop, or babysitting skill is required. Required reviews and permissions
-still come from the user and repository.
+Say how far to go. `Open the PR` stops after publication is verified.
+`Watch CI and tell me the result` waits and reports. `Fix the review findings
+and leave it ready for me to merge` also requires checking existing auto-merge
+and queue state before an update could trigger a merge.
+
+For a longer request such as `Merge when CI and Codex review pass, then
+sync main and install the update`, the agent confirms the merge and verifies
+the checkout and installation separately. See [where to stop](../../skills/astra/pr-delivery/SKILL.md#know-where-to-stop).
 
 ## Present demonstrated project work
 
-Use [$portfolio-presentation](../../skills/astra/portfolio-presentation/SKILL.md)
-to present the project to someone new to it, from a focused README pass to a
-coherent story across the README, report, and charts. The entry page explains the
-problem, contribution, and result and links directly to evidence. Check the
-reading path with the intended reader's access. Publication, experiments, and
-analysis changes require their own authority. A single wording edit stays direct.
+Ask [$portfolio-presentation](../../skills/astra/portfolio-presentation/SKILL.md)
+to audit or improve how you present a project to first-time visitors or hiring
+managers. An audit identifies what readers could misunderstand or fail to access
+and suggests corrections without editing. You can request edits to the README
+alone or include reports, charts and demos. The opening should explain the
+problem, contribution and result and lead readers directly to evidence they can
+inspect. Publication, experiments and analysis changes require separate
+authorization. A single wording edit stays direct.
 
 ## Example: settle retry behavior before implementation
 
@@ -150,8 +159,9 @@ Some records may already have been saved. Clarify what can be retried safely,
 what users should see, and how we will know the feature works.
 ```
 
-After those decisions are settled, ask Codex to implement them. Ticketing and
-parallel work are optional workflows for tasks that need them.
+If the behavior is already settled, ask directly for a spec or decision
+record. A discussion alone leaves files untouched. You can request
+implementation alongside shaping or separately. Tickets are optional.
 
 ## Repository guidance and skills
 
@@ -183,18 +193,23 @@ Choose one execution arrangement for the same work:
 
 | You want | Invoke | Execution and review |
 | --- | --- | --- |
-| One worker owning a coherent change | [$controlled-delegation](../../skills/astra/controlled-delegation/SKILL.md) | A primary worker chooses how to deliver the change, with one optional support slot. The lead waits for consequential decisions, blockers, or final acceptance. |
-| Native Ultra delegation with child model routing | [$ultra-model-routing](../../skills/astra/ultra-model-routing/SKILL.md) | An independent Sol review precedes authorized PR opening. Add a focused Astra review for a concrete consequential risk or unresolved design question that merits separate scrutiny. |
+| One worker owning a coherent change | [$controlled-delegation](../../skills/astra/controlled-delegation/SKILL.md) | The primary worker chooses the implementation with at most one active helper. The lead waits for decisions, blockers or agreed checkpoints and reviews the full result after release. |
+| Native Ultra delegation with child model routing | [$ultra-model-routing](../../skills/astra/ultra-model-routing/SKILL.md) | Before opening an authorized PR, get one independent Sol review by default. Add a focused Astra review when a consequential risk or unresolved design question warrants it. Local work and existing PRs do not trigger this sequence on their own. |
 
 Both preserve the selected lead and follow
 [Shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md),
 which defines the Ultra routes for architecture, codebase design, and review.
 A bounded assignment still needs substantive judgment when its rules are unsettled.
-The controlled support slot covers routine help, architecture advice, or review;
-an implementation helper cannot independently review its own candidate.
+An implementation helper cannot independently review the same work.
+
+For controlled delegation, specify any budget or comparison up front so
+the lead can check limits and capture starting measurements. The lead
+reviews the entire assignment against the starting revision and local edits.
+You can correct requirements during execution. The lead updates affected
+work and checks while preserving progress that still applies.
 
 Add parallel-implement when requested to coordinate work across active checkouts.
-It owns worktree custody, integration, and recovery. Other skills supply their
-conditional responsibility, without adding a shaping, ticketing, or PR pipeline
-to ordinary delegation. Source edits do not install skills or runtime
-configuration, and savings need comparable whole-task evidence.
+It manages checkout access, integration and recovery within the agreed staffing
+and budget. Using shared model routing alone imposes no team limits. Shaping,
+ticketing and PR delivery remain conditional. Source edits do not install skills
+or runtime configuration, and savings need comparable whole-task evidence.

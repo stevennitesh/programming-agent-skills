@@ -1,57 +1,47 @@
 # Evidence methods
 
-Read only the section for the uncertainty being tested. These methods refine the
-experiment; they do not start a design review or production verification workflow.
-Choose and adapt methods and the amount of evidence to the claim. No fixed
-experimental protocol, variant count, sample size, or report template is required.
+Read the section relevant to the decision. Match the amount of evidence
+to the claim.
 
-## State, logic, or integration behavior
+## State changes and integration
 
-Expose the relevant initial state, action, observed result, and resulting state
-through the interface the question concerns. Exercise ordering, rejection, or
-interruption only when those conditions can change the answer.
+Start from a known state. Observe the action, response and resulting state
+through the interface that matters. Reset to equivalent conditions when
+comparing approaches. For a demonstration, make the relevant changes visible
+and give the user a repeatable scenario.
 
-When comparing approaches, replay a representative action against equivalent
-starting state. Include the failure or recovery case when it is the reason for
-choosing between the approaches. Inspect the resulting state as well as the
-immediate response when either can change the decision.
+Keep incidental I/O out of a logic model. When testing concurrency,
+persistence, serialization or a remote protocol, exercise that mechanism
+in an authorized isolated environment. Check that the intended condition
+occurred. For example, two successful writes say little about contention
+if the writers ran one after the other.
 
-Keep incidental I/O and nondeterminism out of a logic model. When concurrency,
-persistence, serialization, or a remote protocol is the deciding property,
-exercise that mechanism in an authorized isolated environment rather than
-simulating away its failure mode.
+If the conclusion depends on components working together, pass actual
+output from one to the next. Check shared state, ordering or competition
+for resources when these could change the result. One observed sequence
+cannot rule out other outcomes.
 
-Use actual produced output across a boundary when translation matters. Demonstrating
-one possible outcome does not prove another outcome cannot occur.
+## Visual layout and interaction
 
-## Visual layout or interaction
+Use representative data density, surrounding layout and screen sizes.
+Use project components when their behavior matters. Make simulated effects
+clear. For comparisons, hold the task and data constant while varying
+the design choice.
 
-Reproduce enough surrounding layout, representative data density, and relevant
-screen size for the decision. Use repository components when their behavior affects
-the result; otherwise a standalone artifact can be sufficient. Make simulated
-behavior clear and stub effects unrelated to the question.
+Inspect the rendered result. A screenshot can show layout. For keyboard
+navigation, focus changes or task completion, drive the interaction and
+observe the result. Ask for human judgment when preference is the question.
 
-When comparing credible designs, hold purpose, data, and constraints constant and
-vary the property under decision. No fixed variant count or switching mechanism is
-required.
+## Performance and other variable measurements
 
-Inspect the rendered surface and drive the interactions that matter. A screenshot
-can establish layout, not keyboard behavior, focus movement, or task completion.
-Technical operation does not establish user preference; requested human judgment
-remains a separate input.
+Name the workload, environment, metric, unit and decision criterion. Leave
+unsettled thresholds open. Verify that each candidate completes equivalent
+useful work and produces valid output. For example, stopping the timer when
+an export job is accepted measures submission latency. To measure the whole
+export, time it through completion and verify the exported records.
 
-## Performance or other variable measurements
-
-Name the metric and unit, workload, decision criterion, and environment factors
-that could change the conclusion. For comparisons, identify the baseline or
-alternatives and ensure they perform equivalent useful work with valid outputs.
-
-Collect enough observations to expose variation that could reverse the decision.
-Account for warmup, cache state, ordering, and background load when material.
-Report the distribution or range relevant to the claim rather than only the best
-run. Treat differences inside observed noise as inconclusive or narrow the claim.
-
-Keep measurements tied to their workload and environment. A local benchmark does
-not certify a production SLO, and a changed workload or success rule requires new
-evidence. Do not invent a threshold when the unresolved decision is how much cost,
-latency, or quality loss the product can accept.
+When failures, retries, noise, proxy workloads, repeated selection or
+benchmark changes could affect the conclusion, use the relevant sections of
+[Measurement integrity](../../hillclimb/references/measurement-integrity.md).
+Reading that reference does not start an optimization loop. Limit the
+claim to the conditions tested.

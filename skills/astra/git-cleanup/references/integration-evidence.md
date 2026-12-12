@@ -1,45 +1,28 @@
 # Integration evidence
 
-Read when ancestry is inconclusive after squash, rebase, or cherry-pick, or when
-distinct branch work needs a disposition. Choose enough evidence to distinguish
-integrated content from work that would otherwise be lost.
+## What reached the destination?
 
-## Match the work to the destination
+Compare the assessed source tip, relevant common base and target revision.
+For a merged PR, confirm the source and destination repositories, base,
+accepted head and resulting commit. Check that the result reached the
+intended target. Assess later source commits separately.
 
-Identify the source tip, relevant common base, and destination revision. When a
-PR supplies integration evidence, confirm its repository, base, reviewed head,
-merge state, and resulting commit. A merged PR does not cover commits added to
-its source branch afterward. Compare the current candidate with what was actually
-accepted, not only its branch name.
+- **Squash.** Compare the combined change with the squash result. Several
+  commits can become one, so individual patch matches can miss the integration.
+- **Rebase or cherry-pick.** Compare patches and affected paths. Account for
+  conflict resolutions, edits and omissions.
+- **Matching trees.** Equal trees establish identical tracked content at those
+  revisions. They say nothing about preserved history or local files. If the
+  destination also changed independently, explain the remaining differences
+  before concluding that the candidate has no unique work.
 
-Use ancestry as a useful first check. Rewritten history may require patch
-equivalence, comparisons of the relevant trees or paths, and inspection of the
-combined result. A squash can combine several source commits into one patch;
-per-commit patch matching alone can miss that integration.
+## What still matters?
 
-Exact tree equality establishes matching file content at those revisions, but
-is not required when the destination also contains unrelated work. Explain the
-remaining differences and whether they contain unique work. Conversely, a familiar
-commit message or a small diff does not establish equivalence. Preserve explicit
-requirements to retain commit history or experimental alternatives even when
-their final content matches elsewhere.
+Separate historical integration from current intent. A deliberate revert
+or replacement can explain why accepted behavior is absent today. Identify
+the decision that superseded it before proposing to restore anything.
 
-Distinguish historical integration from current behavior. A later intentional
-revert or replacement can make an old branch's content absent from the current
-target without making it a missing feature to restore. Follow the accepted current
-direction and preserve evidence needed to explain a superseded candidate.
-
-## Resolve unique or uncertain work
-
-For distinct changes, assess their purpose, current applicability, dependencies,
-and verification against the user's requested scope. Retain useful portions through
-the appropriate integration method when authorized; verify their behavior on the
-current target. Existing tests on the old branch do not prove the composed result.
-
-If intent or equivalence cannot be established, retain the candidate and identify
-the specific missing evidence or decision. Continue with independent candidates
-whose disposition is supported. Do not turn a general cleanup request into
-permission to discard unexplained differences.
-
-Carry the exact assessed source and destination identities into integration or
-deletion. A moving ref invalidates conclusions about its new work until reassessed.
+For mixed work, separate what landed, what became obsolete and what still
+adds value. Identify dependencies and any useful experiments or findings
+outside the production diff. When integrating, check those changes together
+on the current target. Passing tests on the old branch cover only that version.

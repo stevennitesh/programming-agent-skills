@@ -63,13 +63,13 @@ whether the workaround still helps before applying it more broadly.
 | Reusable tooling for agents to exercise and verify real product interfaces | [Verification harness](../../skills/astra/verification-harness/SKILL.md), only when explicitly requested |
 | Tracker assessment/reconciliation, delivery decomposition, and authorized publication | [Ticketing](../../skills/astra/ticketing/SKILL.md), only when explicitly requested |
 | Controlled delegation, limited support, and quiet waiting during implementation | [Controlled delegation](../../skills/astra/controlled-delegation/SKILL.md), only when requested |
-| Native Ultra delegation and its pre-PR review sequence | [Ultra model routing](../../skills/astra/ultra-model-routing/SKILL.md), only when requested |
+| Native Ultra delegation and review before opening an authorized PR | [Ultra model routing](../../skills/astra/ultra-model-routing/SKILL.md), only when requested |
 | Shared child-model and effort routing for both execution workflows | [Shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md) |
 | Custody, readiness, and integration across active checkouts | [Parallel implement](../../skills/astra/parallel-implement/SKILL.md), only when requested |
-| Candidate correctness and maintainability assessment | [Change review](../../skills/astra/change-review/SKILL.md); the lead chooses direct, independent, or scoped high-assurance review |
+| Assess a selected change, supplied findings or proposed repairs | [Change review](../../skills/astra/change-review/SKILL.md) covers direct, independent and multiple-reviewer assessment |
 | PR creation, status, requested CI and hosted-review follow-through, authorized merge, and coordination of requested after-merge work | [PR delivery](../../skills/astra/pr-delivery/SKILL.md), selected for requested PR delivery rather than review-only assessment |
-| Adopting unfinished work from another PR, branch, or conversation, including custody reconciliation and contributor credit | [Takeover](../../skills/astra/takeover/SKILL.md), only when explicitly requested |
-| Test retirement, consolidation, organization, and execution efficiency | [Test cleanup](../../skills/astra/test-cleanup/SKILL.md), only when explicitly requested; routine verification and feature test authoring stay with their work |
+| Taking responsibility for another person's or agent's unfinished work, including write ownership and contributor credit | [Takeover](../../skills/astra/takeover/SKILL.md), only when explicitly requested |
+| Auditing or simplifying a test suite, including its organization and execution cost | [Test cleanup](../../skills/astra/test-cleanup/SKILL.md), only when explicitly requested |
 | Visual codebase mapping and baseline improvement discovery, hard bugs, or measured optimization | [Audit codebase](../../skills/astra/audit-codebase/SKILL.md), [diagnosing bugs](../../skills/astra/diagnosing-bugs/SKILL.md), and [hillclimb](../../skills/astra/hillclimb/SKILL.md) |
 | Evidence gathering and guided procedures | [Research](../../skills/astra/research/SKILL.md) and [wizard](../../skills/astra/wizard/SKILL.md) |
 | Active Git conflicts | [Resolving merge conflicts](../../skills/astra/resolving-merge-conflicts/SKILL.md) |
@@ -84,17 +84,21 @@ ownership, simplification and integration choices, including caller migration
 and retirement. When selected, controlled-delegation carries those obligations
 through assignment and final review without adding a separate cleanup phase.
 
-Research interprets existing evidence. Prototype obtains a new observation
-to resolve a specific uncertainty. Diagnosis establishes the cause of a failure.
-Hillclimb iterates on measured improvements and confirms the result. Each owns
-its specialized methods and can be used independently.
+Research interprets existing evidence, including descriptive queries and
+calculations on retained data. Prototype runs a focused experiment or demo
+to resolve a specific uncertainty. Diagnosis establishes the cause of a
+failure. Hillclimb iterates on measured improvements and confirms the result.
+Research and prototype can consult [measurement integrity](../../skills/astra/hillclimb/references/measurement-integrity.md)
+within their own scope.
 
 ### Codebase audits and the atlas
 
 Audit-codebase uses chat for a bounded question and the HTML atlas for mapping,
 guided exploration, and systematic coverage over time. Guided exploration hands
-back once the user can choose the next scope. Already-selected or delegated work
-continues with coverage limits visible. The maintenance reference owns report
+back once the user can choose the next scope. A whole-repository request selects
+every mapped subsystem. Review exclusions and distinguish fresh but partial
+audits from complete coverage. For material gaps, explain who deferred the
+remaining check, why and when to revisit it. The maintenance reference owns report
 checking and preview. Coverage and source freshness support selection;
 investigation, design choices, simplification, and measured optimization remain
 matters of agent judgment.
@@ -128,23 +132,27 @@ handoff and teardown condition. Failure attribution follows evidence, including
 unresolved causes. Routine test execution needs no tooling workflow.
 
 Wizard handles authorized setup and leaves the private action, input and
-session output with the human. Its entry point covers private launch and
-continuation. Its inputs and effects reference covers confirmation and what
-can safely be handed back. Check the actual prerequisite when feasible before
-resuming authorized work. Wizard, verification-harness and test-cleanup each
-require an explicit request because they produce different results.
+session output with the human. Its entry point distinguishes preparing a
+procedure, launching a private session and verifying a prerequisite to resume
+work. The conditional reference covers custom input, secret storage,
+consequential effects, recovery and status reporting. Wizard,
+verification-harness and test-cleanup each require an explicit request because
+they produce different results.
 
 ### Tickets and project guidance
 
-Ticketing owns tracker assessment/reconciliation and decomposition/publication as
-independent explicit modes. Its [Work-item brief](../../skills/astra/ticketing/references/work-item-brief.md)
+Ticketing supports four independently requested outcomes. Assessment is
+read-only. Reconciliation corrects existing items. Decomposition turns clear
+requirements into drafts without requiring prior triage or a specification.
+Publication applies authorized tracker changes. The
+[Work-item brief](../../skills/astra/ticketing/references/work-item-brief.md)
 and [Tracker publication and repair](../../skills/astra/ticketing/references/tracker-publication.md)
-also serve callers without selecting the workflow or granting extra authority.
-Assessment or cleanup does not create new work. A clear idea needs no prior
-triage, spec, or interview before requested decomposition. Shaping owns meaning,
-codebase-design owns technical choices, and execution owns scheduling, custody,
-and parent closeout. Readiness requires available predecessor results and resolved
-gates. Repository tracker conventions and active-revision branches remain binding.
+can be reused without granting additional authority.
+
+Shaping owns meaning, codebase-design owns technical choices and execution
+owns scheduling, custody and parent closeout. Readiness requires available
+predecessor results and resolved prerequisites. Follow project tracker rules
+and coordinate revisions with the owner of active work.
 
 Repo-bootstrap owns initial guidance and requested setup migrations; context-hygiene
 owns ongoing context maintenance. Both use one
@@ -158,51 +166,54 @@ workflow, and an audit does not cancel separately authorized fixes.
 
 ### Delegation, worktrees and branch cleanup
 
-When combined, controlled-delegation retains assignments and model routing
-while parallel-implement owns concurrency, custody and integration.
+When explicitly combined, controlled-delegation retains the agreed staffing,
+assignments, model routing, budget and final review. Parallel-implement owns
+scheduling, checkout access, integration and recovery within those constraints.
 Parallel implementation can start new worktrees or coordinate existing checkouts
 while their changes are still in flight. New checkouts come from the verified
 integration base with usable runtime and data access. The coordinator preserves
 each existing checkout's custody and lifecycle, and verifies the combined result.
 
-Git-cleanup owns branch and worktree disposition, including requested integration
-of worthwhile retained work. It preserves active ownership, uses evidence suited
-to rewritten history, and verifies authorized cleanup through the actual lifecycle
-owner. Parallel-implement still owns its lanes, and resolving-merge-conflicts owns
-active conflict resolution. Routine commits and pushes need no cleanup workflow.
-Candidate review remains conditional on need; retained-work assessment and proof
-of the combined result still precede source retirement. Lane-specific cleanup
-guarantees remain with their execution owner.
+Git-cleanup assesses existing branches and worktrees. It protects unique work
+and active dependencies even after a merge. When asked to integrate useful
+changes, it verifies the combined result before retiring the source.
+Parallel-implement owns its lanes through cleanup. Other managed checkouts
+stay with their lifecycle owner. Routine commits and pushes need no cleanup
+workflow.
+
+When Git stops on a conflict, the integration owner retains write control.
+Resolving-merge-conflicts guides inspection, reconciliation and any authorized
+continuation. It preserves unrelated work and the requested staging and
+commit behavior. The caller decides whether to start an integration or
+publish the result.
 
 ### PR delivery, review and takeover
 
-PR-delivery owns requested PR creation or updates through the requested endpoint
-of a status report, publication, merge readiness or authorized merge. It reuses
-change-review for technical feedback assessment and keeps CI, hosted-review
-completion, unresolved findings, and candidate freshness distinct. Monitoring
-does not authorize merging. PR-delivery also owns GitHub feedback retrieval,
-posting, thread resolution, and verified remote state; change-review owns the
-technical assessment used by those actions. The workflow uses existing tools
-rather than adding a watcher or prescribing review delegation. Editorial review
-and package checks do not establish reliable delivery behavior.
+[PR delivery](../../skills/astra/pr-delivery/SKILL.md) defines where each request
+ends. Status and monitoring alone authorize observation. Publication, repairs,
+review replies, thread resolution and merging depend on the requested scope.
+PR delivery owns remote state and GitHub discussion. Change-review assesses
+the technical claims. Takeover handles adoption of inherited work and
+contributor credit.
 
-The review/delivery group retains four decision owners: candidate assessment,
-remote PR state, active Git-operation resolution, and adoption of inherited work.
-PR-delivery's root owns common verification, candidate freshness, merge gates,
-and remote readback. Its endpoint reference adds human-merge preparation and
-automation-state safeguards; monitoring adds waiting and resource lifecycle.
-Git-specific side roles and recovery remain in conflict resolution's operation
-reference. Takeover adds custody, independent assessment of inherited claims,
-and contributor credit, with candidate review conditional on need. These routes
-do not create a required review/integration/delivery sequence.
+PR delivery distinguishes the reviewed head, queued integration, merged
+revision and requested destinations. It checks for automatic merging before
+an action could violate an instruction to leave the PR open. Conditional
+references cover human handoff, post-merge work, monitoring, discussion and
+refreshing an older PR. The workflow uses existing tools. Package checks
+alone cannot establish delivery reliability.
 
-Change-review keeps finding admission, priority, and gate semantics in one
-standalone standard, shared by fresh review and feedback assessment. Independent
-and multiple-reviewer contracts share one reference; impact and repair procedures
-remain conditional. Compatibility-sensitive review retains its distinguishing
-regression requirement. Pending risk acceptance is an owner decision, and missing
-required proof leaves the review incomplete. Output requirements describe the
-needed evidence without imposing a report template.
+Change-review uses one [finding standard](../../skills/astra/change-review/references/finding-standards.md)
+for fresh review, supplied feedback, priority and formal gates. Check evidence
+that could disprove a finding and judge the proposed remedy separately.
+Track each finding through repairs to the version actually verified.
+Missing required evidence leaves coverage incomplete. Only the responsible
+owner can accept a remaining risk.
+
+Independent and multiple-reviewer assessments share one reference. The calling
+workflow owns delegation and model selection. Impact analysis and repair
+procedures remain conditional. Changes to accepted stored inputs still require
+a regression case using the previous input where support continues.
 
 Selected ideas from [Tstack at revision 7de017b](https://github.com/t3dotgg/tstack/tree/7de017b3fc9d50c03cf3ecb98fb71e0ca65a78bd)
 are adopted at existing decision owners. PR-delivery owns conditional stale-PR
@@ -215,15 +226,15 @@ adding council, model-specific review, comment-formatting, or end-to-end umbrell
 skills. The pack adds no PR watcher, fixed bot gates, numerical acceptance scores,
 or blanket permission overrides.
 
-Takeover is a separate explicit-only workflow because receiving responsibility
-for another actor's unfinished work crosses intent, candidate, custody, and
-contributor-credit boundaries. It reconstructs the actual state and continues to
-the requested endpoint using existing execution and delivery owners. Writing a
-handoff remains with writing-for-agents; replacement within a current delegated
-assignment remains with that workflow's recovery. A takeover does not require a
-replacement PR, authorize closing the source, or select model allocation or
-parallel implementation. The adopted contracts have source and package validation;
-that does not establish improved agent effectiveness.
+Takeover requires an explicit request to finish someone else's work. It
+reconciles the user's latest decisions with the named source, pending
+operations and write ownership. It preserves contributor credit through
+replacement or squash and applies PR delivery safeguards before changing a PR.
+Closing the original PR requires authorization.
+
+Writing-for-agents owns handoff preparation. Replacing a worker within an
+assignment stays with that workflow's recovery. Takeover alone requires
+neither delegation nor a replacement PR.
 
 ### Portfolio presentation
 
@@ -239,25 +250,20 @@ outside its scope. Git-cleanup and portfolio-presentation require explicit reque
 
 ### Test cleanup
 
-Test-cleanup owns explicitly requested removal of low-value tests, consolidation,
-organization, and reduced execution cost. Its central decision is which plausible
-regression a test catches in supported behavior. Agents choose what to keep,
-rewrite, consolidate, reorganize, or remove, with evidence for retirement and
-preserved distinct failure cases. A cleanup request permits local test edits;
-read-only audits finish with findings. Reviewing tests added or modified during
-ordinary work stays with that task. Suggest broader cleanup when useful and
-wait for a request to invoke it. Validation and replacement regression
-tests are part of cleanup when needed. The skill does not require a full audit
-for ordinary coding, drop support, change production behavior, or require an audit
-ledger, new framework, mutation campaign, or full-suite rerun after every edit.
-Shared fixture impact and unresolved questions determine broader validation.
-The method is instruction-only because semantic test value is the decision;
-existing repository tools own collection and execution.
-A conditional bulk-pruning reference adds a shared rubric, review of proposed
-deletions, exact syntax-aware batches, affected configuration cleanup, and
-comparable measurements for requested broad purges. Independent review is an
-option when delegation is authorized; agreement does not replace evidence for
-retiring a requirement. Category labels and deletion targets do not decide value.
+[Test cleanup](../../skills/astra/test-cleanup/SKILL.md) owns explicit requests
+to audit or simplify a suite. Audits end with findings. Cleanup authorizes
+local test edits, replacement coverage and verification within scope. Product
+behavior and support commitments stay with their owners. Routine test runs,
+feature coverage and review of tests changed during implementation stay with
+that work.
+
+Judge a proposed removal by the regression the test catches and the protection
+that will actually run after all changes. Repository tools own collection and
+execution. The skill supplies the judgment those tools cannot make.
+[Bulk test pruning](../../skills/astra/test-cleanup/references/bulk-pruning.md)
+covers broad candidate audits, suite-wide purges and large deletion batches.
+It keeps progress resumable without a permanent ledger. Independent review
+is optional when authorized.
 
 ### Instructions, handoffs and context maintenance
 
@@ -285,13 +291,16 @@ from pending memory updates. Selection does not initiate unrelated context sweep
 
 ### Shaping, decisions and planning
 
-Shape-work develops and challenges ideas through an adaptive interview and delivers
-a specification when requested. Domain and ADR capture can run directly for
-settled decisions. Shaping reconciles the current documents affected by those
-decisions; context-hygiene owns general context maintenance. Product priorities,
-stages, and dependencies can belong in a spec, while implementation planning stays
-with the execution lead. Controlled delegation organizes delivery when selected;
-ordinary planning needs no additional skill phase.
+Shape-work helps explore an idea, define behavior or record a decision.
+Reuse settled choices. Ask about gaps that materially change the outcome
+or its verification. A requested spec should let an implementer work without
+guessing product policy. A settled decision can go directly into an ADR.
+
+Before changing requirements that current work or evidence depends on,
+coordinate with the execution owner. Shaping reconciles affected records.
+Context-hygiene owns general context maintenance. Product priorities,
+stages and dependencies can belong in a spec. The execution lead owns
+implementation planning, using controlled delegation when selected.
 
 A feature can be shaped and implemented without tickets. Tickets become useful
 when delivery needs tracked units; they do not authorize concurrent writers.
@@ -317,14 +326,17 @@ unresolved design question merits separate scrutiny.
 
 Both load [Shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md)
 and [Native spawning](../../skills/astra/controlled-delegation/references/native-spawning.md).
-These references own routing and host mechanics without selecting an execution
-arrangement. Controlled assignments own their briefs, support slot, and checkpoints;
-explicit parallel implementation owns its lanes, dispatch, integration, and recovery.
-Parallel recovery reads shared routing directly, without importing controlled team
-limits. Change-review owns technical assessment and finding disposition; risk
-acceptance remains with its authorized owner. PR-delivery owns remote publication
-and requested follow-through. Shaping, design, ticketing, and takeover
-remain conditional responsibilities, not a required delegation pipeline.
+These references own routing and host mechanics. In controlled delegation
+the lead coordinates one primary worker, one optional helper and any useful
+checkpoints. The lead accepts the full change against the pre-dispatch state.
+The responsible owner retains authority to revise the goal or accept risk.
+Use [Active delivery revisions](../../skills/astra/shape-work/references/active-delivery-revisions.md)
+when a correction changes work already underway.
+
+Using shared model routing alone imposes no team limits on parallel work.
+Change-review assesses the candidate and findings. PR-delivery
+owns remote publication and requested follow-through. Shaping, design,
+ticketing and takeover remain conditional.
 
 The earlier Astra/Luna allocation and fixed cost assumption are superseded. Source
 instructions do not enforce runtime budgets or publication gates, and package
@@ -342,18 +354,16 @@ Keep those mechanics with the integration.
 can install it alone. The validator checks both sources and rejects shared
 skill names because they would occupy the same installation directory.
 
-Repo bootstrap owns initial guidance and requested setup migrations: accurate repository
-guidance, preserved deliberate decisions, reconciled obsolete routes, and a
-coherent reading path. The agent chooses the investigation, files, organization,
-and a representative first action to verify when practical. Pack adoption also
-checks relevant skill availability in the intended host. Conditional references
-supply migration and optional setup conventions. Domain and tracker templates
-are starting material when useful.
-No generic engineering contract, document tree, or template parity is required.
-Tracker setup requires requested or established tracking, and parallel
-prerequisites do not start workers.
-Adopted guidance belongs to the repository. Policy choices need user input only
-when consequential meaning remains unresolved.
+For initial setup or a requested migration, a fresh agent should be able to
+start a representative task from the intended entry point. Repo bootstrap
+preserves local decisions, routes readers to their owners and checks a safe
+first action when practical and authorized. Pack adoption also checks whether
+the intended host can discover the relevant skills.
+
+Adopted guidance belongs to the repository. No standard document tree,
+engineering contract or template parity is required. Tracker templates are
+optional starting points for requested or established tracking. Preparing
+parallel work does not authorize dispatch.
 
 Follow [installation and recovery](../../INSTALLATION.md) for managed-copy ownership
 and updates. Editing source does not install it. Global preferences and external

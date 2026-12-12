@@ -1,60 +1,57 @@
 # Acceptance meaning
 
-Read the part whose omission could change the requested behavior. These questions
-preserve a contract; they do not prescribe a test framework or exhaustive matrix.
+Use the relevant sections when two apparently valid implementations could
+produce materially different outcomes. Specify the observable distinction
+and leave the method open unless the project requires one.
 
-## Results cross a boundary
+## A result passes between stages
 
-When one stage feeds another, identify what produces the result, what normally
-consumes it, where its contract is checked, and what meaning must survive the
-handoff. Include materially
-different successful and rejected outcomes. Preserve value or null, issues,
-availability, provenance, and identity when the source makes them meaningful.
-Do not replace a distinguishing field or state with a vague category.
+Identify the producer, the ordinary consumer and where the result is checked.
+State what must survive the handoff, including identity, availability, source
+and any issues attached to a particular result.
 
-For independent items, settle whether failure rejects one item or the entire
-request, and where each issue belongs. Bind companion metadata to the result it
-describes. Use a mixed case when interactions between valid and invalid inputs
-could otherwise remain ambiguous.
+For example, if an export must preserve unavailable prices, pass a missing
+price and a genuine zero through the same export and read the result. The
+reader must still distinguish them.
 
-## State and representation carry meaning
+For partial failures, decide what is accepted, what is rejected and where
+the user sees each error. A mixed example can reveal whether one invalid row
+rejects only that row or the whole file.
 
-Derive operational guarantees from the requested workflow and actual consumers.
-Reproducibility, provenance, persistence, and reuse do not by themselves require
-crash-safe publication, isolation, future compatibility, or exhaustive runtime
-metadata. Preserve the scientific and source meaning needed for the result;
-add operational capabilities only when the supported workflow requires them.
+## Stored state affects behavior
 
-Identify authoritative data and writers, what persists, and how ordinary readers
-use it. Preserve source-defined identity, units, calendar-date versus instant
-meaning, derivation, and schema compatibility across materially different states.
-If accepted inputs or rules conflict, state precedence and the observable result.
-Name changes that advance a governing version when version semantics matter.
+Identify the authoritative data, who writes it and how readers use it.
+Preserve relevant units, derivation, provenance, identity and version rules.
+Distinguish calendar dates from instants. If inputs conflict, define which
+wins and the expected result. Say what changes advance a governing version
+when readers depend on it.
 
-Include compatibility, migration, cutover, rollback, or removal obligations only
-when real consumers or persisted state require them. For a visual or placement
-rule, state the relevant context and observable relation, not a guessed mechanism.
+Derive compatibility, migration, rollback and retirement needs from real
+callers and saved data. A request for reproducible results alone does not
+imply crash recovery, isolation or indefinite compatibility. Keep optional
+hardening separate from requirements.
 
-## Completion and evidence differ
+## Success depends on a measurement or stopping rule
 
-For measured requirements such as speed, accuracy, cost, or capacity, establish
-the relevant workload, metric, threshold or comparison baseline, and operating
-conditions. For numerical claims, include material tolerance and data assumptions.
-Keep unknown targets explicit and resolve decision-bearing gaps with their owner;
-do not invent numbers or treat an unmeasured aspiration as proved acceptance.
+For speed, cost, accuracy or capacity, identify the workload or population,
+metric, threshold or baseline and operating conditions. Include relevant
+numerical tolerances and data assumptions. Flag unknown targets instead of
+inventing them.
 
-For empirical evaluation, state the claim and the population or conditions it
-concerns. Check whether selection and evaluation support that claim; explain
-consequential differences. Distinguish evidence used for exploration, selection,
-and final evaluation, including prior exposure that limits the claim.
+Check whether the evaluation supports the intended claim. Distinguish data
+used to explore or select an approach from independent evaluation data.
+Disclose prior exposure or selection effects that limit the conclusion.
 
-For retries, escalation, or multiple stopping conditions, distinguish success
-from exhaustion, cancellation, and unresolved work. Include the case where two
-criteria disagree if their precedence changes the result.
+For retries or multiple stopping rules, distinguish success, exhaustion,
+cancellation and unfinished work. If two rules can disagree, give a case
+that shows which takes precedence.
 
-Acceptance should name the cheapest evidence capable of establishing the claim.
-A deterministic fixture may prove a rule while leaving a live integration,
-representative performance, or production-shaped claim unproved. Preserve the
-accepted evidence requirement and any safe-input condition; if it cannot be met,
-record that gap rather than silently weakening acceptance. A prior prototype
-supports only the question and conditions it actually exercised.
+## Match the evidence to the claim
+
+Choose the least costly observation that establishes the agreed result.
+A fixture can demonstrate a rule while leaving a live integration unverified.
+A prototype supports only the conditions it exercised. For visual requirements,
+describe what should appear where and under what conditions.
+
+Preserve required evidence and safe input constraints. If the check is blocked,
+name the gap and keep the original acceptance criteria.

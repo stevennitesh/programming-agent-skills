@@ -1,116 +1,77 @@
 ---
 name: verification-harness
-description: Create or improve reusable repository tooling for agents to exercise and verify real product interfaces. Exclude routine test execution and human-private procedures.
+description: Build or improve reusable tools and instructions for agents to launch, exercise and verify product interfaces. Use for repeatable UI, CLI, API or MCP verification. Exclude routine test execution, one-off experiments and human-only setup.
 ---
 
 # Verification harness
 
-Create or improve reusable repository tools that let agents launch, drive, and
-verify real product interfaces without repeated fragile setup or rediscovery.
-Deliver usable tooling and instructions, demonstrated against the intended product.
-Use this workflow when requested; ordinary test execution needs no tooling phase.
-For a bounded feasibility experiment use [prototype](../prototype/SKILL.md);
-private or human-only prerequisites belong to [wizard](../wizard/SKILL.md) when
-requested.
+When explicitly requested, give a fresh agent a repeatable way to exercise
+the requested interfaces and tell whether the product behaved correctly.
+Use [prototype](../prototype/SKILL.md) for a feasibility question and
+[wizard](../wizard/SKILL.md) for requested help with a private human step.
 
-## Find the useful tooling improvement
+## Make the route repeatable
 
-Find the repository's supported verification route. If a documented route exists,
-try the smallest safe case with its stated prerequisites. Use the observed
-friction to improve the existing owner before adding tooling. A corrected recipe,
-configuration change, or small script may suffice. Build a framework only when
-needed for the requested capability.
+Before acting, confirm the intended build, instance, configuration and
+account. Use authorized development or test identities. Never use private
+credentials just to validate tooling. Check what a test or dry run can
+actually change. Isolate mutable state and outputs. Check ownership before
+replacing fixtures or removing resources.
 
-A quick check can support iteration when it exercises the relevant logic. When
-acceptance depends on a UI, command, API, or agent/MCP interface, use its supported
-consumer entry point and observe the settled outcome. Include arguments,
-configuration, discovery, or schemas when they matter. One focused run can serve
-both purposes. Identify material behavior or integrations a substitute bypasses.
+If the repository has a supported route, try the smallest safe case with
+its stated prerequisites. Fix the obstacle in the existing tool, configuration
+or instructions. Add tooling only for capabilities still missing.
 
-Read [Feature map](references/feature-map.md) when several capabilities need a
-maintained verification index or the user requests one. A map is optional and
-does not establish that its recipes were exercised.
+Document the shortest usable recipe alongside existing verification instructions.
+Include prerequisites, inputs, how to run it, expected observations and who
+owns cleanup. Use a [feature map](references/feature-map.md) when requested
+or when multiple routes need a maintained index.
 
-## Build for repeatable use
+## Demonstrate the documented route
 
-Put the shortest usable recipe where the repository documents how to verify the
-product. Make the entry point, inputs, prerequisites, expected observations, and
-resource ownership clear to a fresh agent. Preserve these properties without
-requiring separate commands or a fixed sequence:
+Exercise the supported interface against the intended product. Include
+argument handling, tool discovery or schemas when they affect the user.
+Check the action, the settled result and material side effects. For a
+transition, establish the starting state and confirm the action changed it
+as required. Identify any behavior or integrations a substitute bypasses.
 
-- **Target and readiness:** identify the intended source/build, configuration,
-  instance, and account before driving it; launch or attach as appropriate and
-  recheck identity when the candidate/target changes. A separate doctor command
-  is optional. For browser proof, establish approved-browser access to the actual
-  preview URL before dependent checks. A listening server or generated HTML does
-  not prove access; use only permitted routes and retain unsupported proof gaps.
-- **Drive and observe:** use stable supported controls; capture the action,
-  decisive result, and material effects. A screenshot, successful response, exit
-  code, accepted asynchronous request, or initial cached rendering alone cannot
-  establish a required transition. Where acceptance requires it, change state
-  and verify the interface reaches the expected authoritative result.
-  When acceptance requires full coverage, account for each requested view, control,
-  and export with its own observed result or blocker. After changing a view,
-  verify the selected state and settled content. For an export, distinguish the
-  trigger, the download event or path, and the artifact opened by its intended
-  consumer. Verify the last state required by acceptance. For viewer-specific
-  interactions, exercise the relevant input mode and viewer restrictions on the
-  final artifact. If a substitute is used, state which of those conditions it
-  reproduced.
-- **Result and recovery:** keep default output compact. Show the target, what ran,
-  and the decisive observation or blocker. Point to logs or artifacts when they
-  help with follow-up. For consequential asynchronous actions, retain the
-  operation ID or equivalent lookup handle when available. After a timeout or
-  other ambiguous result, read back actual state before retrying.
-- **Isolation and cleanup:** isolate mutable fixtures, configuration, and outputs
-  within authorized resources. Set state paths before imports that cache them;
-  resolve destructive fixture targets and verify ownership before setup/cleanup.
-  Keep scratch outside test, formatter, and build discovery unless intentional.
-  On Windows with unusable default temp storage, set process-local `TEMP` and
-  `TMP` to fresh writable ignored scratch before launching affected tools;
-  pytest's `--basetemp` does not redirect every tempfile user or child process.
-  Filesystem capability denials, such as hardlinks, need separate diagnosis.
-  Remove only owned resources; never kill by broad process name or delete shared
-  state for a clean run. Preserve required evidence.
+Use [verification methods](references/verification-methods.md) for browser
+previews and exports, asynchronous work, wrappers, shared fixtures or
+Windows temporary storage.
 
-Use authorized development/test identities. Do not use real private credentials
-merely to validate tooling or expose secrets in evidence. Inspect consequential
-mechanisms: a `dry-run` or `test` name alone does not establish harmlessness.
-Repair ordinary setup, launch, driver, assertion, and cleanup failures within
-scope without renewed permission. Do not bypass product defects, weaken accepted
-expectations, or change the product behavior under test to make tooling pass.
+Confirm the intended check ran and its result reached the caller. For new
+or materially changed custom checks, show that the documented entry point
+rejects the relevant error. Use disposable data, a deliberately wrong
+expectation or equivalent existing evidence. Check target identity and
+outcome separately. A driver can reject the wrong build yet accept a wrong
+result on the right build.
 
-When human inspection is requested, retain a healthy preview and supporting
-resources. Hand off the actual URL, target identity, owned sessions/PIDs, recovery
-and shutdown routes, cleanup owner, and teardown condition. Ending an assistant
-turn alone does not request teardown.
+If an existing session, cached state or manual setup might explain success,
+repeat the relevant check from a fresh isolated state using only the documented
+prerequisites. Document any dependency you uncover or remove it and retest.
 
-## Demonstrate the capability
+## Handle failures and hand off
 
-Exercise the documented route against the intended product with relevant success,
-failure, or recovery cases. A representative run can establish a driver's
-capability for the exercised path. For added or materially changed custom target
-checks or outcome assertions, use a safe negative control or equivalent evidence
-that rejects the relevant wrong target/result. Wrong-target rejection alone does
-not establish outcome sensitivity. Use disposable fixtures or wrong expected
-markers, never real-state damage; reuse applicable prior check evidence.
+After an ambiguous result, check actual state and account for owned resources
+before retrying. Recheck readiness if the target changed or behaved unexpectedly.
+Repair ordinary tooling failures within scope. Distinguish missing prerequisites,
+product defects and unresolved causes. A failed launch could be a product
+crash. Preserve accepted expectations. Repair the product only when
+authorized and rerun affected checks. Use
+[diagnosing-bugs](../diagnosing-bugs/SKILL.md) for difficult investigations.
 
-Attribute failures from evidence: tooling defects, product violations, unavailable
-prerequisites, and unresolved causes are distinct. Failure to reach an interface
-may be a product startup crash. If product repair is authorized, fix it under that
-work and rerun affected verification; otherwise report it separately. Use
-[diagnosing-bugs](../diagnosing-bugs/SKILL.md) for difficult causal investigation;
-ordinary repairs need no handoff.
+Keep only the evidence needed. Protect secrets and private data in logs,
+screenshots, traces and request bodies. Clean up only resources you own,
+including after failed attempts. Verify their final state and confirm required
+evidence remains accessible. Unresolved cleanup prevents a claim of reliable
+unattended reuse.
 
-Account for owned resources after failed attempts and before retrying. Verify
-cleanup through actual resource state and preserve evidence. Distinguish intended
-human handoff from failed/unaccounted cleanup; unresolved cleanup prevents
-claiming reliable unattended reuse.
+For requested human inspection, keep the preview and its dependencies healthy
+after handoff. Provide the URL, target, owned sessions or process IDs, recovery
+and shutdown instructions, cleanup owner and teardown condition.
 
-## Deliver usable tooling
-
-Finish with tooling a fresh agent can use, demonstrated coverage on the identified
-candidate/environment, and understood resource ownership. Return paths, usage,
-decisive observations, and material gaps or defects. Label blocked or unexercised
-capabilities unverified rather than operationally ready. Resume already-authorized
-calling work that is unblocked; tooling-only work does not start a product audit.
+Return a concise summary with paths, usage, target and environment, decisive
+observations and gaps. Limit claims to exercised routes. For full coverage,
+account for each requested view, control and export with a result or blocker.
+Resume any authorized work the tooling unblocks. A tooling request alone
+ends here.

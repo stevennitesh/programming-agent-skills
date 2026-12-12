@@ -1,63 +1,62 @@
 ---
 name: controlled-delegation
-description: Execute coding through controlled delegation with one primary worker and limited support. Exclude native Ultra orchestration and parallel implementation coordination.
+description: Delegate a coherent change to one primary worker with at most one active supporting agent. The lead waits, resolves consequential decisions and reviews the result. Exclude routine direct work, native Ultra orchestration and coordination across active checkouts.
 ---
 
 # Controlled delegation
 
-Use controlled delegation when one primary worker can own a coherent change
-end to end and the lead can wait between decisions and acceptance. Keep small
-tasks direct when a handoff adds more work than it saves. When the arrangement
-is open, [native Ultra delegation](../ultra-model-routing/SKILL.md) suits work
-that benefits from adaptive orchestration across independent threads. Preserve
-the user's selected lead and arrangement, and follow
-[Shared model routing](references/model-policy.md).
+Use only when requested. Keep the selected lead. A request for native Ultra
+orchestration belongs to [Ultra routing](../ultra-model-routing/SKILL.md).
+If explicitly combined with [parallel-implement](../parallel-implement/SKILL.md),
+that workflow owns scheduling, checkout access, concurrent writes, integration
+and recovery. Keep the agreed staffing, routing, budget and final review.
 
-## Give the worker one outcome
+## Before dispatch
 
-Give one brief with the accepted outcome, scope, constraints, relevant sources,
-candidate or base, write ownership, and required evidence. The worker chooses
-the local design, tools, sequence, and checks, and resolves in-scope failures and
-cleanup. The lead owns changes to the accepted outcome, consequential design
-choices that cross the assignment's boundaries, and final acceptance. Route
-unsettled product meaning to [shape-work](../shape-work/SKILL.md) and consequential
-ownership or interface choices to [codebase-design](../codebase-design/SKILL.md)
-when needed.
+- For a material budget, usage measurement or route comparison, use
+  [Telemetry](references/telemetry.md) to check limits and establish a baseline.
+- Establish the starting revision and relevant existing local changes. Keep
+  enough evidence to distinguish the full assignment from unrelated work.
+- Apply [Shared model routing](references/model-policy.md) and use
+  [Native spawning](references/native-spawning.md) for host controls.
+- Give the primary worker the outcome, scope, permissions, constraints,
+  starting state, sources, write ownership and evidence to return. Include
+  decisions the worker cannot retrieve. Allow at most one active helper.
+  Use [Worker assignment](references/worker-assignment.md) for support,
+  migrations, checkpoints or a transfer of write access.
 
-Default to one primary worker and at most one active supporting agent. If
-support is useful, the lead can authorize the worker to dispatch that slot in
-the brief. Use [Worker assignment](references/worker-assignment.md) for support,
-caller migrations, or a change of write custody. Use
-[Planned delivery](references/planned-delivery.md) when an interim decision or
-review can prevent meaningful rework.
+## While the worker owns the change
 
-When explicitly combined with [parallel-implement](../parallel-implement/SKILL.md),
-that workflow owns checkout scheduling, custody, concurrent writes, integration,
-and recovery. Agreed staffing and budget limits and controlled final review
-still apply.
+The worker chooses the implementation and checks, fixes in-scope failures
+and completes related cleanup. Use the host's event-driven wait for user
+steering, a decision, a blocker, an agreed checkpoint or the worker's return.
+Avoid polling the checkout.
 
-## Wait for a decision or a stable result
+The lead coordinates work, decides within scope and accepts the result.
+Use [codebase-design](../codebase-design/SKILL.md) for
+consequential design decisions and [shape-work](../shape-work/SKILL.md)
+for unsettled requirements. Only the responsible owner can change the goal.
+When a correction affects active work, follow [Active delivery revisions](../shape-work/references/active-delivery-revisions.md)
+to pause affected work, reconcile assignments and refresh affected proof.
 
-Use the host's event-driven wait while the worker owns implementation.
-Re-engage for user steering, a consequential decision, a blocker the worker
-cannot resolve within scope, a chosen checkpoint, or a reviewable return.
-Answer the decision and leave implementation with the worker when possible.
-Use [Recovery](references/recovery.md) when custody or safe continuation is
-uncertain.
+Answer questions and leave implementation with the worker when possible.
+For interrupted, blocked or uncertain assignments, use [Recovery](references/recovery.md).
 
-Default to one stable return. The worker reports candidate identity, decisive
-checks, and open issues or limits. The worker stops its writers and subprocesses
-and explicitly releases custody before the lead inspects the mutable checkout.
+## Accept the complete result
 
-Assess the stable result with [change-review](../change-review/SKILL.md).
-Use its impact guidance for shared validation, persisted-input acceptance, or
-compatibility. Shared-validation changes need regression coverage that
-distinguishes the changed behavior. Review directly when sufficient and use an
-independent reviewer when needed. Return corrections to a suitable worker with
-renewed custody and reuse evidence that still applies.
+Default to one stable return. The worker identifies the resulting revision
+or local changes, what the checks established and what remains uncertain.
+Before the lead inspects the mutable checkout, the worker stops its writers
+and subprocesses and explicitly releases it.
 
-Finish when the reviewed candidate satisfies the accepted outcome and required
-verification, required findings are resolved, and material risks have
-authorized dispositions. Continue authorized repairs and report remaining limits.
-Publication, merge, and deployment require their own authority. Read
-[Telemetry](references/telemetry.md) for requested measurement or a material budget.
+Use [change-review](../change-review/SKILL.md) on the full change since
+the starting state, including earlier commits and uncommitted edits.
+Review directly when sufficient. Use independent review when needed or
+required. For shared validation, require regression coverage that distinguishes
+the changed behavior. Return corrections to a suitable worker with renewed
+write ownership and reuse still-valid evidence.
+
+Accept once the result meets the requirements, checks pass, required fixes
+are verified and the responsible owner has addressed material risks.
+Continue authorized work and report remaining limits. Publication, merge
+and deployment each require authority.

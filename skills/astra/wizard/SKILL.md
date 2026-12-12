@@ -1,58 +1,62 @@
 ---
 name: wizard
-description: Guide a human through terminal steps requiring private input or human-only action, with a safe handoff back. Exclude ordinary agent-executable work.
+description: Guide a private sign-in, credential entry or other human-only prerequisite. Prepare a procedure for later use or verify readiness and resume authorized work. Exclude ordinary setup and agent-operated verification tooling.
 ---
 
 # Wizard
 
-Handle the authorized work around a private or human-only step. Keep secrets
-and private-session input and output with the human.
+Use only when explicitly requested. Keep secrets and private session input
+and output with the human. Match the stopping point to the request.
 
-## Prepare the step and its check
+- **Prepare for later use.** Deliver the checked instructions or script,
+  its exact run command and intended effects. Leave the live step to the human.
+- **Launch a private session.** Verify that the human can see and control the
+  session without agent observation, recording or polling. If you cannot
+  establish that, give the exact action to run privately.
+- **Unblock ongoing work.** Choose a safe check before handing off. Continue
+  independent work while the human acts.
 
-Identify the exact blocker, intended target, and the action that needs the
-human. Do the authorized setup and ordinary repairs yourself. Use safe
-observations to establish current state when they can spare the human a step
-and still satisfy the requested outcome.
+## Prepare the human step
 
-Choose the verification before handing off. Prefer an existing read-only
-status check or a minimal authorized operation through the actual consumer.
-Match the evidence to the blocker and intended account, project, or environment.
-Use [Non-secret completion handoff](references/inputs-and-effects.md#non-secret-completion-handoff)
-to decide what the check can safely expose to the agent.
+Identify the target and what only the human can do. Handle authorized setup
+and ordinary repairs yourself. Reuse a current result if it already establishes
+the requested outcome. Prefer an existing login or credential tool. Check the
+entry point and required permissions in the intended shell or app.
 
-## Hand off the human action
+Before credential entry, check the effective account, profile and destination
+using non-secret information. Resolve any unexpected endpoint override before
+the tool sends a credential.
 
-Reuse an established login, credential-entry tool, or other suitable procedure.
-Check the entry point in the intended shell or app and resolve relevant target
-and permission prerequisites through safe checks. Give the human the exact
-action, its target or effect, and what happens next. A familiar login can take
-one instruction. Include cancellation or retry guidance when it affects the
-outcome.
+Add a script when requested or when it helps with validation, persistence or
+recovery. For custom input capture, secret storage, consequential effects,
+recovery or custom status output, use the relevant sections of
+[Inputs, effects, and recovery](references/inputs-and-effects.md).
+Exercise authored procedures with dummy data on isolated targets, including
+material failure and cancellation paths. Repair defects in scope and report
+what you could not check.
 
-Add a script when it materially helps with validation, persistence, or recovery.
-For custom input capture, secret storage, consequential effects, or new status
-output, use the applicable branches of
-[Inputs, effects, and recovery](references/inputs-and-effects.md). Exercise
-authored entry points and material failure and cancellation paths with dummy
-values or isolated targets. Repair scoped defects and report any material check
-you could not exercise.
+Give the human the exact action, its target and effect, and what happens next.
+Include cancellation or retry guidance when it affects the outcome. Keep
+secrets out of launch arguments and environment overrides. Launch only when
+requested and stay within the authority granted for each effect.
 
-When launch is requested, verify that the host provides a human-visible session
-with private input and output. Keep secrets out of launch arguments and
-environment overrides. Keep the session outside agent observation, recording,
-and polling. If private launch cannot be verified, give the exact action for
-the human to run privately. Use the authority already granted for each effect.
+## Verify the prerequisite and resume
 
-## Verify and resume
+Prefer an existing read-only check for the intended account, project and
+environment. Trust an exit code only if it establishes the required outcome.
+Limit success and failure output to relevant non-secret facts before it reaches
+the agent. Never ask for secrets or inspect credential files, environment
+dumps or private transcripts to verify success.
 
-When the request is to author a procedure, deliver the checked instructions or
-script. In a broader task, continue independent work while the human acts.
-Use a safe completion signal to run the planned check when needed. A brief
-“done” suffices when you need the human to signal. Reuse a fresh result that
-already establishes the prerequisite.
+Storage, provider acceptance and application readiness establish different facts.
+For readiness, use the application's configured credential path in a minimal
+authorized check. If the task requires a new credential, rule out an existing
+session, cached credential, alternate profile or environment override that
+could explain success. A non-secret key identifier from the application may
+settle this. If the source remains uncertain, report the change as unverified.
 
-If the human alone can observe the outcome, ask for the specific non-secret
-fact that can establish the prerequisite. Keep human-reported completion and
-independent verification distinct. Resume the authorized dependent work once
-the evidence satisfies the blocker. Otherwise report the exact remaining gap.
+A brief “done” can signal when to run the check. If only the human can observe
+the result, ask for the specific non-secret fact needed and attribute it to
+them. Resume authorized work once the evidence satisfies the prerequisite.
+Otherwise identify the remaining gap. If interrupted, preserve the target,
+pending action and check in the existing task record when available.

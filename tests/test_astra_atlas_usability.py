@@ -57,6 +57,42 @@ def test_partial_coverage_and_cross_scope_work_remain_visible_on_subsystems(tmp_
     assert atlas.check_report(repo_root=tmp_path, report=report(tmp_path))["valid"]
 
 
+def test_overview_counts_only_current_assessments_and_keeps_gaps_separate(tmp_path: Path) -> None:
+    before = started(tmp_path)
+    assert len(before["subsystems"]) == 2
+
+    def check_progress(resolved: int, changed: int) -> None:
+        html = report(tmp_path).read_text(encoding="utf-8")
+        progress, = elements(html, "data-resolved")
+        assert (progress["data-resolved"], progress["data-total"]) == (str(resolved), "12")
+        assert sum(int(row["data-complete"]) + int(row["data-not-applicable"])
+                   for row in elements(html, "data-lens")) == resolved
+        assert len([card for card in elements(html, "data-entity", "subsystem")
+                    if card["data-freshness"] == "changed"]) == changed
+        assert len(elements(html, "data-entity", "gap")) == 1
+
+    check_progress(5, 0)
+    (tmp_path / "src/a.py").write_text("VALUE=2\n", encoding="utf-8")
+    atlas.refresh_report(repo_root=tmp_path, report=report(tmp_path))
+    check_progress(0, 1)
+
+
+def test_map_preserves_reciprocal_links_and_disconnected_subsystems(tmp_path: Path) -> None:
+    make_repo(tmp_path)
+    manifest = map_manifest(tmp_path)
+    alpha, beta = manifest["subsystems"]
+    beta["dependencies"] = [{"id": "alpha", "evidence": ["Callback via <handler>"]}]
+    manifest["subsystems"].append(dict(id="other", name="Unconnected", system_id="core",
+                                       purpose="Checks", owned_paths=[alpha["owned_paths"].pop()]))
+    publish(tmp_path, "render-report", manifest)
+    html = report(tmp_path).read_text(encoding="utf-8")
+    assert sorted(node["data-map-node"] for node in elements(html, "data-map-node")) == ["alpha", "beta", "other"]
+    edges = elements(html, "data-from")
+    assert {(edge["data-from"], edge["data-to"]) for edge in edges} == {("alpha", "beta"), ("beta", "alpha")}
+    assert "Callback via &lt;handler&gt;" in html and "<handler>" not in html
+    assert atlas.check_report(repo_root=tmp_path, report=report(tmp_path))["valid"]
+
+
 def test_compact_status_exposes_paginated_map_ids_without_audit_payloads(tmp_path: Path) -> None:
     mapped(tmp_path)
     result = atlas.status_report(repo_root=tmp_path, report=report(tmp_path), limit=1)
