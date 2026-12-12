@@ -210,10 +210,9 @@ def test_astra_frontmatter_uses_yaml_and_rejects_nonstring_identity(
     assert any("Skill description is missing" in item for item in failures)
 
 
-def test_current_required_docs_do_not_depend_on_retired_contracts(
-    tmp_path: Path,
-) -> None:
+def test_required_docs_include_active_guides_without_retired_files(tmp_path: Path) -> None:
     retired_contracts = {
+        "AGENTS_PORTABLE_FALLBACK.md",
         "docs/agents/engineering-contract.md",
         "skills/astra/repo-bootstrap/templates/engineering-contract.md",
     }
@@ -226,9 +225,38 @@ def test_current_required_docs_do_not_depend_on_retired_contracts(
 
     assert validate_skills.validate_required_docs(tmp_path) == []
 
-    (tmp_path / "AGENTS.md").unlink()
-    assert validate_skills.validate_required_docs(tmp_path) == [
-        "Missing required repository file: AGENTS.md"
+    for name in ("AGENTS.md", "docs/astra/skill-audit.md", "docs/astra/user-guide.md"):
+        (tmp_path / name).unlink()
+        assert validate_skills.validate_required_docs(tmp_path) == [
+            f"Missing required repository file: {name}"
+        ]
+        (tmp_path / name).write_text("current\n", encoding="utf-8")
+
+
+def test_guide_links_and_handles_are_checked_without_scanning_archived_examples(
+    tmp_path: Path,
+) -> None:
+    write_skill(tmp_path, "example", pack="astra")
+    guide = tmp_path / "docs/astra/user-guide.md"
+    guide.parent.mkdir(parents=True)
+    guide.write_text(
+        "[Missing](removed.md#start) [Local](#intro) [Web](https://example.com/)\n"
+        "[Related](other%20guide.md#details) $missing\n"
+        "[Outside](../../../) [Malformed](https://[)\n"
+        "```md\n[Example](placeholder.md)\n```\n",
+        encoding="utf-8",
+    )
+    (guide.parent / "other guide.md").write_text("## Details\n", encoding="utf-8")
+    archive = tmp_path / "docs/research/prior.md"
+    archive.parent.mkdir()
+    archive.write_text("[Old](old.md) $retired\n", encoding="utf-8")
+    assert validate_skills.validate_active_surfaces(tmp_path) == [
+        "Broken repository link: docs/astra/user-guide.md -> removed.md#start",
+        "Broken repository link: docs/astra/user-guide.md -> ../../../",
+        "Broken repository link: docs/astra/user-guide.md -> https://[",
+    ]
+    assert validate_skills.validate_astra(tmp_path)[1] == [
+        f"Astra references missing skill: {guide.as_posix()} -> $missing"
     ]
 
 
@@ -600,7 +628,8 @@ def test_public_mode_scans_only_current_public_paths(
     active.write_text("token: synthetic-fixture-value\n", encoding="utf-8")
     failures = validate_skills.validate_public_mode(tmp_path)
     assert len(failures) == 1
-    assert f"skills/{pack}/example/SKILL.md:1:token:" in failures[0]
+    assert f"skills/{pack}/example/SKILL.md:1" in failures[0]
+    assert "synthetic-fixture-value" not in failures[0]
     assert "historical@sample.invalid" not in failures[0]
 
     active.write_text("Example skill.\n", encoding="utf-8")
@@ -695,3 +724,44 @@ def test_pytest_runtime_isolates_and_removes_disposable_state(
     pytest_runtime.remove_session(config)
 
     assert not session.exists()
+
+
+def test_public_scan_includes_untracked_sources_and_ignores_private_data(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / ".gitignore").write_text("private/\n")
+    (tmp_path / "old.md").write_text("old")
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    (tmp_path / "old.md").unlink()
+    guide = tmp_path / "skills/extra/one/references/guide.md"
+    guide.parent.mkdir(parents=True)
+    guide.write_text("token: synthetic-fixture-value\n")
+    private = guide.parent / "private/notes.md"
+    private.parent.mkdir()
+    private.write_text("token: excluded-fixture-value\n")
+    failures = validate_skills.validate_public_mode(tmp_path, verbose=True)
+    assert len(failures) == 1 and "guide.md:1" in failures[0]
+    assert "synthetic-fixture-value" not in failures[0]
+    output = capsys.readouterr().out
+    assert "Git index: 2 files" in output
+    assert "Working inventory: 2 files (1 untracked)" in output
+    guide.write_text("Public guide.\n")
+    assert validate_skills.validate_public_mode(tmp_path) == []
+
+
+def test_public_references_require_publishable_files_and_directories(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / ".gitignore").write_text("private/\n")
+    subprocess.run(["git", "add", ".gitignore"], cwd=tmp_path, check=True)
+    private = tmp_path / "skills/astra/example/references/private"
+    private.mkdir(parents=True)
+    (private / "data.md").write_text("fixture")
+    entry = private.parents[1] / "SKILL.md"
+    entry.write_text("Read `references/private/data.md`.\n")
+    (tmp_path / "README.md").write_text("[Data](skills/astra/example/references/private/)\n")
+    failures = validate_skills.validate_public_mode(tmp_path)
+    assert len(failures) == 2
+    assert all("unpublished local content" in message for message in failures)
+    (tmp_path / ".gitignore").write_text("")
+    assert validate_skills.validate_public_mode(tmp_path) == []

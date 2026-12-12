@@ -14,9 +14,18 @@ from pathlib import Path
 MANIFEST_NAME = ".programming-agent-skills-manifest.json"
 MANIFEST_FORMAT = 1
 MANIFEST_SOURCE = "skills/astra"
+EXTRA_SOURCE = "skills/extra"
 BOOTSTRAP_HEADING = "## Skill pack bootstrap"
 SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def manifest_name(extra: str | None = None) -> str:
+    if extra is None:
+        return MANIFEST_NAME
+    if not isinstance(extra, str) or not SKILL_NAME_RE.fullmatch(extra):
+        raise ValueError(f"Invalid Extra name: {extra!r}")
+    return f".programming-agent-skills-extra-{extra}.json"
 
 
 def ignored_skill_cache(path: Path, _is_directory: bool) -> bool:
@@ -24,28 +33,27 @@ def ignored_skill_cache(path: Path, _is_directory: bool) -> bool:
 
 
 def level_two_heading_spans(text: str) -> list[tuple[str, int, int]]:
-    """Return real level-two Markdown headings and spans, excluding fences."""
-    headings: list[tuple[str, int]] = []
+    """Bound managed sections by the next level-one or level-two heading."""
+    headings: list[tuple[str | None, int]] = []
     offset = 0
     fence: tuple[str, int] | None = None
     for line in text.splitlines(keepends=True):
         content = line.rstrip("\r\n")
-        fence_match = re.match(r"^[ \t]*(`{3,}|~{3,})", content)
-        if fence_match:
-            marker = fence_match.group(1)
-            if fence is None:
-                fence = (marker[0], len(marker))
-            elif marker[0] == fence[0] and len(marker) >= fence[1]:
+        if fence is not None:
+            marker, length = fence
+            if re.fullmatch(rf" {{0,3}}{marker}{{{length},}}[ \t]*", content):
                 fence = None
-        elif fence is None:
-            heading_match = re.fullmatch(r"##[ \t]+(.+?)[ \t]*", content)
-            if heading_match:
-                headings.append((heading_match.group(1), offset))
+        elif opening := re.match(r"^ {0,3}(`{3,}|~{3,})", content):
+            marker = opening.group(1)
+            fence = (marker[0], len(marker))
+        elif match := re.fullmatch(r" {0,3}(#{1,2})(?:[ \t]+(.*))?", content):
+            title = re.sub(r"[ \t]+#+[ \t]*$", "", match[2] or "").strip()
+            headings.append((title if match[1] == "##" else None, offset))
         offset += len(line)
 
     return [
         (title, start, headings[index + 1][1] if index + 1 < len(headings) else len(text))
-        for index, (title, start) in enumerate(headings)
+        for index, (title, start) in enumerate(headings) if title is not None
     ]
 
 
@@ -192,7 +200,7 @@ def manifest_bytes(payload: dict[str, object]) -> bytes:
 
 
 def parse_managed_manifest_payload(
-    payload: object, *, allow_legacy_source: bool = False,
+    payload: object, *, allow_legacy_source: bool = False, extra: str | None = None,
 ) -> tuple[set[str], dict[str, str], list[str]]:
     if not isinstance(payload, dict):
         return set(), {}, ["Installed skill manifest must be an object."]
@@ -200,11 +208,11 @@ def parse_managed_manifest_payload(
     failures: list[str] = []
     if payload.get("format") != MANIFEST_FORMAT:
         failures.append(f"Installed skill manifest must use format {MANIFEST_FORMAT}.")
-    sources = [MANIFEST_SOURCE]
-    if allow_legacy_source:
+    sources = [EXTRA_SOURCE if extra is not None else MANIFEST_SOURCE]
+    if allow_legacy_source and extra is None:
         sources.append("skills/custom")  # Ownership evidence for one-way migration only.
     if payload.get("source") not in sources:
-        failures.append(f"Installed skill manifest source must be {MANIFEST_SOURCE}.")
+        failures.append(f"Installed skill manifest source must be {sources[0]}.")
 
     raw_names = payload.get("skills")
     if not isinstance(raw_names, list) or not all(
@@ -221,6 +229,9 @@ def parse_managed_manifest_payload(
                 failures.append(
                     f"Installed skill manifest has unsafe skill name: {name!r}."
                 )
+
+    if extra is not None and names != {extra}:
+        failures.append(f"Extra manifest must own only {extra}.")
 
     raw_hashes = payload.get("hashes")
     if not isinstance(raw_hashes, dict) or not all(

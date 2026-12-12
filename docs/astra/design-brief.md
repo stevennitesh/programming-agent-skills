@@ -59,7 +59,7 @@ whether the workaround still helps before applying it more broadly.
 | Ongoing repository context, durable memory, and requested agent-session retrospectives | [Context hygiene](../../skills/astra/context-hygiene/SKILL.md) |
 | Selected instruction artifacts, skills, prompts, and handoffs | [Writing for agents](../../skills/astra/writing-for-agents/SKILL.md) |
 | User alignment, specifications, domain meaning, and durable decision capture | [Shape work](../../skills/astra/shape-work/SKILL.md), including affected document reconciliation |
-| Code reuse, ownership, simplification, integration, and retirement decisions; empirical feasibility | [Codebase design](../../skills/astra/codebase-design/SKILL.md) for the design decision and [prototype](../../skills/astra/prototype/SKILL.md) for a needed new observation |
+| Code reuse, ownership, simplification, integration, and retirement decisions and empirical feasibility | [Codebase design](../../skills/astra/codebase-design/SKILL.md) for the design decision and [prototype](../../skills/astra/prototype/SKILL.md) for a needed new observation |
 | Reusable tooling for agents to exercise and verify real product interfaces | [Verification harness](../../skills/astra/verification-harness/SKILL.md), only when explicitly requested |
 | Tracker assessment/reconciliation, delivery decomposition, and authorized publication | [Ticketing](../../skills/astra/ticketing/SKILL.md), only when explicitly requested |
 | Controlled delegation, limited support, and quiet waiting during implementation | [Controlled delegation](../../skills/astra/controlled-delegation/SKILL.md), only when requested |
@@ -67,7 +67,7 @@ whether the workaround still helps before applying it more broadly.
 | Shared child-model and effort routing for both execution workflows | [Shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md) |
 | Custody, readiness, and integration across active checkouts | [Parallel implement](../../skills/astra/parallel-implement/SKILL.md), only when requested |
 | Assess a selected change, supplied findings or proposed repairs | [Change review](../../skills/astra/change-review/SKILL.md) covers direct, independent and multiple-reviewer assessment |
-| PR creation, status, requested CI and hosted-review follow-through, authorized merge, and coordination of requested after-merge work | [PR delivery](../../skills/astra/pr-delivery/SKILL.md), selected for requested PR delivery rather than review-only assessment |
+| PR creation, status, requested CI and hosted-review follow-through, authorized merge, and coordination of requested after-merge work | [PR delivery](../../skills/astra/pr-delivery/SKILL.md), for requested PR actions and status checks |
 | Taking responsibility for another person's or agent's unfinished work, including write ownership and contributor credit | [Takeover](../../skills/astra/takeover/SKILL.md), only when explicitly requested |
 | Auditing or simplifying a test suite, including its organization and execution cost | [Test cleanup](../../skills/astra/test-cleanup/SKILL.md), only when explicitly requested |
 | Visual codebase mapping and baseline improvement discovery, hard bugs, or measured optimization | [Audit codebase](../../skills/astra/audit-codebase/SKILL.md), [diagnosing bugs](../../skills/astra/diagnosing-bugs/SKILL.md), and [hillclimb](../../skills/astra/hillclimb/SKILL.md) |
@@ -78,300 +78,100 @@ whether the workaround still helps before applying it more broadly.
 
 ### Choosing between related workflows
 
-Choose by the decision or effect the user requests. Shape-work settles product
-intent and domain meaning and records decisions. Codebase-design resolves reuse,
-ownership, simplification and integration choices, including caller migration
-and retirement. When selected, controlled-delegation carries those obligations
-through assignment and final review without adding a separate cleanup phase.
+Start from the result the user will inspect. Use the [user guide](user-guide.md)
+to find a workflow and [selection examples](selection-examples.md) to check a
+discovery change. A combined request can cross several boundaries. Pass along
+the accepted decisions, evidence and remaining authority. Skip phases that
+would only reproduce settled work.
 
-Research interprets existing evidence, including descriptive queries and
-calculations on retained data. Prototype runs a focused experiment or demo
-to resolve a specific uncertainty. Diagnosis establishes the cause of a
-failure. Hillclimb iterates on measured improvements and confirms the result.
-Research and prototype can consult [measurement integrity](../../skills/astra/hillclimb/references/measurement-integrity.md)
-within their own scope.
+- **Planning.** A product decision can change what counts as a successful
+  import. A design decision can change which code owns the retry policy.
+  Ticketing can turn either into drafts or authorized tracker updates. The
+  execution lead plans the work. A useful conversation can supply all the
+  decisions needed to proceed without another interview or document.
+- **Evidence.** Research can analyze existing data. A prototype obtains a
+  new observation for a decision. Diagnosis establishes cause. Hillclimb
+  improves a measured result against a baseline. Share [measurement
+  integrity](../../skills/astra/hillclimb/references/measurement-integrity.md)
+  when comparisons matter. Preserve the original claim and what would
+  disprove it when moving between workflows.
+- **Coverage.** A codebase map supports exploration. A whole-repository
+  audit accounts for every mapped subsystem, including uninspected areas,
+  who deferred material gaps and when to revisit them. A review needs a
+  defined change. External presentation can clarify demonstrated results
+  within the evidence available.
+- **Verification.** Ordinary feature work includes its checks. A request to
+  simplify tests needs evidence that the retained suite catches the relevant
+  failures. A reusable harness needs a demonstrated product interaction and
+  a failure the caller can detect. Keep human-only input and output private
+  even when a later product check is agent-visible.
+- **Guidance.** Bootstrap establishes a working entry point. Context hygiene
+  repairs an existing reading path. Authoring produces a selected artifact.
+  The same file can be involved in all three. A handoff explains how to
+  resume work. Taking over requires a separate decision about who may write.
 
-### Codebase audits and the atlas
+### What to preserve when consolidating
 
-Audit-codebase uses chat for a bounded question and the HTML atlas for mapping,
-guided exploration, and systematic coverage over time. Guided exploration hands
-back once the user can choose the next scope. A whole-repository request selects
-every mapped subsystem. Review exclusions and distinguish fresh but partial
-audits from complete coverage. For material gaps, explain who deferred the
-remaining check, why and when to revisit it. The maintenance reference owns report
-checking and preview. Coverage and source freshness support selection;
-investigation, design choices, simplification, and measured optimization remain
-matters of agent judgment.
-Resumed atlases reconcile ownership and retain original evidence while recording
-authorized fixes, verification, deferral, and requested delivery separately.
-Changed source calls for inspecting the relevant delta; it does not reopen every
-historical finding. Explicit combined analysis-and-fix requests continue through
-their authorized effects, with methods and sufficient proof left to agent judgment.
-The atlas augments user exploration and shows meaningful audit progress. Its
-helper prepares mechanical packet fields, references finding evidence, derives
-counts, and handles cosmetic edits without another audit. Relevant lenses are
-concise coverage prompts; omitted dimensions stay uninspected. Investigation,
-probes, comparisons, and any authorized delegation remain discretionary.
-Prepared independent results share one guarded publication; narrow follow-ups
-retain existing analysis. Passing-check receipts can carry across Git-only changes
-when relevant inputs remain equivalent. Gap dispositions stay separate from fix
-and delivery outcomes. Immutable snapshots and evidence are interned inside the
-self-contained report; the pack supports one current format.
-Publication protections stay enforced in code. Preview and validation effort
-follow the changed surface, with unavailable host capability recorded once.
+Check what each caller needs before sharing a rule. A migration tool may
+need to read a record that new writes must reject. A malformed checksum
+can invalidate the record for both operations. Keep the integrity rule
+shared and the operation-specific policy with each caller. Use an actual
+previously supported input in the regression check. A test that starts
+after conversion cannot show that the migration still works. See
+[impact analysis](../../skills/astra/change-review/references/impact-analysis.md).
 
-### Review, verification tools and private steps
+Separate the evidence for discovery, repair and delivery. In a resumed
+codebase audit, a source change can invalidate one finding while leaving
+others intact. Compare the relevant change, retain the original observation
+and record what the new check establishes. A refreshed atlas can still
+have gaps. A verified local fix can still await delivery. Keep each outcome
+visible when simplifying the report or its workflow.
 
-Change-review judges a fixed change candidate. Verification-harness creates
-or improves reusable repository tooling for agents to exercise and verify real
-UI, command, and agent interfaces. It reduces repeated setup and fragile
-interactions while preserving target identity, meaningful evidence, and resource
-ownership. The agent chooses methods and demonstrates the requested capability.
-Requested human inspection retains a usable preview with an explicit resource
-handoff and teardown condition. Failure attribution follows evidence, including
-unresolved causes. Routine test execution needs no tooling workflow.
+### Review, delivery and custody
 
-Wizard handles authorized setup and leaves the private action, input and
-session output with the human. Its entry point distinguishes preparing a
-procedure, launching a private session and verifying a prerequisite to resume
-work. The conditional reference covers custom input, secret storage,
-consequential effects, recovery and status reporting. Wizard,
-verification-harness and test-cleanup each require an explicit request because
-they produce different results.
+A claim, its remedy and permission to act are separate decisions. Use one
+[finding standard](../../skills/astra/change-review/references/finding-standards.md)
+for fresh and supplied findings. A review can find no defect while a required
+check is missing. Only the responsible owner can accept residual risk.
 
-### Tickets and project guidance
+Adaptations from [Tstack at revision 7de017b](https://github.com/t3dotgg/tstack/tree/7de017b3fc9d50c03cf3ecb98fb71e0ca65a78bd)
+stay with the workflows that make the decisions. Change review covers
+independent assessment, optional provider diversity and bounded repair rounds.
+PR delivery covers stale PRs, monitoring, merge readiness and authorized
+merges. Reuse review evidence only for the work it covers. Check automation
+that could merge a PR the user wants left open.
 
-Ticketing supports four independently requested outcomes. Assessment is
-read-only. Reconciliation corrects existing items. Decomposition turns clear
-requirements into drafts without requiring prior triage or a specification.
-Publication applies authorized tracker changes. The
-[Work-item brief](../../skills/astra/ticketing/references/work-item-brief.md)
-and [Tracker publication and repair](../../skills/astra/ticketing/references/tracker-publication.md)
-can be reused without granting additional authority.
-
-Shaping owns meaning, codebase-design owns technical choices and execution
-owns scheduling, custody and parent closeout. Readiness requires available
-predecessor results and resolved prerequisites. Follow project tracker rules
-and coordinate revisions with the owner of active work.
-
-Repo-bootstrap owns initial guidance and requested setup migrations; context-hygiene
-owns ongoing context maintenance. Both use one
-[Repository guidance reconciliation](../../skills/astra/context-hygiene/references/audit-and-changes.md)
-method, preserving local policy and consumers without requiring template parity.
-Writing-for-agents owns the selected instruction artifact. Choose by the work,
-not the filename; routine maintenance needs no extra setup or authoring phase.
-Memory updates, retrospectives, handoffs, and behavior evaluation retain their
-conditional contracts and authority boundaries. Shared references select no new
-workflow, and an audit does not cancel separately authorized fixes.
-
-### Delegation, worktrees and branch cleanup
-
-When explicitly combined, controlled-delegation retains the agreed staffing,
-assignments, model routing, budget and final review. Parallel-implement owns
-scheduling, checkout access, integration and recovery within those constraints.
-Parallel implementation can start new worktrees or coordinate existing checkouts
-while their changes are still in flight. New checkouts come from the verified
-integration base with usable runtime and data access. The coordinator preserves
-each existing checkout's custody and lifecycle, and verifies the combined result.
-
-Git-cleanup assesses existing branches and worktrees. It protects unique work
-and active dependencies even after a merge. When asked to integrate useful
-changes, it verifies the combined result before retiring the source.
-Parallel-implement owns its lanes through cleanup. Other managed checkouts
-stay with their lifecycle owner. Routine commits and pushes need no cleanup
-workflow.
-
-When Git stops on a conflict, the integration owner retains write control.
-Resolving-merge-conflicts guides inspection, reconciliation and any authorized
-continuation. It preserves unrelated work and the requested staging and
-commit behavior. The caller decides whether to start an integration or
-publish the result.
-
-### PR delivery, review and takeover
-
-[PR delivery](../../skills/astra/pr-delivery/SKILL.md) defines where each request
-ends. Status and monitoring alone authorize observation. Publication, repairs,
-review replies, thread resolution and merging depend on the requested scope.
-PR delivery owns remote state and GitHub discussion. Change-review assesses
-the technical claims. Takeover handles adoption of inherited work and
-contributor credit.
-
-PR delivery distinguishes the reviewed head, queued integration, merged
-revision and requested destinations. It checks for automatic merging before
-an action could violate an instruction to leave the PR open. Conditional
-references cover human handoff, post-merge work, monitoring, discussion and
-refreshing an older PR. The workflow uses existing tools. Package checks
-alone cannot establish delivery reliability.
-
-Change-review uses one [finding standard](../../skills/astra/change-review/references/finding-standards.md)
-for fresh review, supplied feedback, priority and formal gates. Check evidence
-that could disprove a finding and judge the proposed remedy separately.
-Track each finding through repairs to the version actually verified.
-Missing required evidence leaves coverage incomplete. Only the responsible
-owner can accept a remaining risk.
-
-Independent and multiple-reviewer assessments share one reference. The calling
-workflow owns delegation and model selection. Impact analysis and repair
-procedures remain conditional. Changes to accepted stored inputs still require
-a regression case using the previous input where support continues.
-
-Selected ideas from [Tstack at revision 7de017b](https://github.com/t3dotgg/tstack/tree/7de017b3fc9d50c03cf3ecb98fb71e0ca65a78bd)
-are adopted at existing decision owners. PR-delivery owns conditional stale-PR
-refresh, supported monitoring, delivery through an authorized merge, and readiness
-for human merge. Refresh assesses whether a PR remains useful before replaying it;
-readiness accounts for existing auto-merge and queue state. Change-review owns
-optional provider diversity, evidence-based feedback, and bounded repair loops.
-These Tstack review and delivery methods extend current workflows rather than
-adding council, model-specific review, comment-formatting, or end-to-end umbrella
-skills. The pack adds no PR watcher, fixed bot gates, numerical acceptance scores,
-or blanket permission overrides.
-
-Takeover requires an explicit request to finish someone else's work. It
-reconciles the user's latest decisions with the named source, pending
-operations and write ownership. It preserves contributor credit through
-replacement or squash and applies PR delivery safeguards before changing a PR.
-Closing the original PR requires authorization.
-
-Writing-for-agents owns handoff preparation. Replacing a worker within an
-assignment stays with that workflow's recovery. Takeover alone requires
-neither delegation nor a replacement PR.
-
-### Portfolio presentation
-
-Portfolio-presentation owns a coherent, evidence-backed reading experience across
-the requested project artifacts. Analysis and evaluation contracts stay with the
-project. The agent chooses narrative, visuals, tools, and organization for a
-reader new to the project. The entry page explains the problem, contribution,
-and result, then links to accessible evidence. The skill owns the use of plain
-explanations, precise terminology, and concrete prose. Trace numeric disagreements
-within existing authority and route analysis changes to their owner.
-Isolated wording edits, new research, and general website construction remain
-outside its scope. Git-cleanup and portfolio-presentation require explicit requests.
-
-### Test cleanup
-
-[Test cleanup](../../skills/astra/test-cleanup/SKILL.md) owns explicit requests
-to audit or simplify a suite. Audits end with findings. Cleanup authorizes
-local test edits, replacement coverage and verification within scope. Product
-behavior and support commitments stay with their owners. Routine test runs,
-feature coverage and review of tests changed during implementation stay with
-that work.
-
-Judge a proposed removal by the regression the test catches and the protection
-that will actually run after all changes. Repository tools own collection and
-execution. The skill supplies the judgment those tools cannot make.
-[Bulk test pruning](../../skills/astra/test-cleanup/references/bulk-pruning.md)
-covers broad candidate audits, suite-wide purges and large deletion batches.
-It keeps progress resumable without a permanent ledger. Independent review
-is optional when authorized.
-
-### Instructions, handoffs and context maintenance
-
-Writing-for-agents preserves intent, receiver context, authority and completion
-criteria in selected instructions, assignments and handoffs. The active workflow
-supplies execution state, scope and custody. A worker chooses methods within
-the accepted assignment and repository requirements. Routine dispatch needs
-no authoring step. Follow conditional references for continuity and evaluation
-and the host's guidance for packaging mechanics.
-
-Context-hygiene can be selected when scattered, stale, conflicting, or missing
-context affects the active task or an agent-session retrospective is requested.
-It chooses investigation and consolidation methods within that scope. A
-conditional session reference steers toward supported causes, proportionate
-corrections, and verified effects while leaving evidence selection, methods,
-depth, and judgment to the agent. The initial explanation may be challenged;
-no durable change or an unresolved cause can be a valid result. Correct harness
-mechanisms at their owners when prose does not address the cause. Repository
-guidance may own accepted requirements; managed memory supplies recall, with
-temporary state kept in task records or history and durable lessons kept
-conditional on their evidence and applicability.
-Memory writes require an explicit request and the runtime's supported mechanism.
-Read-only audits finish with findings; cleanup distinguishes verified changes
-from pending memory updates. Selection does not initiate unrelated context sweeps.
-
-### Shaping, decisions and planning
-
-Shape-work helps explore an idea, define behavior or record a decision.
-Reuse settled choices. Ask about gaps that materially change the outcome
-or its verification. A requested spec should let an implementer work without
-guessing product policy. A settled decision can go directly into an ADR.
-
-Before changing requirements that current work or evidence depends on,
-coordinate with the execution owner. Shaping reconciles affected records.
-Context-hygiene owns general context maintenance. Product priorities,
-stages and dependencies can belong in a spec. The execution lead owns
-implementation planning, using controlled delegation when selected.
-
-A feature can be shaped and implemented without tickets. Tickets become useful
-when delivery needs tracked units; they do not authorize concurrent writers.
-Parallel implementation requires independent ownership and integration proof.
-Specialists can also work sequentially without activating parallel delivery.
-Skills remain usable individually; controlled delegation is not an umbrella requirement.
-
-### Selection examples
-
-The [catalog](../../README.md#find-the-right-skill) lists invocation rules and
-the [selection examples](selection-examples.md) pair each managed skill with a
-matching request and its closest realistic alternative. Use these to check
-discovery. The source metadata governs invocation and the skill owns execution.
+Takeover preserves local work, pending operations and contributor credit.
+Parallel implementation coordinates active checkouts. Git cleanup handles
+requested disposition of branches, worktrees and retained changes. Each
+needs to know which work is still in use and who has write access.
 
 ## Model allocation and autonomy
 
-The user selects the starting lead. Choose
-[controlled delegation](../../skills/astra/controlled-delegation/SKILL.md) for a compact
-team and waiting lead, or [native Ultra delegation](../../skills/astra/ultra-model-routing/SKILL.md)
-for native orchestration with one independent Sol review before PR opening by
-default and a focused Astra review when a concrete consequential risk or
-unresolved design question merits separate scrutiny.
+Keep the user's selected lead. Controlled delegation gives one primary worker
+custody while the lead waits, then checks the entire result against the
+starting state. Ultra routing uses native delegation and independent review
+before opening a requested PR. Both use [shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md)
+and [native spawning](../../skills/astra/controlled-delegation/references/native-spawning.md).
+Changing a model assignment alone grants no new permissions or team budget.
 
-Both load [Shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md)
-and [Native spawning](../../skills/astra/controlled-delegation/references/native-spawning.md).
-These references own routing and host mechanics. In controlled delegation
-the lead coordinates one primary worker, one optional helper and any useful
-checkpoints. The lead accepts the full change against the pre-dispatch state.
-The responsible owner retains authority to revise the goal or accept risk.
-Use [Active delivery revisions](../../skills/astra/shape-work/references/active-delivery-revisions.md)
-when a correction changes work already underway.
-
-Using shared model routing alone imposes no team limits on parallel work.
-Change-review assesses the candidate and findings. PR-delivery
-owns remote publication and requested follow-through. Shaping, design,
-ticketing and takeover remain conditional.
-
-The earlier Astra/Luna allocation and fixed cost assumption are superseded. Source
-instructions do not enforce runtime budgets or publication gates, and package
-validity does not establish lower cost or equivalent output quality.
-
-For integrations that build Responses API requests, [OpenAI's conversation
-prefix guide](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged)
-explains how appending updates can preserve cache reuse and earlier reasoning.
-Keep those mechanics with the integration.
+When a user correction affects work in flight, reconcile the decision with the
+execution owner using [active delivery revisions](../../skills/astra/shape-work/references/active-delivery-revisions.md).
+For integrations, [OpenAI's conversation prefix guide](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged)
+explains how appending updates can preserve cache reuse. The host controls
+runtime behavior.
 
 ## Installation and migration
 
-`skills/astra/` is the managed source. Separately installed packages in
-`skills/extra/` may hand work to Astra. Keep Astra self-contained so users
-can install it alone. The validator checks both sources and rejects shared
-skill names because they would occupy the same installation directory.
+Keep Astra usable on its own. A named Extra can call Astra. Names must be
+unique across both sources because they share an installation directory.
+[Installation and recovery](../../INSTALLATION.md) covers separate ownership,
+updates and migration of old manifests.
 
-For initial setup or a requested migration, a fresh agent should be able to
-start a representative task from the intended entry point. Repo bootstrap
-preserves local decisions, routes readers to their owners and checks a safe
-first action when practical and authorized. Pack adoption also checks whether
-the intended host can discover the relevant skills.
-
-Adopted guidance belongs to the repository. No standard document tree,
-engineering contract or template parity is required. Tracker templates are
-optional starting points for requested or established tracking. Preparing
-parallel work does not authorize dispatch.
-
-Follow [installation and recovery](../../INSTALLATION.md) for managed-copy ownership
-and updates. Editing source does not install it. Global preferences and external
-repositories require their own authorized updates. Migrate changed skills, callers,
-references, and validation together. The custom pack, experiments, composition
-epochs and Deploy Campaigns are retired. The [legacy source guide](../agents/legacy-pack-context.md)
-links to the corresponding revisions. The installer still reads old ownership
-manifests for migration.
+Migrate callers, references and validation alongside changed skills. Preserve
+accepted project guidance during setup and check a representative first task
+from the intended host where possible. Installation, global preferences and
+external repository edits each need appropriate authority.
 
 ## Evidence, history, and next evaluation
 
@@ -420,6 +220,6 @@ benefit to keep it. The proposal and earlier inventory are historical inputs.
 
 For deeper evidence, consult the [initial assessment](../research/gpt-6-astra-skill-pack-assessment-2026-09-05.md)
 and [contract assessment](../research/astra-engineering-contract-2026-09-05.md) as
-historical snapshots. The [documentation status](documentation-status.md) identifies
-other stale surfaces and retention decisions; the [ADR index](../adr/README.md)
-distinguishes legacy decisions from current execution owners.
+historical snapshots. The [ADR index](../adr/README.md) identifies which
+decisions still apply. The [legacy source guide](../agents/legacy-pack-context.md)
+locates earlier reviews and the procedures they describe.

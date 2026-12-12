@@ -19,13 +19,9 @@ concepts and usable techniques rather than drafting or deploying a skill.
 
 ## Legacy methods and historical plans
 
-The [legacy methods index](../synthesis/methods/README.md) preserves the retired
-composition and deployment procedures. For their original source files, see
-the [legacy source guide](../agents/legacy-pack-context.md).
-
-[Engineering vocabulary reconciliation](../../.archive/docs/plans/engineering-vocabulary-reconciliation.md)
-is archived completed legacy work. Its old baseline and delivery deferrals are
-historical, not pending Astra tasks. Current direction comes from the brief above.
+The [legacy source guide](../agents/legacy-pack-context.md) links to completed
+plans, the retired composition and deployment procedures, and their original
+source files. Use the current brief above to decide what work remains.
 
 ## Rules
 

@@ -16,7 +16,8 @@ the judgment fields. Existing packets are never overwritten. For a single
 packet, `--output` can name another JSON file beside the report.
 
 - Repeat `--subsystem` or `--candidate` for separate packets from the same
-  revision. Omit `--output` for multiple selections. Use `--affected-subsystem`
+  revision. The helper checks every selection and destination before writing
+  drafts. Omit `--output` for multiple selections. Use `--affected-subsystem`
   to expand the scope of an audit or analysis.
 - Repeat `--target` for one outcome packet covering several targets. Outcome
   and gap packets bind each target's source separately.

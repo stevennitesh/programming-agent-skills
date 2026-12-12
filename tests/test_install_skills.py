@@ -41,7 +41,7 @@ def test_custom_manifest_migrates_ownership_to_astra_without_losing_edits(
         (folder / "SKILL.md").write_text("old", encoding="utf-8")
         if name != "personal":
             hashes[name] = install_skills.skill_tree_hash(folder)
-    manifest = installed / install_skills.MANIFEST_NAME
+    manifest = installed / skill_pack_contract.MANIFEST_NAME
     manifest.write_text(json.dumps({
         "format": 1, "source": "skills/custom", "skills": sorted(hashes), "hashes": hashes,
     }), encoding="utf-8")
@@ -132,7 +132,7 @@ def test_install_rejects_redirected_source_and_manifest_inputs(
         ),
         encoding="utf-8",
     )
-    (installed / install_skills.MANIFEST_NAME).symlink_to(external_manifest)
+    (installed / skill_pack_contract.MANIFEST_NAME).symlink_to(external_manifest)
 
     with pytest.raises(ValueError, match="installed manifest link/reparse point"):
         install_skills.install(root, installed, None, dry_run=True)
@@ -204,13 +204,7 @@ def test_recovery_json_cli_emits_machine_readable_evidence(
     transaction.mkdir()
     install_skills.write_transaction_state(
         transaction,
-        install_skills.preparing_transaction_state(
-            installed,
-            None,
-            [],
-            False,
-            manifest_target_sha256="0" * 64,
-        ),
+        preparing_state(installed, None, []),
     )
     monkeypatch.setattr(
         sys,
@@ -306,12 +300,7 @@ def test_install_lock_excludes_a_recovery_process(tmp_path: Path) -> None:
     transaction.mkdir()
     install_skills.write_transaction_state(
         transaction,
-        install_skills.preparing_transaction_state(
-            tmp_path / "skills",
-            tmp_path / "AGENTS.md",
-            [],
-            False,
-        ),
+        preparing_state(tmp_path / "skills", tmp_path / "AGENTS.md", []),
     )
 
     with install_skills.install_lock(tmp_path):
@@ -434,7 +423,7 @@ def test_orphan_operation_claim_blocks_install_and_is_preserved(tmp_path: Path) 
     write_source_skill(root, "alpha", "v1")
     write_template(root)
     missing_transaction = tmp_path / install_skills.ACTIVE_TRANSACTION_NAME
-    state = install_skills.preparing_transaction_state(installed, None, [], False)
+    state = preparing_state(installed, None, [])
     claim_path = install_skills.operation_claim_path(tmp_path)
     install_skills.write_operation_claim(
         claim_path,
@@ -470,7 +459,7 @@ def test_install_preserves_preexisting_temporary_siblings(tmp_path: Path) -> Non
     (tree_collision / "sentinel.txt").unlink()
     tree_collision.rmdir()
 
-    manifest_collision = installed / f".{install_skills.MANIFEST_NAME}.installing"
+    manifest_collision = installed / f".{skill_pack_contract.MANIFEST_NAME}.installing"
     manifest_collision.write_text("keep", encoding="utf-8")
     with pytest.raises(RuntimeError, match="manifest temporary path"):
         install_skills.install(root, installed, None)
@@ -589,9 +578,7 @@ def test_prepared_state_reconciles_recovery_outcomes(
 ) -> None:
     transaction = tmp_path / install_skills.ACTIVE_TRANSACTION_NAME
     transaction.mkdir()
-    current = install_skills.preparing_transaction_state(
-        tmp_path / "skills", None, ["alpha"], False
-    )
+    current = preparing_state(tmp_path / "skills", None, ["alpha"])
     current["status"] = "prepared"
     install_skills.write_transaction_state(transaction, current)
     pending = dict(current)
@@ -629,7 +616,7 @@ def test_orphan_preparing_residue_is_cleared_before_install(
     preparing = tmp_path / install_skills.PREPARING_TRANSACTION_NAME
     preparing.mkdir()
     if state_name is not None:
-        state = install_skills.preparing_transaction_state(installed, None, ["alpha"], False)
+        state = preparing_state(installed, None, ["alpha"])
         if content_kind == "valid" and state_name == "transaction-state.json":
             install_skills.write_transaction_state(preparing, state)
         else:
@@ -684,7 +671,7 @@ def test_post_crash_temporary_sibling_drift_is_preserved(
 
     (sibling / "sentinel.txt").unlink()
     sibling.rmdir()
-    manifest_sibling = installed / f".{install_skills.MANIFEST_NAME}.installing"
+    manifest_sibling = installed / f".{skill_pack_contract.MANIFEST_NAME}.installing"
     manifest_sibling.write_text("user", encoding="utf-8")
     with pytest.raises(RuntimeError, match="Live install targets changed"):
         install_skills.recover_transaction(transaction, installed, None)
@@ -858,7 +845,7 @@ def test_install_updates_managed_skills_and_preserves_unrelated(tmp_path: Path) 
     assert (installed / "alpha/SKILL.md").read_text(encoding="utf-8") == "v2"
     assert (installed / "finance-brain").is_dir()
     manifest = json.loads(
-        (installed / install_skills.MANIFEST_NAME).read_text(encoding="utf-8")
+        (installed / skill_pack_contract.MANIFEST_NAME).read_text(encoding="utf-8")
     )
     assert manifest["skills"] == ["alpha", "beta"]
 
@@ -906,7 +893,7 @@ def test_install_ignores_extra_packages(tmp_path: Path) -> None:
     assert (installed / "alpha/SKILL.md").read_text(encoding="utf-8") == "active"
     assert not (installed / "optional").exists()
     manifest = json.loads(
-        (installed / install_skills.MANIFEST_NAME).read_text(encoding="utf-8")
+        (installed / skill_pack_contract.MANIFEST_NAME).read_text(encoding="utf-8")
     )
     assert manifest["source"] == "skills/astra"
     assert manifest["skills"] == ["alpha"]
@@ -949,7 +936,7 @@ def test_install_migrates_a_legacy_cache_inclusive_manifest(tmp_path: Path) -> N
     installed.mkdir(parents=True)
     shutil.copytree(root / "skills/astra/alpha", installed / "alpha")
     install_skills.write_manifest(
-        installed / install_skills.MANIFEST_NAME,
+        installed / skill_pack_contract.MANIFEST_NAME,
         {
             "format": skill_pack_contract.MANIFEST_FORMAT,
             "source": skill_pack_contract.MANIFEST_SOURCE,
@@ -989,7 +976,7 @@ def test_install_refuses_a_conflicting_unmanaged_same_name_skill(
 
     assert tree_snapshot(installed) == before_skills
     assert global_agents.read_bytes() == before_agents
-    assert not (installed / install_skills.MANIFEST_NAME).exists()
+    assert not (installed / skill_pack_contract.MANIFEST_NAME).exists()
     assert transaction_dirs(installed) == []
 
 
@@ -1008,7 +995,7 @@ def test_install_refuses_to_claim_an_identical_unmanaged_same_name_skill(
         install_skills.install(root, installed, None)
 
     assert tree_snapshot(installed) == before_skills
-    assert not (installed / install_skills.MANIFEST_NAME).exists()
+    assert not (installed / skill_pack_contract.MANIFEST_NAME).exists()
     assert transaction_dirs(installed) == []
 
 
@@ -1023,7 +1010,7 @@ def test_install_rejects_manifest_path_traversal_without_touching_siblings(
     installed.mkdir(parents=True)
     victim.mkdir()
     (victim / "sentinel.txt").write_text("keep", encoding="utf-8")
-    (installed / install_skills.MANIFEST_NAME).write_text(
+    (installed / skill_pack_contract.MANIFEST_NAME).write_text(
         json.dumps(
             {
                 "format": 1,
@@ -1047,7 +1034,7 @@ def test_install_rejects_global_target_inside_the_skills_tree(tmp_path: Path) ->
     installed = tmp_path / "skills"
     write_source_skill(root, "alpha", "v1")
     write_template(root)
-    manifest_target = installed / install_skills.MANIFEST_NAME
+    manifest_target = installed / skill_pack_contract.MANIFEST_NAME
 
     with pytest.raises(ValueError, match="target topology"):
         install_skills.install(root, installed, manifest_target)
@@ -1104,12 +1091,7 @@ def test_recovery_rejects_a_forged_prefix_transaction_directory(
     transaction.mkdir()
     install_skills.write_transaction_state(
         transaction,
-        install_skills.preparing_transaction_state(
-            skills_dir,
-            global_agents,
-            [],
-            False,
-        ),
+        preparing_state(skills_dir, global_agents, []),
     )
 
     with pytest.raises(ValueError, match="Not a skill-pack transaction snapshot"):
@@ -1333,13 +1315,13 @@ def test_install_updates_only_existing_bootstrap_section(tmp_path: Path) -> None
         encoding="utf-8",
     )
 
-    assert install_skills.install_global_bootstrap(template, target) == "updated"
+    assert install_bootstrap(template.parent, target) == "updated"
     assert target.read_text(encoding="utf-8") == (
         "# Global Codex Instructions\n\nPersonal before.\n\n"
         "## Skill pack bootstrap\n\nManaged.\n\n"
         "## Personal After\n\nKeep me.\n"
     )
-    assert install_skills.install_global_bootstrap(template, target) == "present"
+    assert install_bootstrap(template.parent, target) == "present"
 
 
 def test_install_seeds_the_full_global_template_once(tmp_path: Path) -> None:
@@ -1354,7 +1336,7 @@ def test_install_seeds_the_full_global_template_once(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    assert install_skills.install_global_bootstrap(template, target) == "created"
+    assert install_bootstrap(template.parent, target) == "created"
     assert target.read_text(encoding="utf-8") == template.read_text(encoding="utf-8")
 
     target.write_text(
@@ -1364,7 +1346,7 @@ def test_install_seeds_the_full_global_template_once(tmp_path: Path) -> None:
         ),
         encoding="utf-8",
     )
-    assert install_skills.install_global_bootstrap(template, target) == "present"
+    assert install_bootstrap(template.parent, target) == "present"
     assert "Personal delegation policy." in target.read_text(encoding="utf-8")
 
 
@@ -1378,8 +1360,10 @@ def test_bootstrap_section_uses_one_real_level_two_heading(tmp_path: Path) -> No
         encoding="utf-8",
     )
 
-    assert install_skills.bootstrap_section(template) == (
-        "## Skill Pack Bootstrap\n\nManaged.\n"
+    target = tmp_path / "AGENTS.md"
+    target.write_text("## Skill pack bootstrap\n\nOld.\n", encoding="utf-8")
+    assert install_skills.render_global_bootstrap(template, target) == (
+        "updated", "## Skill Pack Bootstrap\n\nManaged.\n"
     )
 
     template.write_text(
@@ -1389,7 +1373,7 @@ def test_bootstrap_section_uses_one_real_level_two_heading(tmp_path: Path) -> No
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="exactly one"):
-        install_skills.bootstrap_section(template)
+        install_skills.render_global_bootstrap(template, target)
 
 
 def test_install_ignores_bootstrap_heading_inside_fenced_example(tmp_path: Path) -> None:
@@ -1404,10 +1388,7 @@ def test_install_ignores_bootstrap_heading_inside_fenced_example(tmp_path: Path)
         encoding="utf-8",
     )
 
-    status = install_skills.install_global_bootstrap(
-        root / "GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md",
-        target,
-    )
+    status = install_bootstrap(root, target)
 
     text = target.read_text(encoding="utf-8")
     assert status == "updated"
@@ -1430,10 +1411,7 @@ def test_install_migrates_legacy_skill_pack_guide(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    status = install_skills.install_global_bootstrap(
-        root / "GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md",
-        target,
-    )
+    status = install_bootstrap(root, target)
 
     text = target.read_text(encoding="utf-8")
     assert status == "migrated"
@@ -1528,11 +1506,11 @@ def test_install_detects_live_edits_after_snapshot_before_mutation(
         if edited:
             return result
         source = Path(source)
-        if target_kind in {"skill", "manifest"} and source == installed / install_skills.MANIFEST_NAME:
+        if target_kind in {"skill", "manifest"} and source == installed / skill_pack_contract.MANIFEST_NAME:
             if target_kind == "skill":
                 (installed / "alpha/SKILL.md").write_text("user edit", encoding="utf-8")
             else:
-                (installed / install_skills.MANIFEST_NAME).write_text(
+                (installed / skill_pack_contract.MANIFEST_NAME).write_text(
                     "user manifest edit\n",
                     encoding="utf-8",
                 )
@@ -1551,12 +1529,88 @@ def test_install_detects_live_edits_after_snapshot_before_mutation(
     if target_kind == "skill":
         assert (installed / "alpha/SKILL.md").read_text(encoding="utf-8") == "user edit"
     elif target_kind == "manifest":
-        assert (installed / install_skills.MANIFEST_NAME).read_text(
+        assert (installed / skill_pack_contract.MANIFEST_NAME).read_text(
             encoding="utf-8"
         ) == "user manifest edit\n"
     else:
         assert global_agents.read_text(encoding="utf-8") == "user global edit\n"
     assert transaction_dirs(installed) == []
+
+
+def test_install_retries_windows_contention_during_claim_and_swap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, installed = tmp_path / "repo", tmp_path / "skills"
+    write_source_skill(root, "alpha", "v1")
+    pending = {install_skills.PREPARING_TRANSACTION_NAME: 5, ".alpha.installing": 32}
+    rename = Path.rename
+
+    def briefly_locked(path: Path, target: Path):
+        if path.name in pending:
+            error = PermissionError("busy")
+            error.winerror = pending.pop(path.name)
+            raise error
+        return rename(path, target)
+
+    monkeypatch.setattr(Path, "rename", briefly_locked)
+    install_skills.install(root, installed, None)
+    assert not pending
+    assert (installed / "alpha/SKILL.md").read_text() == "v1"
+    assert transaction_dirs(installed) == []
+
+
+@pytest.mark.parametrize("winerror", [5, None])
+def test_install_preserves_previous_version_on_persistent_denial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, winerror: int | None,
+) -> None:
+    root, installed = tmp_path / "repo", tmp_path / "skills"
+    write_source_skill(root, "alpha", "v1")
+    install_skills.install(root, installed, None)
+    before = tree_snapshot(installed)
+    (root / "skills/astra/alpha/SKILL.md").write_text("v2")
+    rename = Path.rename
+    attempts = 0
+
+    def locked(path: Path, target: Path):
+        nonlocal attempts
+        if path == installed / ".alpha.installing" and target == installed / "alpha":
+            attempts += 1
+            if attempts > 10:
+                pytest.fail("unbounded rename retry")
+            error = PermissionError("denied")
+            error.winerror = winerror
+            raise error
+        return rename(path, target)
+
+    monkeypatch.setattr(Path, "rename", locked)
+    with pytest.raises(PermissionError, match="denied"):
+        install_skills.install(root, installed, None)
+    assert attempts > 1 if winerror else attempts == 1
+    assert tree_snapshot(installed) == before
+    assert transaction_dirs(installed) == []
+
+
+@pytest.mark.parametrize("changed", ["source", "destination"])
+def test_rename_stops_if_a_directory_is_replaced_or_claimed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str,
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "destination"
+    source.mkdir()
+    rename = Path.rename
+
+    def concurrent_change(path: Path, destination: Path):
+        if changed == "source":
+            rename(path, tmp_path / "original")
+        (tmp_path / changed).mkdir()
+        error = PermissionError("busy")
+        error.winerror = 33
+        raise error
+
+    monkeypatch.setattr(Path, "rename", concurrent_change)
+    with pytest.raises(PermissionError, match="busy"):
+        install_skills._rename_directory(source, target)
+    assert source.is_dir()
+    assert target.exists() == (changed == "destination")
 
 
 def test_install_rolls_back_every_skill_when_the_second_swap_fails(
@@ -1809,7 +1863,7 @@ def test_install_commits_the_planned_global_bootstrap_snapshot(
     assert result["updated"] == ["alpha"]
     assert result["global_bootstrap"] == "updated"
     assert global_agents.read_bytes() == install_skills.native_text_bytes(planned)
-    assert install_skills.preview_global_bootstrap(template, global_agents) == "updated"
+    assert install_skills.install(root, installed, global_agents, dry_run=True)["global_bootstrap"] == "updated"
 
 
 def test_install_restores_the_pack_when_global_bootstrap_write_fails(
@@ -1876,7 +1930,7 @@ def test_install_rolls_back_when_global_step_corrupts_the_manifest(
 
     def corrupt_manifest(target: Path, updated: str) -> None:
         original_write_global(target, updated)
-        (installed / install_skills.MANIFEST_NAME).write_text("{}", encoding="utf-8")
+        (installed / skill_pack_contract.MANIFEST_NAME).write_text("{}", encoding="utf-8")
 
     monkeypatch.setattr(
         install_skills,
@@ -1889,8 +1943,8 @@ def test_install_rolls_back_when_global_step_corrupts_the_manifest(
 
     transactions = transaction_dirs(installed)
     assert len(transactions) == 1
-    assert (installed / install_skills.MANIFEST_NAME).read_text(encoding="utf-8") == "{}"
-    (installed / install_skills.MANIFEST_NAME).write_bytes(
+    assert (installed / skill_pack_contract.MANIFEST_NAME).read_text(encoding="utf-8") == "{}"
+    (installed / skill_pack_contract.MANIFEST_NAME).write_bytes(
         (transactions[0] / "previous-manifest.json").read_bytes()
     )
     monkeypatch.setattr(
@@ -2048,7 +2102,7 @@ def test_install_preserves_recovery_snapshot_when_rollback_cannot_complete(
         encoding="utf-8"
     ) == "v1"
 
-    (installed / install_skills.MANIFEST_NAME).write_text("{", encoding="utf-8")
+    (installed / skill_pack_contract.MANIFEST_NAME).write_text("{", encoding="utf-8")
     with pytest.raises(RuntimeError, match="Unfinished skill-pack transaction"):
         install_skills.install(root, installed, global_agents)
 
@@ -2113,11 +2167,11 @@ def test_install_preserves_recovery_snapshot_when_rollback_cannot_complete(
             global_agents,
         )
     assert transactions[0].is_dir()
-    assert (installed / install_skills.MANIFEST_NAME).read_text(encoding="utf-8") == "{"
+    assert (installed / skill_pack_contract.MANIFEST_NAME).read_text(encoding="utf-8") == "{"
 
     (installed / "alpha").mkdir(exist_ok=True)
     (installed / "alpha/SKILL.md").write_text("v1", encoding="utf-8")
-    (installed / install_skills.MANIFEST_NAME).write_bytes(
+    (installed / skill_pack_contract.MANIFEST_NAME).write_bytes(
         (transactions[0] / "previous-manifest.json").read_bytes()
     )
 
@@ -2134,3 +2188,178 @@ def test_install_preserves_recovery_snapshot_when_rollback_cannot_complete(
 
     install_skills.install(root, installed, global_agents)
     assert (installed / "alpha/SKILL.md").read_text(encoding="utf-8") == "v2"
+
+
+def test_extra_cli_updates_one_package_without_managing_astra_or_bootstrap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    from scripts import validate_skills
+
+    root, target = tmp_path / "repo", tmp_path / "installed"
+    write_source_skill(root, "alpha", "astra")
+    for name in ("one", "two"):
+        package = root / "skills/extra" / name
+        package.mkdir(parents=True)
+        (package / "SKILL.md").write_text("v1")
+    monkeypatch.setattr(install_skills, "repo_root", lambda: root)
+
+    def run(*args: str) -> dict:
+        monkeypatch.setattr(sys, "argv", [
+            "install", "--skills-dir", str(target), "--extra", "one", "--json", *args,
+        ])
+        assert install_skills.main() == 0
+        return json.loads(capsys.readouterr().out)
+
+    assert run("--dry-run")["new"] == ["one"]
+    assert not target.exists()
+    assert run()["global_bootstrap"] == "skipped"
+    assert not (target / "alpha").exists()
+    assert not (target / "two").exists()
+    assert not (target / skill_pack_contract.MANIFEST_NAME).exists()
+    assert run()["unchanged"] == ["one"]
+    install_skills.install(root, target, None, extra="two")
+    install_skills.install(root, target, None)
+    before = tree_snapshot(target)
+    (root / "skills/extra/one/SKILL.md").write_text("v2")
+    assert run("--dry-run")["updated"] == ["one"]
+    assert tree_snapshot(target) == before
+    assert run()["updated"] == ["one"]
+    assert (target / "one/SKILL.md").read_text() == "v2"
+    after = tree_snapshot(target)
+    assert after.keys() == before.keys()
+    assert {f for f, data in before.items() if after[f] != data} == {
+        "one/SKILL.md", skill_pack_contract.manifest_name("one"),
+    }
+    assert validate_skills.validate_installed_skills(
+        root, ["one", "two"], str(target), True, extra="one",
+    ) == []
+    (target / "one/SKILL.md").write_text("personal")
+    assert validate_skills.validate_installed_skills(
+        root, ["one", "two"], str(target), True, extra="one",
+    )
+    with pytest.raises(ValueError, match="modified managed skill"):
+        install_skills.install(root, target, None, extra="one")
+    assert (target / "one/SKILL.md").read_text() == "personal"
+
+
+def test_extra_cannot_adopt_or_retire_another_package(tmp_path: Path) -> None:
+    root, target = tmp_path / "repo", tmp_path / "installed"
+    write_source_skill(root, "alpha", "astra")
+    source = root / "skills/extra/optional"
+    source.mkdir(parents=True)
+    (source / "SKILL.md").write_text("v2")
+    install_skills.install(root, target, None)
+    (target / "optional").mkdir()
+    (target / "optional/SKILL.md").write_text("local")
+    before = tree_snapshot(target)
+    for name in ("../alpha", "unknown", "optional"):
+        with pytest.raises(ValueError, match="Invalid Extra|Unknown Extra|unmanaged"):
+            install_skills.install(root, target, None, extra=name)
+    assert tree_snapshot(target) == before
+    forged = json.loads((target / skill_pack_contract.MANIFEST_NAME).read_bytes())
+    forged["source"] = "skills/extra"
+    (target / skill_pack_contract.manifest_name("optional")).write_text(json.dumps(forged))
+    before = tree_snapshot(target)
+    with pytest.raises(ValueError, match="must own only optional"):
+        install_skills.install(root, target, None, extra="optional")
+    assert tree_snapshot(target) == before
+
+
+def test_interrupted_extra_update_recovers_only_with_the_original_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, target = tmp_path / "repo", tmp_path / "installed"
+    write_source_skill(root, "alpha", "astra")
+    source = root / "skills/extra/optional"
+    source.mkdir(parents=True)
+    (source / "SKILL.md").write_text("v1")
+    install_skills.install(root, target, None)
+    install_skills.install(root, target, None, extra="optional")
+    before = tree_snapshot(target)
+    (source / "SKILL.md").write_text("v2")
+    write = install_skills.write_manifest
+
+    def interrupt(path: Path, payload: dict) -> None:
+        write(path, payload)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(install_skills, "write_manifest", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        install_skills.install(root, target, None, extra="optional")
+    transaction, = transaction_dirs(target)
+    for wrong in (None, "alpha"):
+        with pytest.raises(ValueError, match="same Extra"):
+            install_skills.recover_transaction(transaction, target, None, extra=wrong)
+    assert (target / "optional/SKILL.md").read_text() == "v2"
+    result = install_skills.recover_transaction(transaction, target, None, extra="optional")
+    assert result["status"] == "restored"
+    assert tree_snapshot(target) == before
+    assert not transaction.exists()
+
+
+def preparing_state(skills: Path, agents: Path | None, names: list[str]) -> dict[str, object]:
+    return install_skills.InstallPlan(
+        skills_dir=skills, global_agents=agents, mutated_names=tuple(names),
+        skills_dir_existed=False, manifest_existed=False, global_agents_existed=False,
+        previous_hashes={}, planned_hashes={name: "1" * 64 for name in names},
+        manifest_sha256=None, manifest_target_sha256="0" * 64,
+        global_agents_sha256=None, global_agents_target_sha256="2" * 64 if agents else None,
+    ).to_state()
+
+
+def install_bootstrap(root: Path, target: Path) -> str:
+    if not (root / "skills/astra/alpha").exists():
+        write_source_skill(root, "alpha", "v1")
+    return install_skills.install(root, root / "installed", target)["global_bootstrap"]
+
+
+@pytest.mark.parametrize("heading", ["# Personal", "  ## Personal", "## Personal ##"])
+def test_bootstrap_stops_at_personal_headings(tmp_path: Path, heading: str) -> None:
+    write_template(tmp_path)
+    target = tmp_path / "AGENTS.md"
+    tail = heading + "\n\nKeep this.\n"
+    target.write_text("## Skill pack bootstrap\n\nOld.\n\n" + tail, encoding="utf-8")
+    assert install_bootstrap(tmp_path, target) == "updated"
+    assert target.read_text(encoding="utf-8").endswith(tail)
+    assert install_bootstrap(tmp_path, target) == "present"
+
+
+@pytest.mark.parametrize("heading", ["## Personal", "# Personal"])
+def test_ambiguous_legacy_migration_preserves_instructions(tmp_path: Path, heading: str) -> None:
+    write_template(tmp_path)
+    target = tmp_path / "AGENTS.md"
+    original = ("## Skill Pack Guide\n## Routing Handles\n" + heading +
+                "\nKeep me.\n## Suggestion Index\n## Boundary\nOld.\n")
+    target.write_text(original, encoding="utf-8")
+    with pytest.raises(ValueError, match="Ambiguous legacy"):
+        install_bootstrap(tmp_path, target)
+    assert target.read_text(encoding="utf-8") == original
+    assert not (tmp_path / "installed").exists()
+
+
+def test_install_stages_only_changes_and_preserves_unrelated_cache(tmp_path: Path, monkeypatch) -> None:
+    root, target = tmp_path / "repo", tmp_path / "installed"
+    for name in ("alpha", "beta"):
+        write_source_skill(root, name, "v1")
+    install_skills.install(root, target, None)
+    cache = target / "alpha/__pycache__/runtime.pyc"
+    cache.parent.mkdir()
+    cache.write_bytes(b"cache")
+    copied = []
+    copy = install_skills.copy_skill_tree
+
+    def record(source, destination):
+        copied.append(source.name)
+        copy(source, destination)
+
+    monkeypatch.setattr(install_skills, "copy_skill_tree", record)
+    (root / "skills/astra/beta/SKILL.md").write_text("v2")
+    result = install_skills.install(root, target, None)
+    assert copied == result["updated"] == ["beta"]
+    assert (target / "beta/SKILL.md").read_text() == "v2"
+    write_template(root)
+    copied.clear()
+    result = install_skills.install(root, target, tmp_path / "AGENTS.md")
+    assert result["global_bootstrap"] == "created"
+    assert copied == []
+    assert cache.read_bytes() == b"cache"

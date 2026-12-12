@@ -69,10 +69,11 @@ alone cannot authorize a handoff or removal.
 | Clean up | `mechanical.cleanup_eligible` | `cleanup_eligible` |
 
 Status retains the original candidate and integration commits for cleaned
-lanes, rechecks ancestry against current HEAD and reports the live tip
+lanes, checks the original integration and current ancestry, and reports the live tip
 as `observed_lane_head`. During interrupted cleanup a valid receipt supplies
 the removed candidate and run identity. Invalid metadata or failed observations,
-including unreadable readiness records, fail status. Absent readiness records,
+including duplicate inventory keys or unreadable readiness records, fail status.
+Absent readiness records,
 failed checks and dirty, active or unintegrated work can still be reported.
 
 Confirm worker and process release separately. Require a task-scoped commit

@@ -28,10 +28,11 @@ retire it according to the evidence.
 - Put disposable test, review, and scratch output under `.tmp/<purpose>`; do
   not create cache or `.tmp-*` directories at the repository root.
 - Validate Astra and Extras with `python -m scripts.validate_skills`.
-- For research catalog changes, run `python -m scripts.research_catalog validate`.
+  Add `--public -v` to check publishable files, including untracked additions.
 - Preview managed install/update: `python -m scripts.install_skills --dry-run`
 - Sync the installed Astra skills pack: `python -m scripts.install_skills`.
-  This deploys `skills/astra/`; installation ownership is described in `CONTEXT.md`.
+  For [one Extra](INSTALLATION.md#install-one-extra), add `--extra NAME` to
+  preview, install and installed-copy validation commands.
 - Whitespace/diff checks: `git diff --check`, `git diff --cached --check`
 
 ## Pointers

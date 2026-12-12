@@ -1,17 +1,12 @@
-# Operate, Respond, Refresh, and Retire
+# Operate, respond, refresh and retire
 
-Read this file when the requested operation concerns an active system,
-production-readiness scope reaches field operation, or the task includes
-refresh, incident response, rollback, or retirement.
+Use the relevant sections for field readiness, live behavior, refresh,
+adaptation, incident response, rollback or retirement.
 
 ## Resolve authority before effects
 
-Separate:
-
-- **Observe or diagnose:** read-only inspection, evidence collection, and
-  recommended response.
-- **Respond or recover:** state-changing stop, traffic control, isolation,
-  fallback, rollback, repair, or replay.
+Keep review, observation and diagnosis read-only. Recommend containment or
+recovery without changing traffic, schedules, outputs or learned state.
 
 Before an effect, identify the lifecycle-transition owner, escalation route,
 and explicit execution authority or approved automatic safety control. Tests,
@@ -23,9 +18,9 @@ and material external effects. Distinguish `not attempted`, `zero effect`,
 `success`, `partial effect`, and `uncertain effect`. A request acknowledgement,
 tool return, or desired configuration is not state read-back. For a partial or
 uncertain effect, stop dependent transitions, preserve affected identity,
-contain when required, and follow the recovery path. Retry only under proved
-idempotency or deduplication, or after reconciliation establishes that a new
-attempt is safe.
+follow the authorized recovery path and escalate any unresolved risk.
+Retry only when idempotency, deduplication or reconciliation establishes that
+a new attempt is safe.
 
 ## Monitor field behavior
 
@@ -38,8 +33,9 @@ component uptime is dependency evidence, not proof of the end-to-end service
 objective. When an objective or measurement route is missing, block only the
 dependent readiness, ramp, or scale decision and continue safe observation.
 
-Correlate secure internal telemetry with release/artifact identity, Purpose
-Lock, config and data-contract versions, and rollout cohort. Select applicable:
+Correlate internal telemetry with the release, purpose, configuration,
+data versions and rollout cohort. Protect sensitive data. Monitor only
+what affects the decision.
 
 - availability, errors, timeouts, queue depth, throughput, latency, memory,
   energy, and cost;
@@ -60,9 +56,9 @@ Give every actionable alert an owner, triage condition, evidence pointer, and
 recovery playbook. Treat drift as diagnostic evidence, not proof of degradation
 or attack.
 
-Evaluate consequential service signals against the metric, window, target or
-budget, and breach action in the Delivery Contract. Dashboard existence and
-single-point observations are not service-objective evidence.
+Check the measured population, unit, window and target against the service
+objective. Verify the agreed response to a breach. A single dashboard reading
+cannot establish performance over an entire window.
 
 When staleness can invalidate use, define age from the freshness-bearing source
 for that failure mode—such as the training-data cutoff, evidence cutoff, or last
@@ -74,10 +70,10 @@ create a refresh candidate; it never authorizes promotion.
 
 ## Refresh and adaptation
 
-Manual requests, schedules, qualified new data, verified degradation, contract
-or policy changes, and implementation changes may create a candidate. They
-never authorize validation, staging, or activation. Re-enter all applicable
-data, evaluation, security, promotion, and rollout gates.
+New data, schedules, degradation or policy changes can trigger a refresh under
+the established policy. A refresh alone grants no permission to validate,
+stage or activate the candidate. Reapply the relevant data, risk,
+[evaluation](EVALUATION.md) and [delivery](DELIVERY.md) checks.
 
 Keep feedback and observed outcomes separate from trusted training labels until
 provenance, consent, exposure, selection, intervention, attribution, maturity,
@@ -86,17 +82,18 @@ and label quality are checked.
 For bounded in-place adaptation or online learning, bind each learned-state
 epoch to:
 
-- base release and Purpose Lock;
+- base release and applicable purpose version;
 - update policy, permitted adaptation envelope, and update window/data;
 - checkpoint and active-state identity;
 - evaluation isolation and current evidence;
 - field telemetry and safe-stop condition; and
 - rollback state and compatibility.
 
-If the project lacks a candidate/promotion mechanism or safe rollback for live
-learned state, freeze adaptation and return that specialized branch incomplete.
-Do not treat every event as a fully promoted release or let mutable state evade
-release identity.
+If changes to live learned state cannot be evaluated, approved or rolled back
+safely, report the gap and recommend pausing adaptation. Pause it only under
+explicit authority or an approved automatic control. Verify the resulting
+state. Track adaptation within the approved envelope without requiring a
+release for each event.
 
 ## Contain and recover
 

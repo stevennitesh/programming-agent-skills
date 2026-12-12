@@ -834,3 +834,43 @@ def test_residual_cleanup_rechecks_identity_after_registration_lookup(tmp_path, 
     cleaned, reason = recover(repo.resolve(), root.resolve(), worktree, base)
     assert not cleaned and "does not match residual path" in reason
     assert worktree.is_dir() and original.is_dir() and receipt.is_file()
+
+
+def test_duplicate_run_keys_cannot_hide_an_unfinished_lane(tmp_path):
+    repo, root, base, packet = lane(tmp_path, named=True)
+    inventory = root / ".runs/delivery.json"
+    original = inventory.read_text(encoding="utf-8")
+    done = {"worktree": str(root / "done"), "base": base, "state": "cleaned",
+            "lane_head": base, "integration_head": base}
+    damaged = original.rstrip()[:-1] + ', "lanes": ' + json.dumps({"done": done}) + '}'
+    inventory.write_text(damaged, encoding="utf-8")
+    args = ["--repo", str(repo), "--root", str(root), "--run", "delivery"]
+    for operation in ("status", "verify-cleanup", "cleanup"):
+        proof = [] if operation == "status" else ["--integration-head", base]
+        code, result = call(operation, *args, *proof)
+        assert code == 1 and "run inventory" in result["error"], result
+    assert inventory.read_text(encoding="utf-8") == damaged
+    assert Path(packet["worktree"]).is_dir()
+
+
+def test_cleaned_lane_requires_evidence_of_original_integration(tmp_path):
+    repo, root, base, packet = lane(tmp_path, named=True)
+    args = ["--repo", str(repo), "--root", str(root), "--run", "delivery"]
+    proof = ["--integration-head", base]
+    code, cleaned = call("cleanup", *args, *proof)
+    assert code == 0 and cleaned["removed"] == [packet["worktree"]]
+    inventory = root / ".runs/delivery.json"
+    data = json.loads(inventory.read_text(encoding="utf-8"))
+    data["lanes"]["one"]["integration_head"] = "0" * len(base)
+    inventory.write_text(json.dumps(data), encoding="utf-8")
+    code, status = call("status", *args)
+    assert code == 1 and not status["lanes"][0]["finish_clean"]
+    code, verified = call("verify-cleanup", *args, *proof)
+    assert code == 1 and not verified["finish_clean"]
+
+
+def test_cleanup_needs_a_lane_or_run(tmp_path):
+    repo, base = repository(tmp_path)
+    code, result = call("cleanup", "--repo", str(repo), "--root", str(tmp_path / "lanes"),
+                        "--integration-head", base)
+    assert code == 1 and "--completed" in result["error"]

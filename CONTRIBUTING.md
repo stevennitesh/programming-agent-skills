@@ -13,7 +13,8 @@ For a focused edit, use the [design criteria](docs/astra/design-brief.md#what-ea
 and check the affected [selection examples](docs/astra/selection-examples.md).
 
 Maintain managed skills in `skills/astra/` and optional packages in
-`skills/extra/`. Validation covers both. Only Astra is deployed by the installer.
+`skills/extra/`. Validation covers both. Installation defaults to Astra.
+[Install an Extra](INSTALLATION.md#install-one-extra) by name.
 
 ## Development setup
 
@@ -35,6 +36,11 @@ For ordinary Astra or validator changes:
 python -m scripts.pytest_focused
 python -m scripts.validate_skills --public
 ```
+
+Public validation includes new, untracked files in the active scan and checks
+that links in current guides and skills can survive a clean checkout. Use
+`--public -v` to compare the Git index with files present in the working tree.
+Include any required new files when staging the change.
 
 Run the full suite when the change affects shared helpers, installation,
 transactions, manifest migration, or broad repository contracts:

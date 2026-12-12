@@ -1118,3 +1118,50 @@ def test_verify_cli_keeps_snapshots_in_report_and_propagates_failed_command(tmp_
     assert "fingerprints" not in result.stdout and summary["check"]["source_paths_total"] == 3
     receipt = state(tmp_path)["checks"][0]
     assert receipt["source_identity"]["fingerprints"] and (tmp_path / receipt["log"]["path"]).is_file()
+
+
+@pytest.mark.parametrize("command,flag,first,second,filename", [
+    ("prepare-audit", "--subsystem", "alpha", "beta", "audit-{}.json"),
+    ("prepare-analysis", "--candidate", "alpha-fix", "beta-fix", "analysis-{}.json"),
+])
+def test_prepare_multiple_checks_all_selections_and_existing_drafts_before_writing(
+    tmp_path, command, flag, first, second, filename,
+):
+    independent_findings(tmp_path)
+    folder = report(tmp_path).parent
+    first_path = folder / filename.format(first)
+    # The audit setup already produced both drafts. Use an unoccupied name for the first.
+    if first_path.exists():
+        first_path.rename(first_path.with_suffix(".original"))
+    code, _ = cli(tmp_path, command, flag, first, flag, "missing")
+    assert code == 2 and not first_path.exists()
+    second_path = folder / filename.format(second)
+    second_path.write_text("retained judgment", encoding="utf-8")
+    code, error = cli(tmp_path, command, flag, first, flag, second)
+    assert code == 2 and "already exists" in error["error"]
+    assert not first_path.exists()
+    assert second_path.read_text(encoding="utf-8") == "retained judgment"
+
+
+def test_multi_audit_keeps_one_report_revision_during_an_intervening_edit(tmp_path, monkeypatch, capsys):
+    mapped(tmp_path)
+    path = report(tmp_path)
+    initial = sha(path)
+    write = atlas._write_packet
+
+    def write_then_edit(*args, **kwargs):
+        result = write(*args, **kwargs)
+        if result["subsystem_id"] == "alpha":
+            atlas.edit_presentation(repo_root=tmp_path, report=path, kind="subsystem",
+                                    identifier="beta", title="Revised label")
+        return result
+
+    monkeypatch.setattr(atlas, "_write_packet", write_then_edit)
+    assert atlas.main(["prepare-audit", "--repo-root", str(tmp_path), "--report", str(path),
+                       "--subsystem", "alpha", "--subsystem", "beta"]) == 0
+    packets = json.loads(capsys.readouterr().out)["packets"]
+    assert sha(path) != initial
+    assert [row["subsystem_id"] for row in packets] == ["alpha", "beta"]
+    for row in packets:
+        draft = json.loads(Path(row["packet"]).read_text(encoding="utf-8"))
+        assert draft["expected_report_sha256"] == row["report_sha256"] == initial

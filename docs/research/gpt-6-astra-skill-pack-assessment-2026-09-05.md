@@ -173,7 +173,7 @@ supply the user's meaning, the actual environment, or the evidence for a result.
 | Review judgment | A candidate needs independent assessment | A real obligation, reachable scenario, decisive evidence, consequence and proportionate correction; agreement is not evidence |
 
 The local sources already contain much of this knowledge:
-[engineering contract](../agents/engineering-contract.md),
+[engineering contract](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/docs/agents/engineering-contract.md),
 [Implement proof guidance](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/implement/SKILL.md),
 [finding contract](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/change-review/FINDING-CONTRACT.md),
 [design](https://github.com/stevennitesh/programming-agent-skills/blob/f7000aa92888b113267f2a6b47c680326d3b0a99/skills/custom/codebase-design/SKILL.md), and

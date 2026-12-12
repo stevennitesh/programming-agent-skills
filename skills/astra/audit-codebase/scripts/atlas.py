@@ -1061,20 +1061,20 @@ def _catalog(state: dict[str, Any]) -> _Catalog:
     return candidates, findings
 
 
-def _target(value: object, state: dict[str, Any], *, catalog: _Catalog | None = None) -> dict[str, str]:
+def _target(value: object, catalog: _Catalog) -> dict[str, str]:
     target = _obj(value, "outcome target")
     _strict(target, {"kind", "id"}, set(), "outcome target")
     kind = _text(target["kind"], "target kind")
     if kind not in {"candidate", "finding"}:
         raise ReportError("target kind must be candidate or finding")
     identifier = _id(target["id"], "target id")
-    candidates, findings = catalog if catalog is not None else _catalog(state)
+    candidates, findings = catalog
     if identifier not in (candidates if kind == "candidate" else findings):
         raise ReportError(f"unknown {target['kind']} {identifier}")
     return {"kind": kind, "id": identifier}
 
 
-def _outcome(value: object, state: dict[str, Any], root: Path | None = None) -> dict[str, Any]:
+def _outcome(value: object, state: dict[str, Any], catalog: _Catalog, root: Path | None = None) -> dict[str, Any]:
     raw = _obj(value, "outcome")
     optional = {"source_identity", "reference", "destination", "check_ids"} | ({"recorded_at", "finding_ids", "finding_sha256", "candidate_sha256"} if root is None else set())
     _strict(raw, {"id", "target", "type", "summary", "evidence"}, optional, "outcome")
@@ -1082,30 +1082,30 @@ def _outcome(value: object, state: dict[str, Any], root: Path | None = None) -> 
     if kind not in {"implemented", "verified", "deferred", "committed", "deployed", "reopened"}:
         raise ReportError("unsupported outcome type")
     result = {
-        "id": _id(raw["id"], "outcome id"), "target": _target(raw["target"], state), "type": kind,
+        "id": _id(raw["id"], "outcome id"), "target": _target(raw["target"], catalog), "type": kind,
         "summary": _text(raw["summary"], "outcome summary"),
         "evidence": _texts(raw["evidence"], "outcome evidence", empty=False),
     }
     if kind in {"implemented", "verified"} and "source_identity" not in raw:
         raise ReportError(f"{kind} outcome requires its observed source identity")
     if result["target"]["kind"] == "candidate":
-        ids = _catalog(state)[0][result["target"]["id"]]["record"]["finding_ids"] if root is not None else raw.get("finding_ids")
+        ids = catalog[0][result["target"]["id"]]["record"]["finding_ids"] if root is not None else raw.get("finding_ids")
         result["finding_ids"] = _texts(ids, "outcome finding ids", empty=False)
-        if set(result["finding_ids"]) - set(_catalog(state)[1]):
+        if set(result["finding_ids"]) - set(catalog[1]):
             raise ReportError("outcome names an unknown finding")
     elif "finding_ids" in raw:
         raise ReportError("only candidate outcomes bind a finding group")
     if kind == "verified":
         ids = result.get("finding_ids", [result["target"]["id"]])
         result["finding_sha256"] = (_finding_digest_map(raw.get("finding_sha256"), ids) if root is None
-                                    else _finding_digests(state, ids))
-        result["candidate_sha256"] = (_candidate_digest_map(raw.get("candidate_sha256"), state, [result["target"]]) if root is None
-                                      else _check_candidate_digests(state, [result["target"]]))
+                                    else _finding_digests(catalog, ids))
+        result["candidate_sha256"] = (_candidate_digest_map(raw.get("candidate_sha256"), catalog, [result["target"]]) if root is None
+                                      else _check_candidate_digests(catalog, [result["target"]]))
     elif {"finding_sha256", "candidate_sha256"} & set(raw):
         raise ReportError("only verified outcomes bind proof contracts")
     if "source_identity" in raw:
         packet = _source_packet(raw["source_identity"], "outcome source")
-        result["source_identity"] = _verify_source_packet(root, packet, _outcome_required_paths(state, result)) if root is not None else packet
+        result["source_identity"] = _verify_source_packet(root, packet, _outcome_required_paths(state, result, catalog)) if root is not None else packet
     if "check_ids" in raw:
         if kind != "verified":
             raise ReportError("only verified outcomes reference checks")
@@ -1132,12 +1132,12 @@ def _outcome(value: object, state: dict[str, Any], root: Path | None = None) -> 
             packet = result["source_identity"]
             if any(packet["fingerprints"].get(path) != fingerprint for path, fingerprint in check["source_identity"]["fingerprints"].items()):
                 raise ReportError("verified outcome inputs do not match its receipt; run or carry forward the check")
-            if root is not None and check["ownership_sha256"] != _check_ownership(state, check["targets"]):
+            if root is not None and check["ownership_sha256"] != _check_ownership(state, check["targets"], catalog):
                 raise ReportError("verified outcome ownership differs from its receipt")
             if root is not None:
                 _check_log(root, check)
             checked_paths.update(check["source_identity"]["paths"])
-        if root is not None and set(_outcome_required_paths(state, result)) - checked_paths:
+        if root is not None and set(_outcome_required_paths(state, result, catalog)) - checked_paths:
             raise ReportError("verification receipts omit required bound source")
     if kind == "committed":
         reference = _text(raw.get("reference"), "commit reference")
@@ -1155,12 +1155,12 @@ def _outcome(value: object, state: dict[str, Any], root: Path | None = None) -> 
     return result
 
 
-def _delivery(value: object, state: dict[str, Any]) -> dict[str, Any]:
+def _delivery(value: object, catalog: _Catalog) -> dict[str, Any]:
     raw = _obj(value, "delivery requirement")
     _strict(raw, {"target", "commit", "deployments", "reason"}, set(), "delivery requirement")
     if not isinstance(raw["commit"], bool):
         raise ReportError("delivery commit requirement must be boolean")
-    return {"target": _target(raw["target"], state), "commit": raw["commit"],
+    return {"target": _target(raw["target"], catalog), "commit": raw["commit"],
             "deployments": _texts(raw["deployments"], "deployment destinations"), "reason": _text(raw["reason"], "delivery authority or reason")}
 
 
@@ -1208,7 +1208,7 @@ def _work_status(state: dict[str, Any], target: dict[str, str], *, catalog: _Cat
             status = "verified"
             proof_ids = [identifier for work in linked_work for identifier in work["current_proof_outcome_ids"]]
             verified_paths = set()
-            candidate_digest = _candidate_digests(state, [target["id"]])[target["id"]]
+            candidate_digest = _candidate_digests(catalog, [target["id"]])[target["id"]]
             for fid in item["record"]["finding_ids"]:
                 decisions_for_finding = [event for _, event in _target_events(state, {"kind": "finding", "id": fid}) if event["type"] in {"implemented", "verified", "deferred", "reopened"}]
                 proof = decisions_for_finding[-1]
@@ -1268,8 +1268,8 @@ def _required_paths(state: dict[str, Any], record: dict[str, Any]) -> list[str]:
                   set(record.get("analysis", {}).get("source_identity", {}).get("paths", [])))
 
 
-def _outcome_required_paths(state: dict[str, Any], event: dict[str, Any]) -> list[str]:
-    candidates, findings = _catalog(state)
+def _outcome_required_paths(state: dict[str, Any], event: dict[str, Any], catalog: _Catalog) -> list[str]:
+    candidates, findings = catalog
     target = event["target"]
     item = (candidates if target["kind"] == "candidate" else findings)[target["id"]]
     paths = set(_required_paths(state, item["record"]))
@@ -1336,7 +1336,6 @@ def _refresh_observation(state: dict[str, Any], root: Path) -> None:
     sources = _SourceObservationCache(root)
     revisions = _reconciliation_revisions(state)
     audit_indices = {item["selection"]: index for index, item in enumerate(state["history"]) if item["operation"] == "audit"}
-    analysis_indices = {item["selection"]: index for index, item in enumerate(state["history"]) if item["operation"] == "analyze"}
 
     def observe(packet: dict[str, Any]) -> dict[str, Any]:
         key = _canonical(packet)
@@ -1358,7 +1357,8 @@ def _refresh_observation(state: dict[str, Any], root: Path) -> None:
         for sub in state["subsystems"]
     }
     state["candidate_source_changes"], state["candidate_freshness"] = {}, {}
-    candidates, findings = _catalog(state)
+    catalog = _catalog(state)
+    candidates, findings = catalog
     for sub in state["subsystems"]:
         for candidate in sub.get("audit", {}).get("candidates", []):
             item = candidates[candidate["id"]]
@@ -1378,14 +1378,14 @@ def _refresh_observation(state: dict[str, Any], root: Path) -> None:
         if "source_identity" not in event:
             continue
         packet = event["source_identity"]
-        observation = _scope_observation(observe(packet), packet, _outcome_required_paths(state, event))
+        observation = _scope_observation(observe(packet), packet, _outcome_required_paths(state, event, catalog))
         if event["type"] == "verified":
-            current = _finding_digests(state, sorted(event["finding_sha256"]))
+            current = _finding_digests(catalog, sorted(event["finding_sha256"]))
             changed = sorted(fid for fid, digest in event["finding_sha256"].items() if current[fid] != digest)
             if changed:
                 observation = {**observation, "freshness": "changed", "changed_findings": changed}
             if event["target"]["kind"] == "candidate":
-                current = _candidate_digests(state, sorted(event["candidate_sha256"]))
+                current = _candidate_digests(catalog, sorted(event["candidate_sha256"]))
                 changed = sorted(cid for cid, digest in event["candidate_sha256"].items() if current[cid] != digest)
                 if changed:
                     observation = {**observation, "freshness": "changed", "changed_candidates": changed}
@@ -1842,7 +1842,6 @@ def _maintenance_html(state: dict[str, Any], catalog: _Catalog) -> str:
         return _list(observation["changed_paths"] + metadata)
 
     candidates, findings = catalog
-    revisions = _reconciliation_revisions(state)
     drift = state["map_drift"]
     warnings = []
     if drift["needs_reconcile"]:
@@ -2201,9 +2200,10 @@ def _validate_state(state: dict[str, Any]) -> None:
     for item in state["systemic_findings"]:
         if item["origin_subsystem_id"] not in known or set(item["affected_scope"]) - known:
             raise ReportError("systemic finding names an unknown subsystem")
+    catalog = _catalog(state)
     ids = []
     for event in state["outcomes"]:
-        _outcome(event, state)
+        _outcome(event, state, catalog)
         ids.append(event["id"])
     if len(ids) != len(set(ids)):
         raise ReportError("duplicate outcome ids")
@@ -2212,16 +2212,16 @@ def _validate_state(state: dict[str, Any]) -> None:
         raise ReportError("source observations must cover all bound outcomes")
     targets = []
     for requirement in state["delivery_requirements"]:
-        targets.append(_canonical(_delivery(requirement, state)["target"]))
+        targets.append(_canonical(_delivery(requirement, catalog)["target"]))
     if len(targets) != len(set(targets)):
         raise ReportError("duplicate delivery requirements")
     for record in state["preview"]:
         _preview_record(record, stored=True)
-    _validate_presentation(state)
+    _validate_presentation(state, catalog)
     preview_keys = [(record["environment"], record["capability"]) for record in state["preview"]]
     if len(preview_keys) != len(set(preview_keys)):
         raise ReportError("duplicate preview capability records")
-    candidates, findings = _catalog(state)
+    candidates, findings = catalog
     for stored in state["history"]:
         prior = stored.get("superseded", {})
         if "audit" in prior:
@@ -2245,12 +2245,12 @@ def _validate_state(state: dict[str, Any]) -> None:
             raise ReportError(f"{name} must contain unique records")
     seen_checks = set()
     for row in state["checks"]:
-        _check_record(row, state)
+        _check_record(row, catalog)
         if "reused_from" in row and row["reused_from"] not in seen_checks:
             raise ReportError("reused check must reference an earlier receipt")
         seen_checks.add(row["id"])
     for row in state["gap_dispositions"]:
-        _gap_disposition(row, state)
+        _gap_disposition(row, state, catalog)
     for row in state["batches"]:
         _strict(_obj(row, "batch receipt"), {"id", "sha256", "packets", "recorded_at"}, set(), "batch receipt")
         _id(row["id"], "batch receipt id")
@@ -2373,12 +2373,13 @@ def _record_outcomes(raw: dict[str, Any], state: dict[str, Any], root: Path) -> 
     events, requirements = raw.get("events", []), raw.get("delivery_requirements", [])
     if not isinstance(events, list) or not isinstance(requirements, list) or not (events or requirements):
         raise ReportError("record-outcome requires events or delivery requirements")
-    normalized = [_outcome(value, state, root) for value in events]
+    catalog = _catalog(state)
+    normalized = [_outcome(value, state, catalog, root) for value in events]
     existing = {event["id"] for event in state["outcomes"]}
     ids = [event["id"] for event in normalized]
     if existing & set(ids) or len(ids) != len(set(ids)):
         raise ReportError("outcome ids must be new and unique")
-    normalized_requirements = [_delivery(value, state) for value in requirements]
+    normalized_requirements = [_delivery(value, catalog) for value in requirements]
     targets = [_canonical(row["target"]) for row in normalized_requirements]
     if len(targets) != len(set(targets)):
         raise ReportError("delivery requirements repeat a target")
@@ -2391,12 +2392,10 @@ def _record_outcomes(raw: dict[str, Any], state: dict[str, Any], root: Path) -> 
     return state
 
 
-def _gap_claim(target: object, state: dict[str, Any], *, catalog: _Catalog | None = None) -> tuple[dict[str, str], dict[str, Any], list[str]]:
+def _gap_claim(target: object, state: dict[str, Any], *, catalog: _Catalog) -> tuple[dict[str, str], dict[str, Any], list[str]]:
     target = _obj(target, "gap target")
     if target.get("kind") == "finding":
-        if catalog is None:
-            catalog = _catalog(state)
-        selected = _target(target, state, catalog=catalog)
+        selected = _target(target, catalog)
         item = catalog[1][selected["id"]]
         if item["record"]["kind"] != "gap" or item["historical"]:
             raise ReportError("gap disposition requires a current gap finding")
@@ -2411,7 +2410,7 @@ def _gap_claim(target: object, state: dict[str, Any], *, catalog: _Catalog | Non
     return target, {"record": lens, "source_identity": sub["audit"]["source_identity"]}, sub["owned_paths"]
 
 
-def _gap_disposition(value: object, state: dict[str, Any], root: Path | None = None) -> dict[str, Any]:
+def _gap_disposition(value: object, state: dict[str, Any], catalog: _Catalog, root: Path | None = None) -> dict[str, Any]:
     row = _obj(value, "gap disposition")
     _strict(row, {"id", "target", "disposition", "summary", "evidence", "remaining_question", "revisit_when", "source_identity"},
             {"claim_sha256", "recorded_at"} if root is None else set(), "gap disposition")
@@ -2424,7 +2423,7 @@ def _gap_disposition(value: object, state: dict[str, Any], root: Path | None = N
     revisit = _text(row["revisit_when"], "gap revisit condition", empty=disposition == "closed")
     packet = _source_packet(row["source_identity"], "gap source")
     if root is not None:
-        target, claim, required = _gap_claim(row["target"], state)
+        target, claim, required = _gap_claim(row["target"], state, catalog=catalog)
         _verify_source_packet(root, packet, required)
         claim_sha = _digest(_canonical(claim))
     else:
@@ -2434,7 +2433,7 @@ def _gap_disposition(value: object, state: dict[str, Any], root: Path | None = N
         # Historical lens claims may have been replaced by later audits.
         target = _obj(target, "stored gap target")
         if target.get("kind") == "finding":
-            _target(target, state)
+            _target(target, catalog)
         else:
             _strict(target, {"kind", "subsystem_id", "class"}, set(), "stored lens target")
             if target["kind"] != "lens" or target["class"] not in _LENSES or target["subsystem_id"] not in {sub["id"] for sub in state["subsystems"] + state["retired_subsystems"]}:
@@ -2449,7 +2448,8 @@ def _record_gaps(raw: dict[str, Any], state: dict[str, Any], root: Path) -> None
     _strict(raw, {"version", "expected_report_sha256", "gaps"}, set(), "gap manifest")
     if not isinstance(raw["gaps"], list) or not raw["gaps"]:
         raise ReportError("record-gaps requires dispositions")
-    rows = [_gap_disposition(row, state, root) for row in raw["gaps"]]
+    catalog = _catalog(state)
+    rows = [_gap_disposition(row, state, catalog, root) for row in raw["gaps"]]
     ids = [row["id"] for row in rows]
     if len(ids) != len(set(ids)) or set(ids) & {row["id"] for row in state["gap_dispositions"]}:
         raise ReportError("gap disposition ids must be new and unique")
@@ -2531,8 +2531,7 @@ def _verification_reuse_differences(previous: dict[str, Any], current: dict[str,
     return differences
 
 
-def _check_ownership(state: dict[str, Any], targets: Sequence[dict[str, str]]) -> str:
-    catalog = _catalog(state)
+def _check_ownership(state: dict[str, Any], targets: Sequence[dict[str, str]], catalog: _Catalog) -> str:
     scopes = set()
     for target in targets:
         record = catalog[0 if target["kind"] == "candidate" else 1][target["id"]]["record"]
@@ -2542,14 +2541,14 @@ def _check_ownership(state: dict[str, Any], targets: Sequence[dict[str, str]]) -
                               for sub in state["subsystems"] if sub["id"] in owners]))
 
 
-def _candidate_membership(state: dict[str, Any], targets: Sequence[dict[str, str]]) -> dict[str, list[str]]:
-    candidates, _ = _catalog(state)
+def _candidate_membership(catalog: _Catalog, targets: Sequence[dict[str, str]]) -> dict[str, list[str]]:
+    candidates, _ = catalog
     return {target["id"]: sorted(candidates[target["id"]]["record"]["finding_ids"])
             for target in targets if target["kind"] == "candidate"}
 
 
-def _finding_digests(state: dict[str, Any], ids: Sequence[str]) -> dict[str, str]:
-    findings = _catalog(state)[1]
+def _finding_digests(catalog: _Catalog, ids: Sequence[str]) -> dict[str, str]:
+    findings = catalog[1]
     return {fid: _digest(_canonical(findings[fid]["record"])) for fid in sorted(set(ids))}
 
 
@@ -2560,14 +2559,14 @@ def _finding_digest_map(value: object, ids: Sequence[str]) -> dict[str, str]:
     return digests
 
 
-def _check_finding_digests(state: dict[str, Any], targets: Sequence[dict[str, str]]) -> dict[str, str]:
+def _check_finding_digests(catalog: _Catalog, targets: Sequence[dict[str, str]]) -> dict[str, str]:
     ids = {target["id"] for target in targets if target["kind"] == "finding"}
-    ids.update(fid for group in _candidate_membership(state, targets).values() for fid in group)
-    return _finding_digests(state, sorted(ids))
+    ids.update(fid for group in _candidate_membership(catalog, targets).values() for fid in group)
+    return _finding_digests(catalog, sorted(ids))
 
 
-def _candidate_digests(state: dict[str, Any], ids: Sequence[str]) -> dict[str, str]:
-    candidates = _catalog(state)[0]
+def _candidate_digests(catalog: _Catalog, ids: Sequence[str]) -> dict[str, str]:
+    candidates = catalog[0]
     result = {}
     for cid in sorted(set(ids)):
         record = dict(candidates[cid]["record"])
@@ -2579,18 +2578,18 @@ def _candidate_digests(state: dict[str, Any], ids: Sequence[str]) -> dict[str, s
     return result
 
 
-def _check_candidate_digests(state: dict[str, Any], targets: Sequence[dict[str, str]]) -> dict[str, str]:
-    candidates = _catalog(state)[0]
+def _check_candidate_digests(catalog: _Catalog, targets: Sequence[dict[str, str]]) -> dict[str, str]:
+    candidates = catalog[0]
     ids = {target["id"] for target in targets if target["kind"] == "candidate"}
     findings = {target["id"] for target in targets if target["kind"] == "finding"}
     ids.update(cid for cid, item in candidates.items() if not item["historical"] and findings & set(item["record"]["finding_ids"]))
-    return _candidate_digests(state, sorted(ids))
+    return _candidate_digests(catalog, sorted(ids))
 
 
-def _candidate_digest_map(value: object, state: dict[str, Any], targets: Sequence[dict[str, str]]) -> dict[str, str]:
+def _candidate_digest_map(value: object, catalog: _Catalog, targets: Sequence[dict[str, str]]) -> dict[str, str]:
     digests = _obj(value, "verified candidate contracts")
     required = {target["id"] for target in targets if target["kind"] == "candidate"}
-    if not required <= set(digests) or set(digests) - set(_catalog(state)[0]) or any(not isinstance(digest, str) or not _SHA.fullmatch(digest) for digest in digests.values()):
+    if not required <= set(digests) or set(digests) - set(catalog[0]) or any(not isinstance(digest, str) or not _SHA.fullmatch(digest) for digest in digests.values()):
         raise ReportError("invalid verified candidate contract digests")
     return digests
 
@@ -2624,18 +2623,18 @@ def _verification_executable(root: Path, command: str) -> str | None:
     return None
 
 
-def _check_record(value: object, state: dict[str, Any]) -> dict[str, Any]:
+def _check_record(value: object, catalog: _Catalog) -> dict[str, Any]:
     row = _obj(value, "verification receipt")
     _strict(row, {"id", "targets", "candidate_findings", "finding_sha256", "candidate_sha256", "command", "environment", "environment_sha256", "exit_code", "log", "source_identity", "source_before", "content_identity", "ownership_sha256", "source_drift", "recorded_at"}, {"reused_from"}, "verification receipt")
     _id(row["id"], "check id")
     if not isinstance(row["targets"], list) or not row["targets"]:
         raise ReportError("check requires targets")
     for target in row["targets"]:
-        _target(target, state)
+        _target(target, catalog)
     membership = _obj(row["candidate_findings"], "receipt candidate membership")
     if set(membership) != {target["id"] for target in row["targets"] if target["kind"] == "candidate"}:
         raise ReportError("receipt candidate membership must match its targets")
-    findings = _catalog(state)[1]
+    findings = catalog[1]
     for ids in membership.values():
         ids = _texts(ids, "receipt finding ids", empty=False)
         if ids != sorted(set(ids)) or set(ids) - set(findings):
@@ -2643,7 +2642,7 @@ def _check_record(value: object, state: dict[str, Any]) -> dict[str, Any]:
     claim_ids = {target["id"] for target in row["targets"] if target["kind"] == "finding"}
     claim_ids.update(fid for ids in membership.values() for fid in ids)
     _finding_digest_map(row["finding_sha256"], sorted(claim_ids))
-    _candidate_digest_map(row["candidate_sha256"], state, row["targets"])
+    _candidate_digest_map(row["candidate_sha256"], catalog, row["targets"])
     if not isinstance(row["command"], list) or not row["command"] or any(not isinstance(arg, str) or not arg for arg in row["command"]):
         raise ReportError("check command must contain non-empty arguments")
     _text(row["environment"], "check environment")
@@ -2671,17 +2670,18 @@ def _check_record(value: object, state: dict[str, Any]) -> dict[str, Any]:
 
 def _record_check(raw: dict[str, Any], state: dict[str, Any], root: Path) -> None:
     _strict(raw, {"version", "expected_report_sha256", "check"}, set(), "check manifest")
-    row = _check_record(raw["check"], state)
+    catalog = _catalog(state)
+    row = _check_record(raw["check"], catalog)
     if row["id"] in {check["id"] for check in state["checks"]}:
         raise ReportError("check id already exists")
-    if row["candidate_findings"] != _candidate_membership(state, row["targets"]):
+    if row["candidate_findings"] != _candidate_membership(catalog, row["targets"]):
         raise ReportError("verification receipt candidate membership changed")
-    if row["finding_sha256"] != _check_finding_digests(state, row["targets"]):
+    if row["finding_sha256"] != _check_finding_digests(catalog, row["targets"]):
         raise ReportError("verification receipt finding claim changed")
-    if row["candidate_sha256"] != _check_candidate_digests(state, row["targets"]):
+    if row["candidate_sha256"] != _check_candidate_digests(catalog, row["targets"]):
         raise ReportError("verification receipt candidate analysis changed")
     _check_log(root, row)
-    required = {p for target in row["targets"] for p in _outcome_required_paths(state, {"target": target})}
+    required = {p for target in row["targets"] for p in _outcome_required_paths(state, {"target": target}, catalog)}
     _verify_source_packet(root, row["source_identity"], sorted(required))
     state["checks"].append(row)
     state["history"].append({"operation": "check", "selection": row["id"], "check_id": row["id"]})
@@ -2692,10 +2692,11 @@ def verify(*, repo_root: Path, report: Path, identifier: str, targets: Sequence[
     root = repo_root.resolve()
     path = _report_path(root, report, exists=True)
     data, state = _load(root, path)
+    catalog = _catalog(state)
     identifier = _id(identifier, "check id")
     if identifier in {check["id"] for check in state["checks"]}:
         raise ReportError("check id already exists")
-    selected = sorted([_parse_target(value, state) for value in targets], key=lambda target: _canonical(target))
+    selected = sorted([_parse_target(value, catalog) for value in targets], key=lambda target: _canonical(target))
     if not selected or len({_canonical(target) for target in selected}) != len(selected):
         raise ReportError("verify requires distinct targets")
     command = list(command)
@@ -2709,13 +2710,13 @@ def verify(*, repo_root: Path, report: Path, identifier: str, targets: Sequence[
         raise ReportError(f"cannot capture verification executable identity: {exc}") from exc
     environment_sha = _digest(_canonical({"environment": dict(os.environ), "platform": sys.platform, "cwd": str(root),
                                          "executable": executable, "executable_sha256": executable_sha}))
-    bound = sorted({p for target in selected for p in _outcome_required_paths(state, {"target": target})} | {_rel(p, "proof input") for p in paths})
+    bound = sorted({p for target in selected for p in _outcome_required_paths(state, {"target": target}, catalog)} | {_rel(p, "proof input") for p in paths})
     before = _source_packet_view(root, bound)
     content = _content_identity(root, bound)
-    ownership = _check_ownership(state, selected)
-    membership = _candidate_membership(state, selected)
-    finding_digests = _check_finding_digests(state, selected)
-    candidate_digests = _check_candidate_digests(state, selected)
+    ownership = _check_ownership(state, selected, catalog)
+    membership = _candidate_membership(catalog, selected)
+    finding_digests = _check_finding_digests(catalog, selected)
+    candidate_digests = _check_candidate_digests(catalog, selected)
     created_log = False
     try:
         if reuse:
@@ -2731,7 +2732,6 @@ def verify(*, repo_root: Path, report: Path, identifier: str, targets: Sequence[
             })
             if differences:
                 if "ownership changed" in differences:
-                    catalog = _catalog(state)
                     scopes = set()
                     for target in selected:
                         record = catalog[0 if target["kind"] == "candidate" else 1][target["id"]]["record"]
@@ -2835,10 +2835,12 @@ def _row_targets(raw: dict[str, Any], name: str) -> list[dict[str, Any]]:
     return [_obj(_obj(row, f"{name} row").get("target"), f"{name} target") for row in rows]
 
 
-def _guard_view(operation: str, raw: dict[str, Any], state: dict[str, Any]) -> dict[str, str]:
+def _guard_view(operation: str, raw: dict[str, Any], state: dict[str, Any], *, catalog: _Catalog | None = None) -> dict[str, str]:
     context = [{key: value for key, value in sub.items() if key not in {"audit", "state", "map_source", "audit_scope"}}
                for sub in state["subsystems"] + state["retired_subsystems"]]
-    candidates, findings = _catalog(state)
+    if catalog is None:
+        catalog = _catalog(state)
+    candidates, findings = catalog
     if operation in {"audit-subsystem", "append-findings"}:
         sid = _id(raw.get("subsystem_id"), "subsystem id")
         selected = next((sub for sub in state["subsystems"] if sub["id"] == sid), None)
@@ -2859,7 +2861,7 @@ def _guard_view(operation: str, raw: dict[str, Any], state: dict[str, Any]) -> d
     elif operation == "record-gaps":
         target = []
         for selected_target in _row_targets(raw, "gaps"):
-            selected, claim, _ = _gap_claim(selected_target, state)
+            selected, claim, _ = _gap_claim(selected_target, state, catalog=catalog)
             target.append([selected, claim, [event for event in state["gap_dispositions"] if event["target"] == selected]])
         if not target:
             raise ReportError("prepared gap publication requires targets")
@@ -2869,17 +2871,16 @@ def _guard_view(operation: str, raw: dict[str, Any], state: dict[str, Any]) -> d
         if operation not in {"analyze-candidate", "record-outcome"} or not targets:
             raise ReportError("this operation does not support prepared publication")
         target = []
-        for selected in sorted({_canonical(_target(value, state)) for value in targets}):
+        for selected in sorted({_canonical(_target(value, catalog)) for value in targets}):
             item = json.loads(selected)
-            catalog = candidates if item["kind"] == "candidate" else findings
-            record = catalog[item["id"]]
+            record = (candidates if item["kind"] == "candidate" else findings)[item["id"]]
             linked = [findings[fid] for fid in record["record"].get("finding_ids", [])]
             related = [item] + [{"kind": "finding", "id": fid} for fid in record["record"].get("finding_ids", [])]
             effective = {event["id"] for related_target in related for _, event in _target_events(state, related_target)}
             target.append([record, linked, [event for event in state["outcomes"] if event["id"] in effective],
                            [row for row in state["delivery_requirements"] if row["target"] in related]])
         if operation == "record-outcome":
-            ordered = [{"target": _target(row["target"], state), "type": row.get("type")}
+            ordered = [{"target": _target(row["target"], catalog), "type": row.get("type")}
                        for row in raw.get("events", [])]
             transitions = {"outcome_types": sorted(ordered, key=_canonical)}
             # Retain single-type prepared guards; lifecycle order affects the implementation epoch.
@@ -3006,7 +3007,7 @@ def _prepare_raw(objective: str, root: Path, report: Path, raw: dict[str, Any], 
         elif objective == "edit-presentation":
             _strict(raw, {"version", "expected_report_sha256", "kind", "id", "title"}, set(), "presentation edit")
             kind, identifier = raw["kind"], raw["id"]
-            _presentation_target(state, kind, identifier)
+            _presentation_target(state, kind, identifier, _catalog(state))
             title = _text(raw["title"], "display title") if raw["title"] is not None else None
             labels = state["presentation"].get(kind, {})
             previous = labels.get(identifier)
@@ -3217,34 +3218,73 @@ def prepare_map(*, repo_root: Path, report: Path, output: Path | None = None) ->
                          required_fields=["title", "systems[0].name", "subsystems[0].name", "subsystems[0].purpose"])
 
 
-def prepare_audit(*, repo_root: Path, report: Path, subsystem: str,
+def prepare_audit(*, repo_root: Path, report: Path, subsystem: str | Sequence[str],
                   affected_subsystems: Sequence[str] = (), paths: Sequence[str] = (),
                   output: Path | None = None, append: bool = False) -> dict[str, Any]:
-    """Prepare mechanics before investigation; never replace an agent's judgments."""
+    return _prepare_selections(repo_root, report, subsystem, "append-findings" if append else "audit-subsystem",
+                               affected_subsystems, paths, output)
+
+
+def prepare_analysis(*, repo_root: Path, report: Path, candidate: str | Sequence[str], paths: Sequence[str] = (),
+                     affected_subsystems: Sequence[str] = (), output: Path | None = None) -> dict[str, Any]:
+    return _prepare_selections(repo_root, report, candidate, "analyze-candidate", affected_subsystems, paths, output)
+
+
+def _prepare_selections(repo_root: Path, report: Path, selections: Sequence[str], operation: str,
+                        affected: Sequence[str], paths: Sequence[str], output: Path | None) -> dict[str, Any]:
+    """Prepare all drafts against one revision before creating any files."""
+    if isinstance(selections, str):
+        selections = [selections]
+    if not selections or len(set(selections)) != len(selections) or (len(selections) > 1 and output):
+        raise ReportError("preparation requires distinct selections and --output only for one selection")
     root = repo_root.resolve()
-    report_path = _report_path(root, report, exists=True)
-    data, state = _load(root, report_path)
-    subsystem = _id(subsystem, "subsystem id")
-    selected = {subsystem, *(_id(sid, "affected subsystem id") for sid in affected_subsystems)}
+    path = _report_path(root, report, exists=True)
+    data, state = _load(root, path)
+    revision = _digest(data)
+    catalog = _catalog(state)
     subs = {sub["id"]: sub for sub in state["subsystems"]}
-    if selected - set(subs):
-        raise ReportError("prepare-audit names an unknown or retired subsystem")
-    bound = sorted({p for sid in selected for p in subs[sid]["owned_paths"]} | {_rel(p, "source path") for p in paths})
-    snapshot = source_identity(repo_root=root, paths=bound)
-    packet = {"version": MANIFEST_VERSION, "expected_report_sha256": _digest(data),
-              "subsystem_id": subsystem, "source_identity": {key: snapshot[key] for key in ("paths", "sha256", "fingerprints")},
-              "source_trace": {"summary": ""}, "lenses": [], "findings": [], "candidates": []}
-    packet["prepared"] = _guard_view("append-findings" if append else "audit-subsystem", packet, state)
-    return _write_packet(root, report_path, packet, output or Path(f"{'followup' if append else 'audit'}-{subsystem}.json"),
-                         subsystem_id=subsystem, source_paths=bound)
+    extra_paths = {_rel(p, "proof path") for p in paths}
+    drafts = {}
+    for selection in selections:
+        if operation == "analyze-candidate":
+            target = _target({"kind": "candidate", "id": selection}, catalog)
+            item = catalog[0][target["id"]]
+            if item["historical"]:
+                raise ReportError("prepare-analysis requires a current candidate")
+            record = item["record"]
+            scope = sorted(set(record["affected_scope"]) | set(record.get("analysis", {}).get("affected_scope", [])) | set(affected))
+            owners = _current_scope(state, scope)
+            prefix, key = "analysis", "candidate_id"
+            fields = {"affected_scope": scope, "state": "analyzed", "summary": "", "cause": "", "recommendation": "", "proof": []}
+        else:
+            owners = {_id(selection, "subsystem id"), *(_id(sid, "affected subsystem id") for sid in affected)}
+            if owners - set(subs):
+                raise ReportError("prepare-audit names an unknown or retired subsystem")
+            prefix, key = ("followup" if operation == "append-findings" else "audit"), "subsystem_id"
+            fields = {"source_trace": {"summary": ""}, "lenses": [], "findings": [], "candidates": []}
+        bound = sorted({p for sid in owners for p in subs[sid]["owned_paths"]} | extra_paths)
+        packet = {"version": MANIFEST_VERSION, "expected_report_sha256": revision, key: selection,
+                  "source_identity": _source_packet_view(root, bound), **fields}
+        packet["prepared"] = _guard_view(operation, packet, state, catalog=catalog)
+        destination = _packet_destination(root, path, output or Path(f"{prefix}-{selection}.json"))
+        if destination in drafts or destination.exists():
+            raise ReportError("prepared packet already exists; choose another output to preserve its judgments")
+        drafts[destination] = packet, {key: selection, "source_paths": bound}
+    prepared = [_write_packet(root, path, packet, dest, **info) for dest, (packet, info) in drafts.items()]
+    return prepared[0] if len(prepared) == 1 else {"response_version": RESPONSE_VERSION, "packets": prepared}
 
 
-def _write_packet(root: Path, report_path: Path, packet: dict[str, Any], destination: Path, **selection: Any) -> dict[str, Any]:
+def _packet_destination(root: Path, report_path: Path, destination: Path) -> Path:
     if not destination.is_absolute():
         destination = (report_path.parent if len(destination.parts) == 1 else root) / destination
     destination = destination.resolve()
     if destination.parent != report_path.parent or destination.suffix != ".json":
         raise ReportError("prepared packet must be a JSON file in the report directory")
+    return destination
+
+
+def _write_packet(root: Path, report_path: Path, packet: dict[str, Any], destination: Path, **selection: Any) -> dict[str, Any]:
+    destination = _packet_destination(root, report_path, destination)
     try:
         with destination.open("x", encoding="utf-8", newline="\n") as stream:
             json.dump(packet, stream, ensure_ascii=False, indent=2)
@@ -3255,30 +3295,11 @@ def _write_packet(root: Path, report_path: Path, packet: dict[str, Any], destina
             "packet": str(destination), "report_sha256": packet["expected_report_sha256"], **selection}
 
 
-def prepare_analysis(*, repo_root: Path, report: Path, candidate: str, paths: Sequence[str] = (),
-                     affected_subsystems: Sequence[str] = (), output: Path | None = None) -> dict[str, Any]:
-    root = repo_root.resolve()
-    path = _report_path(root, report, exists=True)
-    data, state = _load(root, path)
-    target = _target({"kind": "candidate", "id": candidate}, state)
-    item = _catalog(state)[0][target["id"]]
-    if item["historical"]:
-        raise ReportError("prepare-analysis requires a current candidate")
-    scope = sorted(set(item["record"]["affected_scope"]) | set(item["record"].get("analysis", {}).get("affected_scope", [])) | set(affected_subsystems))
-    owners = _current_scope(state, scope)
-    bound = sorted({p for sub in state["subsystems"] if sub["id"] in owners for p in sub["owned_paths"]} | {_rel(p, "proof path") for p in paths})
-    packet = {"version": MANIFEST_VERSION, "expected_report_sha256": _digest(data), "candidate_id": target["id"],
-              "source_identity": _source_packet_view(root, bound), "affected_scope": scope, "state": "analyzed",
-              "summary": "", "cause": "", "recommendation": "", "proof": []}
-    packet["prepared"] = _guard_view("analyze-candidate", packet, state)
-    return _write_packet(root, path, packet, output or Path(f"analysis-{candidate}.json"), candidate_id=candidate, source_paths=bound)
-
-
-def _parse_target(value: str, state: dict[str, Any]) -> dict[str, str]:
+def _parse_target(value: str, catalog: _Catalog) -> dict[str, str]:
     kind, separator, identifier = value.partition(":")
     if not separator:
         raise ReportError("target must be candidate:ID or finding:ID")
-    return _target({"kind": kind, "id": identifier}, state)
+    return _target({"kind": kind, "id": identifier}, catalog)
 
 
 def _source_packet_view(root: Path, paths: Sequence[str]) -> dict[str, Any]:
@@ -3292,7 +3313,8 @@ def prepare_outcomes(*, repo_root: Path, report: Path, targets: Sequence[str], o
     root = repo_root.resolve()
     path = _report_path(root, report, exists=True)
     data, state = _load(root, path)
-    selected = [_parse_target(value, state) for value in targets]
+    catalog = _catalog(state)
+    selected = [_parse_target(value, catalog) for value in targets]
     if not selected or len({_canonical(target) for target in selected}) != len(selected):
         raise ReportError("prepare-outcomes requires distinct targets")
     if outcome_type is not None and outcome_types:
@@ -3316,7 +3338,7 @@ def prepare_outcomes(*, repo_root: Path, report: Path, targets: Sequence[str], o
          "type": kind, "summary": "", "evidence": []} for index, (kind, target) in enumerate(rows)]}
     for event in packet["events"]:
         kind = event["type"]
-        event_paths = set(_outcome_required_paths(state, event)) | shared_paths
+        event_paths = set(_outcome_required_paths(state, event, catalog)) | shared_paths
         if check_ids and kind == "verified":
             applicable = [check_id for check_id in check_ids if event["target"] in checks[check_id]["targets"]]
             if not applicable:
@@ -3331,7 +3353,7 @@ def prepare_outcomes(*, repo_root: Path, report: Path, targets: Sequence[str], o
             event["reference"] = ""
         if kind == "deployed":
             event["destination"] = ""
-    packet["prepared"] = _guard_view("record-outcome", packet, state)
+    packet["prepared"] = _guard_view("record-outcome", packet, state, catalog=catalog)
     return _write_packet(root, path, packet, output or Path(f"outcomes-{'-'.join(kinds)}.json"),
                          targets=selected, outcome_types=kinds, source_paths=sorted(bound))
 
@@ -3341,6 +3363,7 @@ def prepare_gaps(*, repo_root: Path, report: Path, findings: Sequence[str] = (),
     root = repo_root.resolve()
     path = _report_path(root, report, exists=True)
     data, state = _load(root, path)
+    catalog = _catalog(state)
     targets = [{"kind": "finding", "id": identifier} for identifier in findings]
     for value in lenses:
         sid, separator, lens = value.partition(":")
@@ -3355,40 +3378,40 @@ def prepare_gaps(*, repo_root: Path, report: Path, findings: Sequence[str] = (),
         {"id": f"gap-{_digest(_canonical(target))[:16]}-{len(state['gap_dispositions']) + index + 1}", "target": target, "disposition": "narrowed",
          "summary": "", "evidence": [], "remaining_question": "", "revisit_when": ""} for index, target in enumerate(targets)]}
     for row in packet["gaps"]:
-        row_paths = set(_gap_claim(row["target"], state)[2]) | shared_paths
+        row_paths = set(_gap_claim(row["target"], state, catalog=catalog)[2]) | shared_paths
         bound.update(row_paths)
         row["source_identity"] = _source_packet_view(root, sorted(row_paths))
-    packet["prepared"] = _guard_view("record-gaps", packet, state)
+    packet["prepared"] = _guard_view("record-gaps", packet, state, catalog=catalog)
     return _write_packet(root, path, packet, output or Path("gaps.json"), targets=targets, source_paths=sorted(bound))
 
 
-def _presentation_target(state: dict[str, Any], kind: object, identifier: object) -> None:
+def _presentation_target(state: dict[str, Any], kind: object, identifier: object, catalog: _Catalog) -> None:
     kind = _text(kind, "presentation kind")
     identifier = _id(identifier, "presentation id")
     if kind == "subsystem":
         ids = {sub["id"] for sub in state["subsystems"] + state["retired_subsystems"]}
     elif kind in {"candidate", "finding"}:
-        ids = set(_catalog(state)[0 if kind == "candidate" else 1])
+        ids = set(catalog[0 if kind == "candidate" else 1])
     else:
         raise ReportError("presentation kind must be subsystem, candidate, or finding")
     if identifier not in ids:
         raise ReportError("presentation edit names an unknown id")
 
 
-def _validate_presentation(state: dict[str, Any]) -> None:
+def _validate_presentation(state: dict[str, Any], catalog: _Catalog) -> None:
     presentation = _obj(state["presentation"], "presentation labels")
     if set(presentation) - {"subsystem", "candidate", "finding"}:
         raise ReportError("unknown presentation kind")
     for record in state["history"]:
         if record.get("operation") == "presentation":
             _strict(record, {"operation", "selection", "kind", "before", "after"}, set(), "presentation history")
-            _presentation_target(state, record["kind"], record["selection"])
+            _presentation_target(state, record["kind"], record["selection"], catalog)
             for key in ("before", "after"):
                 if record[key] is not None:
                     _text(record[key], "presentation history title")
     for kind, entries in presentation.items():
         for identifier, title in _obj(entries, "presentation entries").items():
-            _presentation_target(state, kind, identifier)
+            _presentation_target(state, kind, identifier, catalog)
             _text(title, "display title")
 
 
@@ -4080,11 +4103,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif a.command == "prepare-map":
             result = prepare_map(repo_root=a.repo_root, report=a.report, output=a.output)
         elif a.command in {"inspect", "status"}:
-            source_options = {"include_fingerprints": a.include_fingerprints, "source_limit": a.source_limit,
-                              "source_offset": a.source_offset} if a.command == "inspect" else {}
-            result = inspect_report(repo_root=a.repo_root, report=a.report, full=getattr(a, "full", False), detail=a.command == "inspect",
-                                    subsystem=a.subsystem, candidate=a.candidate, finding=a.finding, changed_paths=a.changed_paths,
-                                    outstanding=a.outstanding, history=a.history, limit=a.limit, offset=a.offset, gaps=a.gaps, **source_options)
+            filters = dict(repo_root=a.repo_root, report=a.report, subsystem=a.subsystem, candidate=a.candidate,
+                           finding=a.finding, changed_paths=a.changed_paths, outstanding=a.outstanding,
+                           history=a.history, limit=a.limit, offset=a.offset, gaps=a.gaps)
+            if a.command == "status":
+                result = status_report(**filters)
+            else:
+                result = inspect_report(**filters, full=a.full, detail=True, include_fingerprints=a.include_fingerprints,
+                                        source_limit=a.source_limit, source_offset=a.source_offset)
         elif a.command == "check-report":
             result = check_report(repo_root=a.repo_root, report=a.report)
         elif a.command == "refresh":
@@ -4092,17 +4118,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif a.command == "rebuild-view":
             result = rebuild_view(repo_root=a.repo_root, report=a.report)
         elif a.command == "prepare-audit":
-            if len(set(a.selections)) != len(a.selections) or (len(a.selections) > 1 and a.output):
-                raise ReportError("preparation requires distinct selections and --output only for one selection")
-            prepared = [prepare_audit(repo_root=a.repo_root, report=a.report, subsystem=selection,
-                                   affected_subsystems=a.affected_subsystems, paths=a.paths, output=a.output, append=a.append) for selection in a.selections]
-            result = prepared[0] if len(prepared) == 1 else {"response_version": RESPONSE_VERSION, "packets": prepared}
+            result = prepare_audit(repo_root=a.repo_root, report=a.report, subsystem=a.selections,
+                                   affected_subsystems=a.affected_subsystems, paths=a.paths, output=a.output, append=a.append)
         elif a.command == "prepare-analysis":
-            if len(set(a.selections)) != len(a.selections) or (len(a.selections) > 1 and a.output):
-                raise ReportError("preparation requires distinct selections and --output only for one selection")
-            prepared = [prepare_analysis(repo_root=a.repo_root, report=a.report, candidate=selection,
-                                         affected_subsystems=a.affected_subsystems, paths=a.paths, output=a.output) for selection in a.selections]
-            result = prepared[0] if len(prepared) == 1 else {"response_version": RESPONSE_VERSION, "packets": prepared}
+            result = prepare_analysis(repo_root=a.repo_root, report=a.report, candidate=a.selections,
+                                      affected_subsystems=a.affected_subsystems, paths=a.paths, output=a.output)
         elif a.command == "prepare-outcomes":
             result = prepare_outcomes(repo_root=a.repo_root, report=a.report, targets=a.targets, outcome_types=a.outcome_types, paths=a.paths, output=a.output, check_ids=a.check_ids)
         elif a.command == "prepare-gaps":

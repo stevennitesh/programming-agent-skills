@@ -1,15 +1,10 @@
-# Per-Skill Validation
+# Per-skill evaluation evidence
 
-`docs/validation/skills` owns per-skill historical campaign and current
-evaluation evidence.
-Evaluation identities use `EV-<skill-at-mint>-<purpose>-YYYYMMDD-NN`.
-Historical migrations preserve original bytes, identities, provenance, and
-tested bounds; placement does not admit them into a Fresh Composition Epoch.
+Each skill directory identifies the workflow as it was named when evaluated.
+Keep its `evals/EV-…/` directory intact, including protocols, fixtures,
+results, checksums and limitations. Historical skill names and campaign
+references describe the original evaluation.
 
-Historical campaign directories are inert records and have no supported schema
-or reader. Keep current evaluation evidence under
-`<skill>/evals/<evaluation-id>/`.
-
-Each `<skill>/README.md` owns that skill's evaluation index. An `EV-...`
-directory is the stable evaluation pointer; member files preserve their exact
-protocol, rubric, fixture, result, or retained-evidence role.
+The [legacy source guide](../../agents/legacy-pack-context.md#retired-tools-and-procedures)
+links to the archived campaign inputs and decisions.
+For a new comparison, see [behavior evaluation](../../../skills/astra/writing-for-agents/references/behavior-evaluation.md).

@@ -1,10 +1,10 @@
 # Programming Agent Skills
 
 This repository maintains reusable skills for coding agents, primarily GPT-6
-Astra in Codex. The current priority is to review the Astra pack one skill at
-a time. Compare each skill with what an agent can already do from the request,
-project guidance and tools. A skill can also earn its place by preserving a
-user decision the agent cannot infer. Ordinary coding can proceed directly.
+Astra in Codex. Revisit a skill when a real task exposes a failure, workflows
+overlap, or the host or model changes what agents can already do. Compare the
+skill with the request, project guidance and available tools. Preserve user
+decisions an agent cannot infer. Ordinary coding can proceed directly.
 
 Keep useful workflows easy to find. Improve unclear ones, consolidate overlapping
 responsibilities and retire redundant guidance. The inventory can change as
@@ -23,7 +23,7 @@ models, tools and the user's work change. Each skill owns its execution rules.
 | Current work and conditional runbooks | [Plans index](docs/plans/README.md) |
 | Domain meaning and decision history | [Domain route](docs/agents/domain.md), then relevant ADRs |
 | Tracker-backed work | [Tracker guide](docs/agents/issue-tracker.md) and [label mapping](docs/agents/triage-labels.md) |
-| Managed installation | `scripts/install_skills.py` and its installed manifest |
+| Managed installation | `scripts/install_skills.py` and the manifest for each installation scope |
 | Repository and package validation | `scripts/validate_skills.py` and tests |
 
 ## Package boundaries
@@ -31,9 +31,11 @@ models, tools and the user's work change. Each skill owns its execution rules.
 - **Managed Astra skills.** Derive the inventory from immediate subdirectories
   of [skills/astra/](skills/astra/) containing `SKILL.md`. The [catalog](README.md#find-the-right-skill)
   and [selection examples](docs/astra/selection-examples.md) describe this set.
-- **Extras.** [skills/extra/](skills/extra/) holds separately installed packages.
-  The validator checks both sources. Extras may call Astra skills. Managed
-  skills must work without Extras.
+- **Extras.** [skills/extra/](skills/extra/) holds optional packages. The
+  installer manages [one named Extra](INSTALLATION.md#install-one-extra) per
+  explicit request, with a separate manifest. Astra updates leave Extras
+  alone. The validator checks both sources. Extras may call Astra skills.
+  Astra must work without Extras.
 - **Installed skills.** Edit source packages. Inspect copies at the selected
   host target before assuming their version or parity.
 
@@ -52,9 +54,9 @@ for influences on the pack. Research, synthesis, transcripts, validation records
 and retired guidance inform decisions. Only adopted decisions govern current
 work. The [ADR index](docs/adr/README.md)
 records applicability. The [legacy source guide](docs/agents/legacy-pack-context.md)
-locates retired packages, tools and historical references in Git. The
-[research catalog](docs/research/skill-pack-composition/README.md) has its own
-validation command.
+locates retired packages, tools and procedures at their original revisions.
+Keep [source research](docs/research/README.md) and [evaluation evidence](docs/validation/README.md)
+with their provenance and limits.
 
 The [installer template](GLOBAL_AGENTS_TEMPLATE_SKILL_PACK.md) supplies the
 [managed global bootstrap section](INSTALLATION.md#global-instructions).

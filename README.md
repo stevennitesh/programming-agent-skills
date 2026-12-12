@@ -96,7 +96,7 @@ covers updates, custom targets, migration and recovery.
 **Automatic when relevant** means the agent may select it when its scope matches.
 
 <details>
-<summary><strong>All managed skills and their invocation rules</strong></summary>
+<summary><strong>Astra skills and their invocation rules</strong></summary>
 
 | Your task | Skill | Use |
 | --- | --- | --- |
@@ -132,9 +132,11 @@ For matching requests and realistic near-misses, see
 in each `skills/astra/*/SKILL.md`; the [design brief](docs/astra/design-brief.md)
 explains composition and evidence boundaries.
 
-[MLE Workflow](skills/extra/mle-workflow/SKILL.md) is an optional package for
-machine-learning projects. Repository validation covers it alongside Astra.
-Install it separately if needed. The [legacy source guide](docs/agents/legacy-pack-context.md)
+[Machine Learning Engineering](skills/extra/mle-workflow/SKILL.md) is an
+optional, explicitly invoked skill for reproducible experiments and production
+ML systems. Repository validation covers it alongside Astra.
+[Install or update it separately](INSTALLATION.md#install-one-extra) with
+`--extra mle-workflow`. The [legacy source guide](docs/agents/legacy-pack-context.md)
 links to retired packages and tools in Git history.
 
 ## Sources and contributing
