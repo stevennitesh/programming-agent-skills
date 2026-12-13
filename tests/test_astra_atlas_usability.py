@@ -77,6 +77,61 @@ def test_overview_counts_only_current_assessments_and_keeps_gaps_separate(tmp_pa
     check_progress(0, 1)
 
 
+def test_dashboard_keeps_audit_and_verification_separate_through_repair_and_drift(tmp_path: Path) -> None:
+    started(tmp_path)
+    opts = dict(repo_root=tmp_path, report=report(tmp_path))
+
+    def dashboard(verified: int, fresh: int, pending: int) -> str:
+        html = report(tmp_path).read_text(encoding="utf-8")
+        meters = {row["data-progress"]: (int(row["data-value"]), int(row["data-size"]))
+                  for row in elements(html, "data-progress")}
+        assert meters == {"audited": (1, 2), "verified": (verified, 1), "fresh": (fresh, 1)}
+        rows = {row["data-progress-row"]: row for row in elements(html, "data-progress-row")}
+        assert rows["alpha"]["data-fixes"] == str(pending)
+        assert rows["beta"]["data-fixes"] == "0"  # affected, discovered elsewhere
+        assert rows["beta"]["data-audit"] == "0"
+        assert atlas.check_report(**opts)["valid"]
+        return html
+
+    initial = dashboard(0, 1, 1)
+    commands = [b["data-copy"] for b in elements(initial, "data-copy") if b["data-copy"].startswith("$audit-codebase In ")]
+    assert len(commands) == 1 and "alpha-defect" in commands[0] and "run-1" in commands[0]
+    (tmp_path / "src/a.py").write_text("VALUE=3\n", encoding="utf-8")
+    outcomes(tmp_path, event(tmp_path, "repair", "implemented"), event(tmp_path, "proof", "verified"))
+    fixed = dashboard(1, 0, 0)
+    assert not elements(fixed, "data-copy", commands[0])
+    assert 'Matches <a href="#outcome-proof">' in fixed
+    (tmp_path / "src/a.py").write_text("VALUE=4\n", encoding="utf-8")
+    atlas.refresh_report(**opts)
+    stale = dashboard(0, 0, 1)
+    assert 'Changed since <a href="#outcome-proof">' in stale
+    assert not elements(stale, "data-copy", commands[0])
+    assert elements(stale, "data-work-status", "verification changed")
+    outcomes(tmp_path, event(tmp_path, "again", "reopened"))
+    reopened = dashboard(0, 0, 1)
+    assert elements(reopened, "data-copy", commands[0])
+    feed = reopened.split('<ol class="activity">', 1)[1].split("</ol>", 1)[0]
+    assert feed.index("#outcome-again") < feed.index("#outcome-proof") < feed.index("#outcome-repair") < feed.index("#audit-alpha")
+
+
+def test_dashboard_excludes_nonfix_findings_and_keeps_deferred_work_out_of_fix_all(tmp_path: Path) -> None:
+    mapped(tmp_path)
+    packet = filled_packet(tmp_path)
+    raw = json.loads(packet.read_text(encoding="utf-8"))
+    original = raw["findings"][0]
+    raw["findings"].append(dict(original, id="other"))
+    raw["findings"].append(dict(id="unknown", kind="gap", title="Missing trace", primary_class="domain",
+                                locations=["src/a.py"], evidence=["Trace unavailable"], impact="Uncertain",
+                                missing_evidence="Trace", affected_scope=["alpha"]))
+    atlas.mutate_report(objective="audit-subsystem", repo_root=tmp_path, report=report(tmp_path), manifest=write_json(packet, raw))
+    outcomes(tmp_path, event(tmp_path, "later", "deferred", target_kind="finding", target_id="other"))
+    html = report(tmp_path).read_text(encoding="utf-8")
+    assert elements(html, "data-progress", "verified")[0]["data-size"] == "2"
+    assert elements(html, "data-progress-row", "alpha")[0]["data-fixes"] == "1"
+    command, = [b["data-copy"] for b in elements(html, "data-copy") if b["data-copy"].startswith("$audit-codebase In ")]
+    assert "alpha-defect" in command and "other" not in command and "unknown" not in command
+
+
 def test_map_preserves_reciprocal_links_and_disconnected_subsystems(tmp_path: Path) -> None:
     make_repo(tmp_path)
     manifest = map_manifest(tmp_path)
@@ -153,7 +208,9 @@ def test_prepared_packet_is_editable_and_publishes_without_repeated_evidence(tmp
     assert observed["summary"]["coverage"]["reliability"]["complete"] == 1
     assert observed["summary"]["finding_counts"]["defect"] == 1
     html = report(tmp_path).read_text(encoding="utf-8")
-    assert len(elements(html, "href", "#finding-alpha-defect")) == 2  # lens + candidate
+    for anchor in ("audit-alpha", "candidate-alpha-fix", "subsystem-alpha", "subsystem-beta"):
+        section = html.split(f'id="{anchor}"', 1)[1].split("</article>" if anchor != "audit-alpha" else "</table>", 1)[0]
+        assert elements(section, "href", "#finding-alpha-defect")
     assert atlas.check_report(repo_root=tmp_path, report=report(tmp_path))["valid"]
     # One supported recommendation needs no invented alternatives or empty prose fields.
     analysis = analysis_manifest(tmp_path, report(tmp_path))

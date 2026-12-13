@@ -2,6 +2,18 @@
 
 ## Inspect the relevant work
 
+The dashboard separates progress from evidence freshness. Use the subsystem
+table for the audit, findings discovered there and findings affecting it.
+The next action highlights the most recently audited subsystem with pending
+findings, then the next unaudited subsystem in map order. Audit history links
+to the recorded evidence. Verification history distinguishes fixes from Git
+and deployment events.
+
+When the user submits a copied fix request, check its run, subsystem and
+finding IDs against current evidence. Skip resolved or deferred findings,
+report changed scope and verify the authorized repairs. Opening the report
+or copying a command grants no authority to act.
+
 Use [atlas.py](../scripts/atlas.py) with `status` for IDs and counts. Select a
 subsystem, candidate or finding with `inspect` for evidence. Both observe
 current source without writing the report. Use `refresh` to publish updated

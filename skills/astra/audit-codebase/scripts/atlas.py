@@ -1441,6 +1441,8 @@ def _badge(value: str, label: str | None = None, *, tone: str = "neutral") -> st
 
 def _input_badge(freshness: str, owner: str = "Evidence") -> str:
     label = f"{owner} inputs changed" if freshness == "changed" else f"{owner} inputs unchanged"
+    if freshness == "changed":
+        label = {"Audit": "Needs reassessment", "Outcome": "Earlier work evidence changed"}.get(owner, label)
     return _badge(freshness, label, tone="warning" if freshness == "changed" else "neutral")
 
 
@@ -1464,9 +1466,9 @@ def _subsystem_view(state: dict[str, Any], sub: dict[str, Any], *, catalog: _Cat
     audit = sub.get("audit")
     missing = len(_LENSES) - len(audit["lenses"]) if audit else len(_LENSES)
     progress = "partial" if audit and missing else "recorded" if audit else "not-audited"
-    label = {"partial": "Partially inspected", "recorded": "Inspection recorded", "not-audited": "Not audited"}[progress]
+    label = {"partial": "Partially inspected", "recorded": "Audited", "not-audited": "Not audited"}[progress]
     if audit and state["freshness"][sub["id"]] == "changed":
-        label = "Prior inspection"
+        label = "Audited previously"
     candidates, findings = catalog
     related = {kind: [item for item in records.values() if not item["historical"] and
                      sub["id"] in _current_scope(state, item["record"]["affected_scope"] + item["record"].get("analysis", {}).get("affected_scope", []))]
@@ -1478,8 +1480,7 @@ def _subsystem_view(state: dict[str, Any], sub: dict[str, Any], *, catalog: _Cat
     gaps = [row for row in gap_rows if
             (row["target"]["kind"] == "lens" and row["target"]["subsystem_id"] == sub["id"]) or
             (row["target"]["kind"] == "finding" and sub["id"] in _current_scope(state, findings[row["target"]["id"]]["record"]["affected_scope"]))]
-    counts["gaps"] = sum(row["disposition"] in {"open", "narrowed"} or
-                         (row.get("source_changes") or {}).get("freshness") == "changed" for row in gaps)
+    counts["gaps"] = sum(map(_needs_gap_review, gaps))
     all_work = work["candidate"] + work["finding"]
     counts["delivery"] = sum(bool(row["commit_pending"] or row["deployment_pending"]) for row in all_work)
     coverage = "Not inspected"
@@ -1488,7 +1489,7 @@ def _subsystem_view(state: dict[str, Any], sub: dict[str, Any], *, catalog: _Cat
         coverage = " · ".join(f"{count} {label}" for count, label in
                               ((counts_by_lens["complete"], "inspected"), (counts_by_lens["not applicable"], "not applicable"),
                                (counts_by_lens["evidence gap"], "evidence gap" if counts_by_lens["evidence gap"] == 1 else "evidence gaps"), (missing, "uninspected")) if count)
-    return {"progress": progress, "label": label, "coverage": coverage, "counts": counts,
+    return {"progress": progress, "label": label, "affected_candidates": len(related["candidate"]), "coverage": coverage, "counts": counts,
             "work_states": sorted({row["status"] for row in all_work}),
             "outcome_freshness": "changed" if any(row["outcome_freshness"] == "changed" for row in all_work) else "",
             "analysis_states": sorted({item["record"]["state"] for item in related["candidate"]}),
@@ -1586,8 +1587,8 @@ def _architecture_svg(state: dict[str, Any], views: dict[str, dict[str, Any]] | 
         status = "changed" if state["freshness"][sid] == "changed" else view["progress"]
         if status != "changed" and "evidence gap" in lenses.values():
             status = "gap"
-        label = {"recorded": "Inspected", "partial": "Partial", "gap": "Evidence gap",
-                 "changed": "Inputs changed", "not-audited": "Not audited"}[status]
+        label = {"recorded": "Audited", "partial": "Partial", "gap": "Evidence gap",
+                 "changed": "Reassess" if audit else "Map changed", "not-audited": "Not started"}[status]
         title = " · ".join([names[sid], systems[sub["system_id"]], label, view["coverage"], *meta])
         segments = "".join(
             f'<rect class="tick {lenses.get(lens, "missing").replace(" ", "-")}" x="{134+i*14}" y="{h-19}" width="11" height="5" rx="2">'
@@ -1617,7 +1618,7 @@ def _finding_links(ids: Sequence[str]) -> str:
     return ", ".join(f'<a href="#finding-{escape(fid, quote=True)}">{escape(fid)}</a>' for fid in ids)
 
 
-def _finding_html(x: dict[str, Any], run_id: str, work: dict[str, Any] | None = None, observation: dict[str, Any] | None = None, title: str | None = None, gap: dict[str, Any] | None = None) -> str:
+def _finding_html(x: dict[str, Any], run_id: str, work: dict[str, Any] | None = None, observation: dict[str, Any] | None = None, title: str | None = None, gap: dict[str, Any] | None = None, origin: str = "", links: str = "") -> str:
     extras = "".join(
         f"<dt>{escape(k.replace('_',' ').title())}</dt><dd>{escape(x[k])}</dd>"
         for k in ("severity","scenario","missing_evidence","boundary_reason","reentry","protected_constraint","ceiling","revisit_trigger")
@@ -1637,7 +1638,7 @@ def _finding_html(x: dict[str, Any], run_id: str, work: dict[str, Any] | None = 
         badges += _state_row("Gap", _gap_badge(gap))
     elif work:
         badges += _state_row("Work", _work_badges(work, x["kind"]))
-    return f'''<article class="card finding tone-{tone}" data-filter-card data-entity="finding" data-state="{escape(x["kind"])}" data-kind="{escape(x["kind"])}" data-freshness="{escape(freshness)}" {_work_attributes(work, gap) if work else ''} data-gap-status="{gap['disposition'] if gap else ''}" data-search="{escape(search,quote=True)}" id="finding-{escape(x["id"])}"><h3>{escape(title)}</h3><p class="record-id">Finding <code>{escape(x["id"])}</code></p>{badges}<p class="muted">Affects: {escape(", ".join(x["affected_scope"]))}</p><details><summary>Finding details</summary><div class="details-body">{warning}<p>{escape(x["impact"])}</p><dl class="kv">{details}</dl></div></details><details class="evidence"><summary>Evidence and proof</summary><dl class="kv">{evidence}</dl></details><div class="command"><button class="copy" data-copy="{escape(command, quote=True)}">Copy inspect command</button></div></article>'''
+    return f'''<article class="card finding tone-{tone}" data-filter-card data-entity="finding" data-discovered="{origin}" data-state="{escape(x["kind"])}" data-kind="{escape(x["kind"])}" data-freshness="{escape(freshness)}" {_work_attributes(work, gap) if work else ''} data-gap-status="{gap['disposition'] if gap else ''}" data-search="{escape(search,quote=True)}" id="finding-{escape(x["id"])}"><h3>{escape(title)}</h3><p class="record-id">Finding <code>{escape(x["id"])}</code> · {links}</p>{badges}<p class="muted">Affects: {escape(", ".join(x["affected_scope"]))}</p><details><summary>Finding details</summary><div class="details-body">{warning}<p>{escape(x["impact"])}</p><dl class="kv">{details}</dl></div></details><details class="evidence"><summary>Evidence and proof</summary><dl class="kv">{evidence}</dl></details><div class="command"><button class="copy" data-copy="{escape(command, quote=True)}">Copy inspect command</button></div></article>'''
 
 
 def _diagram_svg(diagram: dict[str, Any], label: str, marker: str) -> str:
@@ -1718,7 +1719,7 @@ def _gap_badge(row: dict[str, Any]) -> str:
 
 def _work_badges(work: dict[str, Any], kind: str = "") -> str:
     labels = {"open": "Open", "implemented": "Implemented · needs verification", "verified": "Fix verified", "deferred": "Deferred",
-              "verification changed": "Verification inputs changed", "historical": "Outcome unrecorded", "disproved": "Proposal disproved",
+              "verification changed": "Previously verified · fix verification may need refreshing", "historical": "Outcome unrecorded", "disproved": "Proposal disproved",
               "gap": "Evidence gap", "retained complexity": "Retained · no fix proposed"}
     badges = _badge(work["status"], labels.get(work["status"], work["status"]), tone=_work_tone(work, kind))
     if work["commits"]:
@@ -1894,7 +1895,7 @@ def _maintenance_html(state: dict[str, Any], catalog: _Catalog) -> str:
             command = f"$audit-codebase inspect {kind} {identifier} in atlas run {state['run_id']}"
             archived.append(f'<article class="card" id="{kind}-{escape(identifier)}" data-filter-card data-entity="historical" data-state="historical" data-kind="{escape(entry["record"].get("kind", ""))}" {_work_attributes(work)} data-search="{escape(identifier + " " + entry["record"]["title"] + " " + _display_title(state, kind, identifier, entry["record"]["title"]), quote=True)}"><h3>{escape(_display_title(state, kind, identifier, entry["record"]["title"]))}</h3><p>Historical {kind} <code>{escape(identifier)}</code> · Original owner <code>{escape(entry["origin"])}</code></p>{_state_row("Work", _work_badges(work, entry["record"].get("kind", "")))}<div class="command"><button class="copy" data-copy="{escape(command, quote=True)}">Copy inspect command</button></div></article>')
     history = '<details class="panel"><summary>Historical candidates and findings</summary><div class="grid">' + "".join(archived) + '</div></details>' if archived else ""
-    return '<section class="section" id="outcomes"><div class="section-head"><h2>Work outcomes and delivery</h2></div>' + "".join(warnings) + '<div class="grid">' + ("".join(cards) or '<div class="panel muted">No work outcomes recorded.</div>') + '</div>' + history + '<details class="panel"><summary>Preview capability and visual verification</summary>' + (_list([]) if not preview else '<ul class="compact">' + preview + '</ul>') + '<p>Static report checks do not establish visual verification.</p></details></section>'
+    return '<section class="section" id="outcomes"><div class="section-head"><h2>Verification history and delivery</h2></div>' + "".join(warnings) + '<div class="grid">' + ("".join(cards) or '<div class="panel muted">No work outcomes recorded.</div>') + '</div>' + history + '<details class="panel"><summary>Preview capability and visual verification</summary>' + (_list([]) if not preview else '<ul class="compact">' + preview + '</ul>') + '<p>Static report checks do not establish visual verification.</p></details></section>'
 
 
 _ICONS = {
@@ -1921,18 +1922,74 @@ def _icon(name: str) -> str:
     return f'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{_ICONS[name]}"/></svg>'
 
 
+def _needs_gap_review(row: dict[str, Any]) -> bool:
+    return row["disposition"] in {"open", "narrowed"} or (row.get("source_changes") or {}).get("freshness") == "changed"
+
+
+def _dashboard(state: dict[str, Any], catalog: _Catalog, gaps: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Count active findings once at discovery. Affected owners are a separate projection."""
+    rows = {}
+    systems = {s["id"]: s["name"] for s in state["systems"]}
+    for sub in state["subsystems"]:
+        sid = sub["id"]
+        rows[sid] = dict(system=systems[sub["system_id"]], name=_display_title(state, "subsystem", sid, sub["name"]),
+                         audited="audit" in sub, reassess="audit" in sub and state["freshness"][sid] == "changed",
+                         discovered=[], affected=[], pending=[], verified=[], recheck=[], deferred=[], open=[],
+                         defects=0, opportunities=0)
+    work = {}
+    for fid, item in catalog[1].items():
+        if item["historical"]:
+            continue
+        row = rows[item["origin"]]
+        row["discovered"].append(fid)
+        record = item["record"]
+        for sid in _current_scope(state, record["affected_scope"]):
+            rows[sid]["affected"].append(fid)
+        work[fid] = _work_status(state, {"kind": "finding", "id": fid}, catalog=catalog)
+        if record["kind"] not in {"defect", "opportunity"}:
+            continue
+        row["defects" if record["kind"] == "defect" else "opportunities"] += 1
+        status = work[fid]["status"]
+        row[status if status in {"verified", "deferred"} else "pending"].append(fid)
+        if status == "open":
+            row["open"].append(fid)
+        if status == "verification changed":
+            row["recheck"].append(fid)
+    for row in rows.values():
+        row["related"] = sorted(set(row["affected"]) - set(row["discovered"]))
+    order = list(dict.fromkeys(event["selection"] for event in reversed(state["history"])
+                               if event["operation"] == "audit" and event["selection"] in rows))
+    focus = next((sid for sid in order if rows[sid]["pending"]), order[0] if order else None)
+    counts = {key: sum(len(row[key]) for row in rows.values()) for key in ("pending", "verified", "recheck", "deferred")}
+    counts.update(subsystems=len(rows), audited=sum(row["audited"] for row in rows.values()),
+                  reassess=sum(row["reassess"] for row in rows.values()), gaps=sum(map(_needs_gap_review, gaps)))
+    return dict(rows=rows, work=work, counts=counts, focus=focus, latest=order[0] if order else None)
+
+
+def _fix_command(state: dict[str, Any], dashboard: dict[str, Any]) -> str:
+    sid = dashboard["focus"]
+    ids = dashboard["rows"][sid]["open"] if sid else []
+    if not ids:
+        return ""
+    return (f"$audit-codebase In atlas run {state['run_id']}, review the open findings discovered in subsystem {sid} "
+            f"({', '.join(ids)}). Recheck current evidence and scope first. Fix and verify only these findings "
+            "that remain open and valid. Record results and blockers in the atlas. Do not commit, push or deploy.")
+
+
 def _sidebar(run: str, systems: str, counts: dict[str, int]) -> str:
     items = []
     for section, links in (
-        ("Explore", ("overview", "architecture", "subsystems")),
-        ("Review", ("audits", "findings", "candidates", "outcomes", "gaps")),
-        ("Records", ("evidence", "history")),
+        ("Overview", [("overview", "overview", "Dashboard"), ("subsystems", "subsystems", "Subsystem progress"),
+                      ("architecture", "architecture", "Architecture")]),
+        ("Work", [("pending", "findings", "Pending findings"), ("verified", "outcomes", "Verified findings"),
+                  ("reassess", "changes", "Needs reassessment"), ("gaps", "gaps", "Evidence gaps")]),
+        ("History", [("history", "history", "Audit history"), ("outcomes", "audits", "Verification history"),
+                     ("evidence", "evidence", "Provenance")]),
     ):
         items.append(f'<span class="nav-label">{section}</span>')
-        for key in links:
-            label = {"gaps": "Evidence gaps", "evidence": "Provenance"}.get(key, key.title())
+        for key, icon, label in links:
             count = f'<span class="nav-count">{counts[key]}</span>' if key in counts else ""
-            items.append(f'<a href="#{key}">{_icon(key)}<span>{label}</span>{count}</a>')
+            items.append(f'<a href="#{key}">{_icon(icon)}<span>{label}</span>{count}</a>')
     return f'''<aside class="sidebar"><div class="brand"><span>{_icon("subsystems")}</span>Audit atlas</div>
 <button hidden id="sections-toggle" aria-controls="sections" aria-expanded="false">Sections</button>
 <nav id="sections" aria-label="Report sections">{"".join(items)}</nav>
@@ -1940,26 +1997,178 @@ def _sidebar(run: str, systems: str, counts: dict[str, int]) -> str:
 <div class="minor">Atlas run<code>{escape(run)}</code></div></aside>'''
 
 
-def _overview(state: dict[str, Any], coverage: dict[str, dict[str, int]], changed: int, outstanding: int, open_gaps: int) -> str:
-    resolved = sum(c["complete"] + c["not applicable"] for c in coverage.values())
-    total = len(state["subsystems"]) * len(coverage)
-    percent = resolved * 100 // total if total else 0
-    tiles = []
-    for glyph, label, count, section, kind, condition in (
-        ("subsystems", "Not audited", sum("audit" not in s for s in state["subsystems"]), "subsystems", "subsystem", "audit:not-audited"),
-        ("changes", "Inputs changed", changed, "subsystems", "subsystem", "map:changed"),
-        ("gaps", "Open gaps", open_gaps, "gaps", "gap", "gap:open"),
-        ("candidates", "Pending candidates", outstanding, "candidates", "candidate", "outstanding"),
+def _overview(state: dict[str, Any], dashboard: dict[str, Any]) -> str:
+    counts = dashboard["counts"]
+    audited, total = counts["audited"], counts["subsystems"]
+    pending, verified = counts["pending"], counts["verified"]
+    checks = []
+    for name, icon, label, value, size, destination, detail in (
+        ("audited", "subsystems", "Subsystems audited", audited, total, "subsystems",
+         f'<a href="#unaudited">{total-audited} never audited</a>'),
+        ("verified", "outcomes", "Findings verified", verified, verified + pending + counts["deferred"], "verified",
+         f'<a href="#pending">{pending} pending</a>' + (f' · {counts["recheck"]} previously verified' if counts["recheck"] else "")
+         + (f' · {counts["deferred"]} deferred' if counts["deferred"] else "")),
+        ("fresh", "changes", "Audit evidence current", audited - counts["reassess"], audited, "coverage",
+         f'<a href="#reassess">{counts["reassess"]} need{"s" if counts["reassess"] == 1 else ""} reassessment</a>'),
     ):
-        tiles.append(f'''<a href="#{section}" data-show-entity="{kind}" data-show-state="{condition}">
-<span class="stat-icon {glyph}">{_icon(glyph)}</span><strong>{count}</strong><span class="stat-label">{label}</span></a>''')
+        percent = round(value * 100 / size) if size else 0
+        checks.append(f'''<div class="meter {name}" data-progress="{name}" data-value="{value}" data-size="{size}">
+<a href="#{destination}">{_icon(icon)}{label}</a><div class="reading"><strong>{value}</strong> / {size}<b>{f"{percent}%" if size else "—"}</b></div>
+<div class="track"><i style="width:{percent}%"></i></div><div class="metric-note">{detail}</div></div>''')
     drift = ('<p class="stale-warning">The map no longer covers the tracked files. '
              '<a href="#outcomes">Review ownership changes</a></p>' if state["map_drift"]["needs_reconcile"] else "")
-    return f'''<nav class="quick-summary" aria-label="Audit overview">
-<a class="progress" href="#coverage" data-resolved="{resolved}" data-total="{total}">
-<span class="ring" style="--progress:{percent}%"><strong>{percent}%</strong></span>
-<span><b>Audit coverage</b><span>{resolved} of {total} dimensions</span><span class="breakdown">View breakdown ↓</span></span></a>
-{"".join(tiles)}</nav>{drift}'''
+    return f'<div class="meters" aria-label="Audit progress">{"".join(checks)}</div>{drift}'
+
+
+def _next_steps(state: dict[str, Any], dashboard: dict[str, Any]) -> str:
+    rows, sid, counts = dashboard["rows"], dashboard["focus"], dashboard["counts"]
+    sections = []
+    if sid:
+        row = rows[sid]
+        label = "Latest audit" if sid == dashboard["latest"] else "Latest audit with pending findings"
+        detail = " · ".join([_count_text(row["defects"], "defect"),
+                             f'{row["opportunities"]} ' + ("opportunity" if row["opportunities"] == 1 else "opportunities"),
+                             f'{len(row["pending"])} pending', f'{len(row["verified"])} verified'])
+        action = f'<a class="primary" href="#review-{sid}">Review findings</a>' if row["discovered"] else f'<a href="#audit-{sid}">Review audit</a>'
+        command = _fix_command(state, dashboard)
+        if command:
+            action += f'<button class="copy" data-copy="{escape(command, quote=True)}">Copy fix-all command</button>'
+        sections.append(f'<div><small>{label} · {escape(row["system"])}</small><h3>{escape(row["name"])}</h3><p>{detail}</p><div class="actions">{action}</div></div>')
+    next_id = next((key for key, row in rows.items() if not row["audited"]), None)
+    if next_id:
+        command = f"$audit-codebase audit subsystem {next_id} in atlas run {state['run_id']}"
+        sections.append(f'<div><small>Next unaudited subsystem · {escape(rows[next_id]["system"])}</small><h3><a href="#subsystem-{next_id}">{escape(rows[next_id]["name"])}</a></h3>'
+                        f'<div class="actions"><button class="copy" data-copy="{escape(command, quote=True)}">Copy audit command</button></div></div>')
+    elif counts["reassess"] or counts["gaps"]:
+        sections.append('<div><small>Follow-up</small><h3>All subsystems audited</h3><div class="actions">' +
+                        ('<a href="#reassess">Reassess changed inputs</a>' if counts["reassess"] else "") +
+                        ('<a href="#gaps">Review evidence gaps</a>' if counts["gaps"] else "") + '</div></div>')
+    return f'''<section class="continue panel"><div class="section-head"><h2>Continue your audit</h2>
+<a class="gap-link" href="#gaps">{_icon("gaps")}{_count_text(counts["gaps"], "unresolved evidence gap")}</a></div>
+<div class="next-actions">{"".join(sections)}</div></section>'''
+
+
+def _change_context(state: dict[str, Any], sid: str, row: dict[str, Any]) -> str:
+    """Compare observed files to recorded work without inferring intent from overlap."""
+    if not row["reassess"]:
+        return ""
+    paths = set(state["source_changes"][sid]["changed_paths"])
+    if not paths:
+        return '<p class="stale-warning">Review changes to ownership or audit evidence.</p>'
+    related = set(row["discovered"] + row["affected"])
+    snapshots = {}
+    last_audit = max((i for i, h in enumerate(state["history"]) if h["operation"] == "audit" and h["selection"] == sid), default=-1)
+    after = {eid for h in state["history"][last_audit + 1:] for eid in h.get("outcome_ids", [])}
+    for event in state["outcomes"]:
+        if event["id"] not in after or event["type"] not in {"implemented", "verified"} or related.isdisjoint(event.get("finding_ids", [event["target"]["id"]])):
+            continue
+        observation = state["outcome_source_changes"][event["id"]]
+        if observation.get("error"):
+            continue
+        for path in paths.intersection(event["source_identity"]["paths"]):
+            snapshots[path] = (event["id"], path in observation["changed_paths"])
+    details = []
+    for path in sorted(paths):
+        note = "No linked fix snapshot"
+        if path in snapshots:
+            eid, later = snapshots[path]
+            label = "Changed since" if later else "Matches"
+            note = f'{label} <a href="#outcome-{eid}">recorded fix evidence</a>'
+        details.append(f'<li><code>{escape(path)}</code> · {note}</li>')
+    return '<details><summary>Changes since audit</summary><p>File comparisons show timing. They cannot establish the reason for a change.</p><ul class="compact">' + "".join(details) + '</ul></details>'
+
+
+def _progress_row(sub: dict[str, Any], system: str, row: dict[str, Any], view: dict[str, Any], detail: str) -> str:
+    sid = sub["id"]
+    verified, pending = len(row["verified"]), len(row["pending"])
+    audit = "Not started" if not row["audited"] else "Audited · partial" if view["progress"] == "partial" else "Audited"
+    fixes = []
+    if pending:
+        fixes.append(_badge("pending", f"{pending} pending", tone="danger" if row["open"] else "warning"))
+    if verified:
+        fixes.append(_badge("verified", f"{verified} verified", tone="success"))
+    if row["deferred"]:
+        fixes.append(_badge("deferred", f'{len(row["deferred"])} deferred'))
+    follow = []
+    if row["reassess"]:
+        follow.append("Reassess")
+    if row["recheck"]:
+        follow.append(f'{len(row["recheck"])} previously verified · recheck')
+    if view["counts"]["gaps"]:
+        follow.append(_count_text(view["counts"]["gaps"], "gap"))
+    if row["related"]:
+        follow.append(_count_text(len(row["related"]), "related finding"))
+    if view["delivery_pending"]:
+        follow.append("Delivery pending")
+    if not row["audited"]:
+        follow.append("Audit")
+    elif row["open"]:
+        follow.append("Review fixes")
+    elif pending and not row["recheck"]:
+        follow.append("Verify fixes")
+    elif view["progress"] == "partial":
+        follow.append("Review coverage")
+    return f'''<tbody data-progress-row="{sid}" data-name="{escape(row["name"], quote=True)}" data-audit="{int(row["audited"])}"
+ data-fixes="{pending}" data-verified="{verified}" data-follow="{escape(" · ".join(follow))}">
+<tr class="synopsis"><th scope="row"><button class="disclose" aria-expanded="true" aria-controls="detail-{sid}">
+<span>{escape(row["name"])}<small>{escape(system)}</small></span></button></th>
+<td><span class="audit-state"><i class="dot {'info' if row["audited"] else 'neutral'}"></i>{audit}</span></td>
+<td><div class="badges">{"".join(fixes) or "—"}</div></td>
+<td><a class="follow" href="#subsystem-{sid}">{" · ".join(follow) or "View details"}</a></td></tr>
+<tr id="detail-{sid}" class="expanded-row"><td colspan="4">{detail}</td></tr></tbody>'''
+
+
+def _activity(state: dict[str, Any], dashboard: dict[str, Any], catalog: _Catalog) -> str:
+    events = {event["id"]: event for event in state["outcomes"]}
+    rows = dashboard["rows"]
+    # Bind each audit to its own original findings, even after appends or replacement.
+    discovered = {}
+    bindings = [state["source_bindings"]] + [h["superseded"]["source_bindings"] for h in state["history"]
+                                             if "audit" in h.get("superseded", {})]
+    for group in bindings:
+        for key, binding in group.items():
+            if key.startswith("finding:"):
+                discovered.setdefault(binding["history_index"], set()).add(key)
+    items = []
+    seen = set()
+    for index, entry in reversed(list(enumerate(state["history"]))):
+        op, selection = entry["operation"], entry["selection"]
+        target = f"record-{index}"
+        if op in {"audit", "append"}:
+            name = rows[selection]["name"] if selection in rows else selection
+            if selection in rows and rows[selection]["audited"] and selection not in seen and op == "audit":
+                target = f"audit-{selection}"
+            if op == "audit":
+                seen.add(selection)
+            label = ("Audited " if op == "audit" else "Added findings to ") + name
+            label += " · " + _count_text(len(discovered.get(index, ())), "finding")
+            items.append((index, "audits", label, target))
+        elif op == "outcome":
+            groups = []
+            for eid in entry.get("outcome_ids", []):
+                event = events[eid]
+                if not groups or groups[-1][0]["type"] != event["type"]:
+                    groups.append([])
+                groups[-1].append(event)
+            for group in reversed(groups):
+                kind = group[0]["type"]
+                targets = [e["target"] for e in group]
+                origins = dict.fromkeys((catalog[1] if t["kind"] == "finding" else catalog[0])[t["id"]]["origin"] for t in targets)
+                names = ", ".join(rows[key]["name"] if key in rows else key for key in origins)
+                verb = {"verified": "Fix verification", "committed": "Git commit", "deployed": "Deployment"}.get(kind, kind.title())
+                label = f'{verb} · {names} · {_count_text(len(group), "record")}'
+                if len(group) == 1:
+                    label += " · " + group[0]["summary"]
+                items.append((index, "commit" if kind in {"committed", "deployed"} else "outcomes", label,
+                              "outcome-" + group[0]["id"] if len(group) == 1 else f"events-{index}"))
+            if entry.get("delivery_requirements"):
+                items.append((index, "commit", "Delivery requirements updated", target))
+        elif op in {"map", "reconcile", "analyze", "gap", "check"}:
+            label = {"map": "Mapped repository", "reconcile": "Updated ownership", "analyze": "Analyzed improvement",
+                     "gap": "Updated evidence gaps", "check": "Recorded check"}[op]
+            items.append((index, "history", label + (" · " + selection if selection != "repository" else ""), target))
+    return "".join(f'<li>{_icon(icon)}<a href="#{target}">{escape(label)}</a><a href="#record-{index}" class="muted">#{index+1}</a></li>'
+                   for index, icon, label, target in items)
 
 
 def _map_panel(state: dict[str, Any], views: dict[str, dict[str, Any]]) -> str:
@@ -1976,7 +2185,7 @@ def _map_panel(state: dict[str, Any], views: dict[str, dict[str, Any]]) -> str:
 <button id="map-fit" aria-label="Fit entire map" title="Fit entire map">{_icon("fit")}</button></div>
 <button hidden id="expand-map" aria-label="Expand map" title="Expand map" aria-pressed="false">{_icon("expand")}</button></div>
 <div class="canvas"><div class="map-scroll" tabindex="0" role="region" aria-label="Scrollable architecture map">{_architecture_svg(state, views)}</div></div>
-<div class="map-footer"><div class="legend"><span><i class="dot info"></i>Inspected</span><span><i class="dot partial"></i>Partial</span>
+<div class="map-footer"><div class="legend"><span><i class="dot info"></i>Audited</span><span><i class="dot partial"></i>Partial</span>
 <span><i class="dot warning"></i>Changed or gap</span><span><i class="dot neutral"></i>Not audited</span></div>
 <span>Arrows point to dependencies. Select a subsystem to trace connections.</span></div>
 <div id="connections" aria-live="polite" hidden>
@@ -1991,13 +2200,13 @@ def _render(state: dict[str, Any]) -> bytes:
     identity, subsystems = state["observation_identity"], state["subsystems"]
     audited = [sub for sub in subsystems if "audit" in sub]
     systemic = _live_systemic_findings(state)
-    systemic_counts = _systemic_counts(state)
     findings = [x for sub in audited for x in sub["audit"]["findings"]] + systemic
     candidates = [x for sub in audited for x in sub["audit"]["candidates"]]
     candidate_owners = {x["id"]: sub["id"] for sub in audited for x in sub["audit"]["candidates"]}
     catalog = _catalog(state)
     gaps = _gap_rows(state, catalog)
     views = {sub["id"]: _subsystem_view(state, sub, catalog=catalog, gap_rows=gaps) for sub in subsystems}
+    dashboard = _dashboard(state, catalog, gaps)
     finding_gaps = {row["target"]["id"]: row for row in gaps if row["target"]["kind"] == "finding"}
     work_by_candidate = {x["id"]: _work_status(state, {"kind": "candidate", "id": x["id"]}, catalog=catalog) for x in candidates}
     candidate_work = work_by_candidate.values()
@@ -2009,23 +2218,30 @@ def _render(state: dict[str, Any]) -> bytes:
                          ("Subsystem inputs changed", changed)]),
         ("Recorded findings", [(label, sum(x["kind"] == kind for x in findings)) for kind, label in
                                (("defect", "Defects"), ("opportunity", "Opportunities"), ("retained complexity", "Retained complexity"), ("gap", "Finding gaps"))]),
-        ("Current candidate work", [("Candidates", len(candidates)), ("Work outstanding", outstanding),
+        ("Proposed fixes", [("Improvements", len(candidates)), ("Pending improvements", outstanding),
                             ("Candidates verified", sum(work["status"] == "verified" for work in candidate_work)), ("Candidates deferred", sum(work["status"] == "deferred" for work in candidate_work))])]
     metric_html = "".join(f'<div class="metric-group"><h2>{escape(title)}</h2><div class="metrics">' +
                           "".join(f'<div class="metric"><strong>{count}</strong><span>{escape(label)}</span></div>' for label, count in rows) + '</div></div>'
                           for title, rows in metrics)
     coverage = _coverage_counts(state)
-    quick_summary = _overview(state, coverage, changed, outstanding, sum(row["disposition"] == "open" for row in gaps))
+    resolved = sum(c["complete"] + c["not applicable"] for c in coverage.values())
+    quick_summary = _overview(state, dashboard) + _next_steps(state, dashboard)
     legend = '<div class="legend" aria-label="Status color meanings"><span><i class="dot info"></i>Inspection / analysis</span><span><i class="dot success"></i>Verified / gap closed</span><span><i class="dot warning"></i>Needs attention</span><span><i class="dot danger"></i>Open defect / failed check</span><span><i class="dot neutral"></i>Other states</span></div>'
-    cards, audits = {}, []
+    cards = []
+    systems = {system["id"]: system["name"] for system in state["systems"]}
+    by_system = {sid: [] for sid in systems}
+    for sub in subsystems:
+        by_system[sub["system_id"]].append(sub["id"])
     for sub in subsystems:
         audit, view = sub.get("audit"), views[sub["id"]]
-        fc = (len(audit["findings"]) if audit else 0) + systemic_counts[sub["id"]]
+        sid = sub["id"]
+        row = dashboard["rows"][sid]
+        fc = len(row["discovered"])
         cc = len(audit["candidates"]) if audit else 0
         fresh = state["freshness"][sub["id"]]
         deps = [d["id"] for d in sub["dependencies"]]
-        title = _display_title(state, "subsystem", sub["id"], sub["name"])
-        search = " ".join([sub["id"], title, sub["name"], sub["purpose"], sub["ownership"], sub["system_id"], *deps])
+        title = row["name"]
+        search = " ".join([sub["id"], title, sub["name"], sub["purpose"], sub["ownership"], sub["system_id"], systems[sub["system_id"]], *deps])
         command = f"$audit-codebase audit subsystem {sub['id']} in atlas run {state['run_id']}"
         dep_detail = "".join(f'<li><a href="#subsystem-{escape(d["id"])}">{escape(d["id"])}</a>: {escape("; ".join(d["evidence"]))}</li>' for d in sub["dependencies"]) or '<li class="muted">None recorded</li>'
         counts = view["counts"]
@@ -2039,66 +2255,105 @@ def _render(state: dict[str, Any]) -> bytes:
         badges = _state_row("Audit", _badge(view["progress"], view["label"], tone="info" if audit else "neutral"))
         badges += _state_row("Evidence", _input_badge(fresh, "Audit" if audit else "Map") + _changed_outcome_badge(view))
         attributes = f'data-audit-status="{view["progress"]}" data-work-states="{escape("|".join(view["work_states"]))}" data-outcome-freshness="{view["outcome_freshness"]}" data-analysis-states="{escape("|".join(view["analysis_states"]))}" data-outstanding="{str(view["outstanding"]).lower()}" data-delivery-pending="{str(view["delivery_pending"]).lower()}"'
-        cards[sub["id"]] = f'''<article class="card" id="subsystem-{escape(sub["id"])}" data-filter-card data-entity="subsystem" data-state="{sub["state"]}" data-freshness="{fresh}" {attributes} data-search="{escape(search, quote=True)}">
+        proposals = ", ".join(f'<a href="#candidate-{c["id"]}">{escape(_display_title(state, "candidate", c["id"], c["title"]))}</a>'
+                              for c in sub.get("audit", {}).get("candidates", []))
+        change_context = _change_context(state, sid, row)
+        fixes = " · ".join(f'{len(row[k])} {label}' for k, label in (("verified", "verified"), ("pending", "pending"),
+                            ("recheck", "previously verified, need rechecking"), ("deferred", "deferred")) if row[k])
+        card = f'''<article class="card" id="subsystem-{escape(sub["id"])}" data-filter-card data-entity="subsystem" data-state="{sub["state"]}" data-freshness="{fresh}" {attributes} data-search="{escape(search, quote=True)}">
 <h3>{escape(title)}</h3><p class="record-id">Subsystem <code>{escape(sub["id"])}</code> · {escape(sub["system_id"])}</p>{badges}
 <dl class="kv"><dt>{'Prior coverage' if fresh == 'changed' and audit else 'Coverage'}</dt><dd>{escape(view["coverage"])}</dd>
-<dt>Related work</dt><dd>{escape(work_summary)}</dd><dt>Audit records</dt><dd>{_count_text(fc, "finding")} · {_count_text(cc, "candidate")}</dd></dl>
+<dt>Findings discovered here</dt><dd>{_count_text(fc, "finding")} · {"1 proposed fix" if cc == 1 else f"{cc} proposed fixes"}<br>{escape(fixes)}</dd>
+<dt>Findings affecting this subsystem</dt><dd>{_count_text(len(row["affected"]), "finding")} · {_count_text(view["affected_candidates"], "candidate")}<br>{escape(work_summary)}<br>{_finding_links(row["affected"])}</dd>
+{f'<dt>Proposed fixes</dt><dd>{proposals}</dd>' if proposals else ""}</dl>{change_context}
 <details><summary>Purpose and ownership</summary><div class="details-body"><p>{escape(sub["purpose"])}</p><dl class="kv"><dt>Ownership</dt><dd>{escape(sub["ownership"])}</dd><dt>Dependencies</dt><dd>{escape(", ".join(deps)) if deps else '<span class="muted">None</span>'}</dd></dl></div></details>
 <details class="evidence"><summary>Architecture evidence</summary><dl class="kv"><dt>Authority</dt><dd>{_list(sub["authority"])}</dd><dt>Callers</dt><dd>{_list(sub["callers"])}</dd><dt>Dependencies</dt><dd><ul class="compact">{dep_detail}</ul></dd><dt>Interfaces</dt><dd>{_list(sub["interfaces"])}</dd><dt>Proof seams</dt><dd>{_list(sub["proof_seams"])}</dd><dt>Owned paths</dt><dd>{_list(sub["owned_paths"])}</dd><dt>Exclusions</dt><dd>{_list(sub["exclusions"])}</dd></dl></details>
 <div class="command"><button class="copy" data-copy="{escape(command, quote=True)}">Copy audit command</button>
 <a href="#architecture" data-locate="{escape(sub["id"])}">{_icon("architecture")}Show on map</a>{f'<a href="#audit-{escape(sub["id"])}">View audit</a>' if audit else ""}</div></article>'''
+        record = ""
         if audit:
             trace = audit["source_trace"]
             by_lens = {row["class"]: row for row in audit["lenses"]}
             rows = []
             for lens in _LENSES:
-                row = by_lens.get(lens, {"state": "not inspected", "reason": "", "evidence": [], "finding_ids": []})
-                label = "Inspected" if row["state"] == "complete" else row["state"].capitalize()
-                tone = "info" if row["state"] == "complete" else "warning" if row["state"] == "evidence gap" else "neutral"
-                rows.append(f'<tr><td>{escape(lens.title())}</td><td>{_badge(row["state"], label, tone=tone)}</td><td>{escape(row["reason"])}</td><td>{_list(row["evidence"]) if row["evidence"] else ""}{_finding_links(row["finding_ids"])}</td></tr>')
+                assessment = by_lens.get(lens, {"state": "not inspected", "reason": "", "evidence": [], "finding_ids": []})
+                label = "Inspected" if assessment["state"] == "complete" else assessment["state"].capitalize()
+                tone = "info" if assessment["state"] == "complete" else "warning" if assessment["state"] == "evidence gap" else "neutral"
+                rows.append(f'<tr><td>{escape(lens.title())}</td><td>{_badge(assessment["state"], label, tone=tone)}</td><td>{escape(assessment["reason"])}</td><td>{_list(assessment["evidence"]) if assessment["evidence"] else ""}{_finding_links(assessment["finding_ids"])}</td></tr>')
             table = '<div class="table-scroll"><table class="lens-table"><caption>Recorded coverage</caption><thead><tr><th>Lens</th><th>Coverage</th><th>Reason</th><th>Evidence</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
             trace_detail = _kv([(key.replace("_", " ").title(), value) for key, value in trace.items() if key != "summary"] + [("Evidence limits", audit["evidence_limits"])])
             detail = f'<details class="evidence"><summary>Source trace</summary><dl class="kv">{trace_detail}</dl></details>' if trace_detail else ""
             recommendation = f'<p><strong>Audit recommendation:</strong> {escape(audit["recommendation"])}</p>' if audit["recommendation"] else ""
-            audits.append(f'''<details class="panel audit-record" id="audit-{escape(sub["id"])}"><summary>{escape(title)}<span class="badges">{_badge("audited", "Inspection recorded", tone="info")}{_input_badge(fresh, "Audit")}</span></summary><div class="details-body"><p>{escape(trace["summary"])}</p>{table}{detail}{recommendation}</div></details>''')
-    systems_index = "".join(f'<section id="system-{escape(system["id"])}" data-filter-group><div class="system-heading"><h3>{escape(system["name"])}</h3></div><div class="grid">' +
-                            "".join(cards[sub["id"]] for sub in subsystems if sub["system_id"] == system["id"]) + '</div></section>' for system in state["systems"])
+            record = f'''<details class="panel audit-record" id="audit-{escape(sub["id"])}"><summary>{escape(title)}<span class="badges">{_badge("audited", view["label"], tone="info")}{_input_badge(fresh, "Audit")}</span></summary><div class="details-body"><p>{escape(trace["summary"])}</p>{table}{detail}{recommendation}</div></details>'''
+        review = f'<a href="#review-{sid}">Review findings discovered here ({fc})</a>' if fc else ""
+        cards.append(_progress_row(sub, systems[sub["system_id"]], row, view, card + review + record))
+    table_headers = "".join(f'<th scope="col"><button data-sort="{key}">{label}</button></th>'
+                            for key, label in (("name", "Subsystem"), ("audit", "Audit"), ("fixes", "Fixes"), ("follow", "Follow-up")))
+    progress_table = f'<table class="progress-table" aria-label="Subsystem progress"><thead><tr>{table_headers}</tr></thead>{"".join(cards)}</table>'
     candidates = sorted(candidates, key=lambda x: ({"strong": 0, "worth exploring": 1, "speculative": 2}[x["strength"]], x["title"]))
     candidate_html = "".join(_candidate_html(x, state["run_id"], state["candidate_freshness"][x["id"]], candidate_owners[x["id"]], state["candidate_source_changes"][x["id"]]["audit"]["freshness"], work_by_candidate[x["id"]], _display_title(state, "candidate", x["id"], x["title"])) for x in candidates)
-    finding_html = "".join(_finding_html(x, state["run_id"], _work_status(state, {"kind": "finding", "id": x["id"]}, catalog=catalog), state["finding_source_changes"][x["id"]]["scope"], _display_title(state, "finding", x["id"], x["title"]), finding_gaps.get(x["id"])) for x in findings)
+    finding_cards = []
+    for x in findings:
+        fid = x["id"]
+        work = dashboard["work"][fid]
+        origin = catalog[1][fid]["origin"]
+        links = f'<a href="#subsystem-{origin}">{escape(dashboard["rows"][origin]["name"])}</a>'
+        if work["outcome_ids"]:
+            links += f' · <a href="#outcome-{work["outcome_ids"][-1]}">Work evidence</a>'
+        finding_cards.append(_finding_html(x, state["run_id"], work, state["finding_source_changes"][fid]["scope"],
+                                           _display_title(state, "finding", fid, x["title"]), finding_gaps.get(fid), origin, links))
+    finding_html = "".join(finding_cards)
     excluded = "".join(f'<li><code>{escape(x["path"])}</code>: {escape(x["reason"])}</li>' for x in state["excluded"]) or '<li class="muted">None</li>'
-    history = "".join(f'<li>{escape(x["operation"])} · {escape(x["selection"])}<details data-history-index="{index}"><summary>Stored record</summary><pre class="history-record"></pre></details></li>' for index, x in enumerate(state["history"]))
+    records = []
+    for index, entry in enumerate(state["history"]):
+        links = ""
+        if entry.get("outcome_ids"):
+            links = " · ".join(f'<a href="#outcome-{eid}">{escape(eid)}</a>' for eid in entry["outcome_ids"])
+            links = f'<div id="events-{index}">{links}</div>'
+        records.append(f'<li><details id="record-{index}" data-history-index="{index}"><summary>{escape(entry["operation"])} · {escape(entry["selection"])}</summary>{links}<pre class="history-record"></pre></details></li>')
+    history = "".join(records)
     maintenance = _maintenance_html(state, catalog) + _progress_html(state, gaps)
-    nav_systems = "".join(f'<a href="#system-{escape(s["id"])}">{escape(s["name"])}</a>' for s in state["systems"])
+    nav_systems = "".join(f'<a href="#system-{sid}">{escape(name)}</a>' for sid, name in systems.items())
+    system_links = "".join(f'<span id="system-{sid}"><b>{escape(name)}</b> ' +
+                           ", ".join(f'<a href="#subsystem-{key}">{escape(dashboard["rows"][key]["name"])}</a>' for key in by_system[sid]) +
+                           '</span>' for sid, name in systems.items())
     raw = _canonical(_pack_state(state))
     embedded = raw.decode().replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     toolbar = '''<div class="toolbar"><label class="search-control" for="search">Search<input id="search" type="search" placeholder="Name, ID, or purpose..."></label>
 <label for="entity-filter">Show<select id="entity-filter"><option value="all">All card types</option><option value="subsystem">Subsystems</option><option value="finding">Findings</option><option value="candidate">Candidates</option><option value="outcome">Outcomes</option><option value="gap">Evidence gaps</option><option value="historical">Historical records</option></select></label>
 <label for="state-filter">Filter<select id="state-filter"><option value="all">All states</option>
-<optgroup label="Audit coverage"><option value="audit:not-audited">Not audited</option><option value="audit:partial">Partially inspected</option><option value="audit:recorded">Inspection recorded for all lenses</option><option value="map:changed">Subsystem inputs changed</option></optgroup>
+<optgroup label="Audit coverage"><option value="audit:not-audited">Not audited</option><option value="audit:partial">Partially inspected</option><option value="audit:recorded">All dimensions assessed</option><option value="map:changed">Subsystem inputs changed</option><option value="reassess">Needs reassessment</option><option value="pending">Pending findings</option></optgroup>
 <optgroup label="Candidate analysis"><option value="analysis:presented">Not analyzed</option><option value="analysis:analyzed">Analysis recorded</option><option value="analysis:blocked">Analysis blocked</option><option value="analysis:disproved">Proposal disproved</option></optgroup>
-<optgroup label="Work and delivery"><option value="outstanding">Work outstanding</option><option value="work:open">Open work</option><option value="work:implemented">Implemented · needs verification</option><option value="work:verified">Fix verified</option><option value="work:verification changed">Verification inputs changed</option><option value="work:deferred">Deferred</option><option value="delivery">Requested delivery pending</option></optgroup>
+<optgroup label="Work and delivery"><option value="outstanding">Work outstanding</option><option value="work:open">Open work</option><option value="work:implemented">Implemented · needs verification</option><option value="work:verified">Fix verified</option><option value="work:verification changed">Fix verification may need refreshing</option><option value="work:deferred">Deferred</option><option value="delivery">Requested delivery pending</option></optgroup>
 <optgroup label="Evidence"><option value="inputs:changed">Inputs changed</option><option value="gap:open">Gap open</option><option value="gap:narrowed">Gap narrowed</option><option value="gap:closed">Gap closed</option><option value="gap:deferred">Gap deferred</option></optgroup>
 <optgroup label="Finding type"><option value="kind:defect">Defect</option><option value="kind:opportunity">Opportunity</option><option value="kind:retained complexity">Retained complexity</option><option value="kind:gap">Evidence gap finding</option></optgroup></select></label></div>
 <div class="filter-context"><p id="filter-count" class="filter-count" role="status" aria-live="polite"></p><button type="button" id="reset-filters" class="quiet-button" hidden>Reset filters</button></div>
 <p id="empty-filter" class="empty-filter" hidden>No matching records. Try another search or reset the filters.</p>'''
-    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="audit-codebase-report-version" content="{REPORT_VERSION}"><title>{escape(state["title"])}</title><style>{_STYLE}</style></head><body>
-<div class="shell">{_sidebar(state["run_id"], nav_systems, {"subsystems":len(subsystems),"audits":len(audited),"findings":len(findings),"candidates":len(candidates),"gaps":len(gaps)})}
+    html = f'''<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="audit-codebase-report-version" content="{REPORT_VERSION}"><title>{escape(state["title"])}</title><style>{_STYLE}</style></head><body>
+<div class="shell">{_sidebar(state["run_id"], nav_systems, dashboard["counts"])}
 <main class="content"><header class="hero" id="overview"><div><h1>{escape(state["title"])}</h1>
 <div class="hero-meta"><span>{_icon("commit")}<code title="Commit {escape(identity["commit"])} · Tree {escape(identity["tree"])}">{escape(identity["commit"][:12])}</code></span>
 <span>{_icon("calendar")}Observed <time datetime="{escape(state["observed_at"], quote=True)}">{escape(state["observed_at"][:10])}</time></span></div></div>
 <button hidden id="theme" aria-label="Toggle dark mode" title="Toggle color theme">{_icon("theme")}</button></header>
+<nav class="views" aria-label="Views"><a href="#overview">{_icon("overview")}Dashboard</a><a href="#architecture">{_icon("architecture")}Architecture</a></nav>
 {quick_summary}
-<details class="panel overview-details" id="coverage"><summary>Coverage by dimension</summary>
+<details class="panel overview-details" id="coverage" data-resolved="{resolved}" data-total="{len(subsystems)*len(coverage)}"><summary>Detailed audit coverage · {resolved} / {len(subsystems)*len(coverage)} current dimensions</summary>
+<p class="muted">Each audit counts once per mapped subsystem, even with partial coverage. Fixes count unique defects and opportunities by discovery. Pending includes fixes awaiting verification and previously verified fixes whose proof has changed. Deferred findings remain in the total. Evidence freshness compares audited subsystems with their saved inputs.</p>
 <p class="muted">Each mapped subsystem has six audit dimensions. Coverage counts current inspections and dimensions marked not applicable. Changed inputs and recorded gaps stay uncovered until reassessed.</p>
 {"".join(_coverage_rows(coverage))}<div class="overview-grid">{metric_html}</div>{legend}</details>
 {_map_panel(state, views)}
-<section class="section" id="subsystems"><div class="section-head"><div><h2>Subsystem explorer</h2><p>Search and filter cards across the report.</p></div></div>{toolbar}{systems_index}</section>
-<section class="section" id="audits"><div class="section-head"><h2>Audit records</h2></div>{"".join(audits) or '<div class="panel muted">No subsystem inspection recorded.</div>'}</section>
-<section class="section" id="findings"><div class="section-head"><h2>Findings</h2></div><p class="empty-filter" data-empty-section hidden>No matching findings. <a href="#subsystems">Adjust filters</a></p><div class="grid">{finding_html or '<div class="panel muted">No findings recorded.</div>'}</div></section>
-<section class="section" id="candidates"><div class="section-head"><h2>Improvement candidates</h2></div><p class="empty-filter" data-empty-section hidden>No matching improvement candidates. <a href="#subsystems">Adjust filters</a></p><div class="grid">{candidate_html or '<div class="panel muted">No improvement candidates recorded.</div>'}</div></section>
+<section class="section" id="subsystems"><div class="section-head" id="reassess"><h2 id="unaudited">Subsystem progress</h2>
+<div class="shortcuts"><a href="#audits">Systems</a><a href="#coverage">Detailed audit coverage</a><a href="#history">Activity ↓</a></div></div>
+{toolbar}<div class="origin-filter" hidden></div>
+{progress_table}<details id="audits"><summary>Browse by system</summary><div class="system-index">{system_links}</div></details>
+<nav class="shortcuts"><a href="#findings">All findings</a><a href="#candidates">Proposed fixes</a><a href="#outcomes">Verification history</a></nav></section>
+<section class="section" id="history"><div class="section-head"><h2>Audit history</h2><p>Latest activity first</p></div>
+<div class="panel"><ol class="activity">{_activity(state, dashboard, catalog)}</ol>
+<details><summary>{_count_text(len(state["history"]), "saved record")}</summary><ol class="history">{history}</ol></details></div></section>
+<section class="section" id="findings">{"".join(f'<span id="review-{key}" data-origin="{key}"></span>' for key in dashboard["rows"])}<div class="section-head" id="pending"><h2 id="verified">Findings</h2></div><p class="empty-filter" data-empty-section hidden>No matching findings. <a href="#subsystems">Adjust filters</a></p><div class="grid">{finding_html or '<div class="panel muted">No findings recorded.</div>'}</div></section>
+<section class="section" id="candidates"><div class="section-head"><h2>Proposed fixes</h2></div><p class="empty-filter" data-empty-section hidden>No matching improvement candidates. <a href="#subsystems">Adjust filters</a></p><div class="grid">{candidate_html or '<div class="panel muted">No improvement candidates recorded.</div>'}</div></section>
 {maintenance}<section class="section" id="evidence"><div class="section-head"><h2>Evidence and provenance</h2></div><details class="panel"><summary>Source identity and exclusions</summary><dl class="kv"><dt>Tracked content</dt><dd><code>{escape(identity["tracked_content_sha256"])}</code></dd><dt>Evidence limits</dt><dd>{escape(state["evidence_limits"]) or '<span class="muted">None</span>'}</dd><dt>Excluded paths</dt><dd><ul class="compact">{excluded}</ul></dd></dl></details></section>
-<section class="section" id="history"><div class="section-head"><h2>History</h2></div><details class="panel"><summary>{_count_text(len(state["history"]), "saved record")}</summary><ol class="history">{history}</ol></details></section><footer>Audit-codebase workbench format {REPORT_VERSION}. Copy commands to continue with the agent.</footer></main></div>
+<footer>Audit-codebase workbench format {REPORT_VERSION}. Copy commands to continue with the agent.</footer></main></div>
 <script id="audit-codebase-state" type="application/json" data-sha256="{_digest(raw)}">{embedded}</script><script>{_SCRIPT}</script></body></html>'''
     return html.encode()
 
@@ -2484,7 +2739,7 @@ def _progress_html(state: dict[str, Any], gap_rows: Sequence[dict[str, Any]]) ->
         anchor = f"finding-{target['id']}" if target["kind"] == "finding" else f"audit-{target['subsystem_id']}"
         change = row["source_changes"]
         freshness = _state_row("Evidence", _input_badge(change["freshness"], "Disposition")) if change else ""
-        outstanding = row["disposition"] in {"open", "narrowed"} or bool(change and change["freshness"] == "changed")
+        outstanding = _needs_gap_review(row)
         gaps.append(f'<article class="card" data-filter-card data-entity="gap" data-gap-status="{row["disposition"]}" data-freshness="{change["freshness"] if change else ""}" data-outstanding="{str(outstanding).lower()}" data-search="{escape(label + " " + row["summary"] + " " + row["remaining_question"], quote=True)}"><h3><a href="#{escape(anchor)}">{escape(label)}</a></h3>{_state_row("Gap", _gap_badge(row))}{freshness}<details><summary>Gap details</summary><p>{escape(row["summary"])}</p><dl class="kv">' +
                     _kv([("Remaining question", row["remaining_question"]), ("Revisit when", row["revisit_when"])]) + f'</dl>{_list(row["evidence"])}</details></article>')
     checks = ''.join(f'<li><code>{escape(row["id"])}</code>: {_badge("check", "Failed when run" if row["exit_code"] else "Inputs changed during check" if row["source_drift"] else "Passed when run", tone="danger" if row["exit_code"] else "warning" if row["source_drift"] else "neutral")} · {escape(row["environment"])} · exit {row["exit_code"]}'
@@ -3899,6 +4154,7 @@ def check_report(*, repo_root: Path, report: Path) -> dict[str, Any]:
     catalog = _catalog(state)
     candidates, findings = catalog
     navigation = {"overview", "architecture", "subsystems", "audits", "findings", "candidates", "outcomes", "gaps", "evidence", "history"}
+    navigation |= {"coverage", "pending", "verified", "reassess", "unaudited"}
     navigation |= {f"system-{system['id']}" for system in state["systems"]}
     navigation |= {f"subsystem-{sub['id']}" for sub in state["subsystems"]}
     required_ids = navigation | {"search", "entity-filter", "state-filter", "filter-count", "audit-codebase-state", "arrow"}
@@ -3932,6 +4188,9 @@ def check_report(*, repo_root: Path, report: Path) -> dict[str, Any]:
             required.add(command)
             if next_action:
                 required.add(next_action)
+    fix_command = _fix_command(state, _dashboard(state, catalog, _gap_rows(state, catalog)))
+    if fix_command:
+        required.add(fix_command)
     if set(commands) - required:
         raise ReportError("report has an invalid selection command", stage="check-report")
     if required - set(commands):

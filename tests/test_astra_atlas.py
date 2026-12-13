@@ -222,7 +222,6 @@ def test_map_renders_visual_workbench(tmp_path: Path) -> None:
     text = report(tmp_path).read_text(encoding="utf-8")
     for value in (
         "Architecture map",
-        "Subsystem explorer",
         "Audit atlas",
         "Copy audit command",
         "$audit-codebase audit subsystem alpha in atlas run run-1",
@@ -230,6 +229,10 @@ def test_map_renders_visual_workbench(tmp_path: Path) -> None:
         "alpha imports beta",
     ):
         assert value in text
+    assert [row["data-progress-row"] for row in elements(text, "data-progress-row")] == ["alpha", "beta"]
+    assert all(row["data-audit"] == "0" for row in elements(text, "data-progress-row"))
+    assert elements(text, "data-progress", "fresh")[0]["data-size"] == "0"
+    assert elements(text, "data-progress", "verified")[0]["data-size"] == "0"
     state = atlas.inspect_report(repo_root=tmp_path, report=report(tmp_path), full=True)["state"]
     assert state["run_id"] == "run-1"
     assert state["freshness"] == {"alpha": "fresh", "beta": "fresh"}

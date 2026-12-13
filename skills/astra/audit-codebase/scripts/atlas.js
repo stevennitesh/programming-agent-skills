@@ -20,8 +20,38 @@
   jump.textContent='Go to matches ↓';
   reset.before(jump);
   const attributes={audit:'auditStatus',analysis:'analysisStates',work:'workStates',kind:'kind',map:'freshness',gap:'gapStatus'};
+  let origin='';
+  const rows=[...document.querySelectorAll('[data-progress-row]')];
+  const table=document.querySelector('.progress-table');
+  const toggleRow=(row,open)=>{
+    row.querySelector('.disclose').setAttribute('aria-expanded',String(open));
+    row.querySelector('.expanded-row').hidden=!open;
+  };
+  rows.forEach(row=>{
+    toggleRow(row,false);
+    row.querySelector('.synopsis').onclick=e=>{
+      if(e.target.closest('a'))return;
+      toggleRow(row,row.querySelector('.expanded-row').hidden);
+    };
+  });
+  const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+  for(const sort of table.querySelectorAll('[data-sort]')){
+    sort.onclick=()=>{
+      const key=sort.dataset.sort, header=sort.parentElement;
+      const direction=header.getAttribute('aria-sort')==='ascending'?-1:1;
+      table.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
+      header.setAttribute('aria-sort',direction===1?'ascending':'descending');
+      rows.sort((a,b)=>direction*(collator.compare(a.dataset[key],b.dataset[key])||
+        (key==='fixes'?Number(a.dataset.verified)-Number(b.dataset.verified):0))||
+        collator.compare(a.dataset.name,b.dataset.name));
+      table.append(...rows);
+      sort.focus({preventScroll:true});
+    };
+  }
   function matches(data,dimension,value){
     switch(dimension){
+      case 'pending': return data.entity==='finding'&&['defect','opportunity'].includes(data.kind)&&['open','implemented','verification changed'].includes(data.workStatus);
+      case 'reassess': return data.entity==='subsystem'&&data.auditStatus!=='not-audited'&&data.freshness==='changed';
       case 'all': return true;
       case 'outstanding': return data.outstanding==='true';
       case 'delivery': return data.deliveryPending==='true';
@@ -32,13 +62,15 @@
   }
   function apply(){
     const needle=q.value.toLowerCase().trim(), [dimension,value]=state.value.split(':');
-    const active=Boolean(needle||entity.value!=='all'||dimension!=='all');
+    const active=Boolean(origin||needle||entity.value!=='all'||dimension!=='all');
     const visible=[];
     for(const card of cards){
       const data=card.dataset;
-      const show=(!needle||(data.search||'').toLowerCase().includes(needle))&&
+      const show=(!origin||data.discovered===origin)&&(!needle||(data.search||'').toLowerCase().includes(needle))&&
         (entity.value==='all'||data.entity===entity.value)&&matches(data,dimension,value);
       card.classList.toggle('hidden',!show);
+      const row=card.closest('[data-progress-row]');
+      if(row)row.hidden=!show;
       if(!show)continue;
       visible.push(card);
       if(active){
@@ -47,13 +79,17 @@
         }
       }
     }
-    for(const group of document.querySelectorAll('[data-filter-group]')){
-      group.classList.toggle('hidden',!group.querySelector('[data-filter-card]:not(.hidden)'));
-    }
+    table.hidden=!rows.some(row=>!row.hidden);
+    const heading=document.getElementById('verified');
+    const name=origin?document.getElementById('subsystem-'+origin).querySelector('h3').textContent:'';
+    heading.textContent=origin?'Findings discovered in '+name:state.value==='pending'?'Pending findings':state.value==='work:verified'?'Verified findings':'Findings';
+    const scoped=document.querySelector('.origin-filter');
+    scoped.hidden=!origin;
+    scoped.textContent=origin?'Findings discovered in '+name:'';
     reset.hidden=!active;
     empty.hidden=!active||visible.length>0;
     jump.hidden=!active||!visible.length;
-    jump.onclick=()=>visible[0]?.scrollIntoView();
+    jump.onclick=()=>{const match=visible[0];(match?.closest('[data-progress-row]')||match)?.scrollIntoView();};
     sectionFilters.forEach(clear=>clear.hidden=!active);
     for(const [message,records] of sectionEmpties){
       message.hidden=!active||!records.length||records.some(el=>!el.classList.contains('hidden'));
@@ -61,7 +97,8 @@
     const count=document.getElementById('filter-count');
     count.textContent=active?`${visible.length} of ${cards.length} records match`:`${cards.length} searchable records`;
   }
-  function setFilters(kind='all',wanted='all'){
+  function setFilters(kind='all',wanted='all',scope=''){
+    origin=scope;
     q.value='';
     entity.value=kind;
     state.value=wanted;
@@ -70,12 +107,14 @@
   reset.addEventListener('click',()=>{setFilters();q.focus();});
   q.addEventListener('input',apply);
   state.addEventListener('change',apply);
-  entity.addEventListener('change',apply);
+  entity.addEventListener('change',()=>{origin='';apply();});
   apply();
   const reveal=id=>{
     const target=document.getElementById(id);
     if(!target)return null;
-    if(target.closest('[data-filter-card].hidden, [data-filter-group].hidden'))setFilters();
+    if(target.closest('[data-filter-card].hidden'))setFilters();
+    const row=target.closest('[data-progress-row]');
+    if(row)toggleRow(row,true);
     let parent=target;
     while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}
     return target;
@@ -86,33 +125,32 @@
     document.documentElement.dataset.theme=dark?'dark':'light';
     theme.setAttribute('aria-pressed',String(dark));
   };
-  setTheme(matchMedia('(prefers-color-scheme: dark)').matches);
+  setTheme(document.documentElement.dataset.theme==='dark');
   theme.hidden=false;
   theme.onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');
 
   const nav=[...document.querySelectorAll('.sidebar>nav a')];
-  const sections=nav.map(a=>byId(a.hash.slice(1)));
-  let current;
-  const trackSection=()=>{
-    const top=Math.min(160,innerHeight/4);
-    let index=sections.findLastIndex(section=>section.getBoundingClientRect().top<=top);
-    if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)index=sections.length-1;
-    const next=nav[Math.max(0,index)];
-    if(next!==current){
-      current?.removeAttribute('aria-current');
-      current=next;
-      current.setAttribute('aria-current','location');
-      toggle.textContent=current.querySelector('span').textContent;
+  const toggle=byId('sections-toggle');
+  const setCurrent=id=>{
+    for(const link of nav){
+      if(link.hash==='#'+id){
+        link.setAttribute('aria-current','location');
+        toggle.textContent=link.querySelector('span').textContent;
+      }else link.removeAttribute('aria-current');
     }
   };
-  const toggle=byId('sections-toggle');
+  const mapView=on=>{
+    document.body.classList.toggle('architecture-view',on);
+    for(const link of document.querySelectorAll('.views a')){
+      if((link.hash==='#architecture')===on)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+  };
   toggle.hidden=false;
   const closeMenu=()=>toggle.setAttribute('aria-expanded','false');
   toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
   document.addEventListener('click',e=>{if(!toggle.contains(e.target))closeMenu();});
-  addEventListener('scroll',trackSection,{passive:true});
-  new ResizeObserver(trackSection).observe(document.querySelector('main'));
-  trackSection();
+
 
   const panel=byId('architecture'), viewport=panel.querySelector('.map-scroll'), graph=viewport.querySelector('svg');
   const picker=byId('map-select'), inspector=byId('connections'), expand=byId('expand-map');
@@ -240,29 +278,57 @@
       select(id);
     });
   }
-  for(const text of graph.querySelectorAll('text')){
-    if(text.getComputedTextLength()>202){
-      text.setAttribute('textLength','202');
-      text.setAttribute('lengthAdjust','spacingAndGlyphs');
+  // URL fragments restore the relevant view and selection on reload and Back.
+  function route(id){
+    if(panel.classList.contains('maximized'))maximize(false);
+    const map=id==='architecture';
+    mapView(map);
+    if(map){
+      resize();
+      for(const text of graph.querySelectorAll('text')){
+        if(text.getComputedTextLength()>202){
+          text.setAttribute('textLength','202');
+          text.setAttribute('lengthAdjust','spacingAndGlyphs');
+        }
+      }
+      if(!picker.value&&first&&first.getBoundingClientRect().top>=viewport.getBoundingClientRect().bottom)center(first);
     }
+    const target=byId(id);
+    if(!target)return;
+    if(id==='pending'||id==='verified')setFilters('finding',id==='pending'?'pending':'work:verified');
+    else if(id==='reassess')setFilters('subsystem','reassess');
+    else if(id==='unaudited')setFilters('subsystem','audit:not-audited');
+    else if(target.dataset.origin)setFilters('finding','all',target.dataset.origin);
+    else if(id==='gaps')setFilters('gap','outstanding');
+    else if(['overview','subsystems','findings','candidates','outcomes'].includes(id))setFilters();
+    const destination=reveal(id);
+    document.querySelector('[data-destination]')?.removeAttribute('data-destination');
+    destination.setAttribute('data-destination','');
+    const inRow=destination.closest('[data-progress-row]');
+    const navId=nav.some(a=>a.hash==='#'+id)?id:
+      inRow||id==='unaudited'||id==='coverage'?'subsystems':destination.closest('.section')?.id;
+    if(navId==='findings'){
+      const status=destination.closest('[data-work-status]')?.dataset.workStatus;
+      setCurrent(status==='verified'?'verified':status||target.dataset.origin?'pending':'overview');
+    }else setCurrent(navId==='candidates'?'subsystems':navId||'overview');
+    const anchor=target.dataset.origin?byId('findings'):['reassess','unaudited'].includes(id)?byId('subsystems'):destination;
+    const focus=map?picker:anchor;
+    if(!focus.hasAttribute('tabindex')&&!focus.matches('button,select,a,input'))focus.tabIndex=-1;
+    focus.focus({preventScroll:true});
+    if(map||id==='overview')window.scrollTo(0,0);
+    else anchor.scrollIntoView();
   }
-  // Keep native anchors and history, even when a destination is filtered or collapsed.
   document.querySelectorAll('a[href^="#"],#map-open').forEach(link=>link.addEventListener('click',e=>{
     if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-    if(panel.classList.contains('maximized'))maximize(false);
+    e.preventDefault();
+    if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+    route(link.hash.slice(1));
     if(link.dataset.locate)select(link.dataset.locate,false);
-    if(nav.includes(link)&&['subsystems','findings','candidates','outcomes','gaps'].includes(link.hash.slice(1)))setFilters();
-    if(link.dataset.showEntity)setFilters(link.dataset.showEntity,link.dataset.showState);
-    reveal(link.getAttribute('href').slice(1));
   }));
-  const revealHash=()=>{
-    if(panel.classList.contains('maximized'))maximize(false);
-    const target=reveal(window.location.hash.slice(1));
-    if(target)target.scrollIntoView();
-  };
-  window.addEventListener('hashchange',revealHash);
-  if(window.location.hash)requestAnimationFrame(revealHash);
+  window.addEventListener('hashchange',()=>route(location.hash.slice(1)||'overview'));
   document.documentElement.classList.add('interactive');
+  if(location.hash)route(location.hash.slice(1));
+  else {mapView(false);setCurrent('overview');}
   document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{
     const value=button.dataset.copy;
     try{

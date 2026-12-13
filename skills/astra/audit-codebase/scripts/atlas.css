@@ -29,9 +29,9 @@ button{font-weight:600}
 code,pre{font:12px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 :target{scroll-margin-top:20px}
-article:target,details:target{outline:2px solid var(--accent);outline-offset:3px}
+:root:not(.interactive) :is(article,details):target,.interactive :is(article,details,li)[data-destination]{outline:2px solid var(--accent);outline-offset:3px}
 .icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.shell{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:100vh}
+.shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
 .sidebar{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:28px 15px 18px;overflow:auto;color:#b5c2d9;background:#101a31}
 .sidebar :focus-visible{outline-color:#a1c1ff}
 #sections-toggle{display:none}
@@ -41,7 +41,7 @@ article:target,details:target{outline:2px solid var(--accent);outline-offset:3px
 .sidebar nav{display:grid;gap:3px}
 .nav-label,.minor{text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:700;color:#93a4c2}
 .nav-label{margin:22px 13px 7px}
-.sidebar nav a{display:flex;align-items:center;gap:12px;padding:10px 13px;font-size:14px;line-height:20px;font-weight:500;color:#c4cee3;border-radius:8px}
+.sidebar nav a{display:flex;align-items:center;gap:9px;padding:10px 9px;font-size:13px;line-height:20px;font-weight:500;color:#c4cee3;border-radius:8px}
 .sidebar nav a:hover,.sidebar nav a[aria-current]{text-decoration:none;background:#1e2d4b;color:white}
 .sidebar nav a[aria-current]{background:#30406d;box-shadow:inset 3px 0 #8ea4ff}
 .sidebar nav a[aria-current] .icon{color:#adbeff}
@@ -62,27 +62,79 @@ article:target,details:target{outline:2px solid var(--accent);outline-offset:3px
 .section-head{margin-bottom:14px;flex-wrap:wrap}
 .section-head p,.muted,.record-id,.coverage-detail,.filter-context,.history,.empty-filter,footer{color:var(--muted)}
 .section-head p{font-size:13px;margin-top:3px}
-.panel,.card,.quick-summary{padding:19px 21px;background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);min-width:0}
+.panel,.card{padding:19px 21px;background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);min-width:0}
 
-/* Coverage is independent of work and delivery state. */
-.quick-summary{display:grid;grid-template-columns:minmax(254px,1.8fr) repeat(4,1fr);padding:16px 6px;font-variant-numeric:tabular-nums}
-.quick-summary a{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;justify-content:start;align-content:center;align-items:center;gap:6px 12px;color:var(--text);padding:6px clamp(12px,1.7vw,32px)}
-.quick-summary a+a{border-left:1px solid var(--line)}
-.quick-summary a:hover{text-decoration:none;background:var(--soft)}
-.quick-summary strong{font-size:26px;letter-spacing:-.04em;line-height:1.15}
-.stat-icon{display:grid;place-items:center;border-radius:10px;width:34px;height:34px;color:var(--blue);background:color-mix(in srgb,currentColor 10%,transparent)}
-.stat-icon .icon{width:20px;height:20px}
-.stat-icon.changes{color:var(--amber)}
-.stat-icon.candidates{color:var(--teal)}
-.stat-icon.gaps{color:var(--accent)}
-.stat-label{grid-column:1/-1;font-weight:550;font-size:13px;color:var(--muted)}
-.quick-summary .progress{grid-template-rows:auto;gap:17px}
-.ring{display:grid;place-items:center;position:relative;width:86px;height:86px;border-radius:50%;background:conic-gradient(#4e67ed var(--progress),var(--track) 0)}
-.ring:before{position:absolute;content:"";inset:8px;background:var(--panel);border-radius:inherit}
-.ring strong{z-index:1;font-size:22px}
-.progress b{font-size:16px;letter-spacing:-.02em}
-.progress span span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.progress .breakdown{color:var(--accent);margin-top:7px;font-weight:600}
+/* The map is an independent view. Without JS every section remains readable. */
+.views,.views a,.meter>a,.actions,.gap-link,.shortcuts,.audit-state,.disclose,.activity li{display:flex;align-items:center;gap:8px}
+.views{border-bottom:1px solid var(--line);gap:22px;margin-bottom:18px}
+.views a{color:var(--muted);padding:0 2px 11px;border-bottom:3px solid transparent;font-weight:600}
+.views [aria-current]{border-color:var(--accent);color:var(--accent)}
+.interactive body:not(.architecture-view) #architecture,.architecture-view main>:not(#overview,.views,#architecture){display:none}
+.architecture-view .architecture{margin-top:0}
+.meters,.next-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.meter{--ink:var(--blue);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+.meter.verified{--ink:var(--green)}
+.meter.fresh{--ink:var(--amber)}
+.meter>a{font-size:14px;font-weight:620;color:var(--text)}
+.meter .icon{color:var(--ink)}
+.reading{display:flex;align-items:baseline;gap:7px;font-size:16px;color:var(--muted);margin:5px 0 8px}
+.reading strong{color:var(--text);font-size:30px;line-height:1.3;letter-spacing:-.03em}
+.reading b{margin-left:auto;color:var(--ink);font-size:15px}
+.track{background:var(--track);border-radius:8px;overflow:hidden}
+.track i{display:block;height:7px;background:var(--ink);border-radius:8px}
+.metric-note{margin-top:9px;font-size:13px;color:var(--muted)}
+.metric-note a{color:inherit;font-weight:550}
+.continue{margin-top:16px}
+.continue .section-head{margin-bottom:12px}
+.continue h2{font-size:18px}
+.gap-link{font-size:13px;font-weight:600;color:var(--amber)}
+.next-actions{grid-template-columns:1.25fr 1fr;gap:22px}
+.next-actions>div+div{border-left:1px solid var(--line);padding-left:22px}
+.next-actions>div:only-child{grid-column:1/-1}
+.next-actions small{font-size:11px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.07em}
+.next-actions h3{margin:3px 0;font-size:16px}
+.next-actions h3 a{color:inherit}
+.next-actions p{font-size:13px;color:var(--muted)}
+.actions{flex-wrap:wrap;margin-top:12px}
+.actions a{font-weight:600;font-size:13px}
+.actions .primary{background:var(--accent);color:var(--panel);padding:8px 14px;border-radius:8px}
+.shortcuts{font-size:13px;font-weight:550;flex-wrap:wrap;gap:14px}
+.system-index{display:grid;gap:9px;margin:14px 0}
+.system-index b{margin-right:12px}
+#subsystems nav{margin-top:12px}
+.progress-table{width:100%;table-layout:fixed;background:var(--panel);border-spacing:0;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.progress-table thead th{background:var(--soft);padding:0;text-align:left}
+.progress-table thead th:first-child{width:35%;border-radius:13px 0 0}
+.progress-table thead th:nth-child(2){width:19%}
+.progress-table thead th:nth-child(3){width:21%}
+.progress-table thead th:last-child{border-radius:0 13px 0 0}
+.progress-table thead button{border:0;background:none;padding:12px 16px;font-size:12px;color:var(--muted);width:100%;text-align:left}
+[data-sort]:after{content:' ↕';opacity:.65}
+[aria-sort=ascending] button:after{content:' ↑'}
+[aria-sort=descending] button:after{content:' ↓'}
+.progress-table .synopsis>*{padding:9px 16px;border-top:1px solid var(--line);text-align:left;font-size:13px}
+.synopsis{cursor:pointer}
+.synopsis:hover,.synopsis:has([aria-expanded=true]){background:var(--soft)}
+.disclose{border:0;background:none;padding:0;text-align:left;color:var(--text);font-size:14px;gap:13px}
+.disclose:before{content:'';width:6px;height:6px;flex:none;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.disclose[aria-expanded=true]:before{transform:rotate(45deg)}
+.disclose small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.audit-state{font-weight:550}
+.audit-state i{flex:none}
+.follow{color:var(--muted);font-weight:520}
+[data-follow]:not([data-follow=""]) .follow{color:var(--amber)}
+[data-audit="0"] .follow{color:var(--accent)}
+.expanded-row>td{padding:0 16px 15px}
+.expanded-row .card,.expanded-row .audit-record{border:0;box-shadow:none;padding:12px 0}
+.expanded-row .kv{grid-template-columns:170px minmax(0,1fr)}
+.activity{margin:0;padding:0;max-height:355px;overflow:auto}
+.activity li{gap:12px;padding:11px 5px}
+.activity li+li{border-top:1px solid var(--line)}
+.activity .icon{color:var(--teal)}
+.activity li>a:first-of-type{color:var(--text);font-weight:550}
+.activity .muted{margin-left:auto;font-size:12px;flex:none}
+[id^=review-]{display:block}
+:where([id],.synopsis){scroll-margin-top:20px}
 .interactive .overview-details:not([open]){display:none}
 .overview-details[open]{margin-top:14px}
 .overview-details p{margin:9px 0 20px}
@@ -232,10 +284,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
   .kv dd{margin-bottom:6px}
 }
 @media(max-width:1220px){
-  .shell{grid-template-columns:192px minmax(0,1fr)}
+  .shell{grid-template-columns:226px minmax(0,1fr)}
   .sidebar{padding-inline:10px}
-  .quick-summary a{padding-inline:12px;column-gap:8px}
-  .stat-label{font-size:12px}
+
   .content{padding-inline:24px}
 }
 @media(max-width:1040px){
@@ -261,9 +312,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
   .map-actions select{width:100%}
   .map-tools{grid-column:2/4}
   #expand-map{grid-column:3;grid-row:1;justify-self:end}
-  .quick-summary{grid-template-columns:repeat(4,1fr);padding:12px 0}
-  .quick-summary .progress{grid-column:1/-1;display:flex;justify-content:center;padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:12px}
-  .quick-summary .progress+a{border:0}
+
   .overview-grid{grid-template-columns:1fr}
   .toolbar label{flex:auto}
 }
@@ -272,17 +321,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
   .sidebar{padding-left:9px;padding-right:9px}
   .sidebar nav a{font-size:12px}
   .hero-meta{gap:4px 12px;font-size:11px}
-  .quick-summary{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
-  .quick-summary .progress{margin:0;padding:12px;justify-content:flex-start}
-  .ring{width:72px;height:72px}
-  .ring:before{inset:6px}
-  .quick-summary a{padding:11px 12px;gap:7px;grid-template-columns:auto auto 1fr;grid-template-rows:auto;align-items:center}
-  .quick-summary a:nth-child(even){border-left:none}
-  .quick-summary a:nth-child(n+4){border-top:1px solid var(--line)}
-  .stat-icon{width:26px;height:26px;border-radius:7px}
-  .stat-icon .icon{width:16px;height:16px}
-  .stat-label{grid-column:auto;line-height:1.25}
-  .quick-summary strong{font-size:19px}
+
   .section{margin-top:20px}
   .section-head h2{font-size:18px}
   .architecture .section-head{padding:13px 15px;gap:10px}
@@ -298,9 +337,59 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
   .toolbar label{flex:1 1 100%}
   .audit-record>summary .badges{display:flex;margin:7px 0 0}
 }
-@media(max-width:365px){.stat-icon{display:none}}
+
 @media(max-height:510px){
   .maximized .map-footer{display:none}
   .maximized .section-head{padding:7px 12px}
   .maximized #connections{padding:8px 12px}
 }
+@media(max-width:1040px){
+  :where([id],.synopsis),:target{scroll-margin-top:78px}
+}
+@media(max-width:805px){
+  .meters{gap:8px}
+  .meter{padding:12px}
+  .meter>a,.metric-note{font-size:12px}
+  .progress-table .synopsis>*,.progress-table thead button{padding:9px}
+  .next-actions{gap:14px}
+  .next-actions>div+div{padding-left:14px}
+}
+@media(max-width:650px){
+  .meters,.next-actions{grid-template-columns:1fr}
+  .meter{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 12px;padding:9px 13px}
+  .meter>a{font-size:13px}
+  .reading{margin:0;font-size:13px}
+  .reading strong{font-size:20px}
+  .reading b{font-size:13px;margin-left:3px}
+  .metric-note{margin:0;text-align:right}
+  .track i{height:5px}
+  .next-actions>div+div{border:0;border-top:1px solid var(--line);padding:10px 0 0}
+  .progress-table,.progress-table tbody,.progress-table thead,.expanded-row,.expanded-row>td{display:block}
+  .progress-table thead tr{display:flex;justify-content:space-between;background:var(--soft);border-radius:13px}
+  .progress-table thead tr th:nth-child(n){width:auto}
+  .progress-table thead button{font-size:11px;padding:9px 5px}
+  .synopsis{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:12px;border-top:1px solid var(--line);gap:7px 12px}
+  .progress-table .synopsis>*{padding:0;border:none}
+  .synopsis th,.synopsis td:last-child{grid-column:1/-1}
+  .expanded-row .kv{grid-template-columns:1fr}
+  .nav-count{display:none}
+}
+/* Keep the first progress rows in view on shorter desktop displays. */
+@media(min-width:1041px){
+  .content{padding-top:22px}
+  .hero{margin-bottom:14px}
+  .hero-meta{margin-top:5px}
+  .views{margin-bottom:13px}
+  .meter{padding:12px 18px}
+  .continue.panel{margin-top:13px;padding:14px 18px}
+  .continue .section-head{margin-bottom:6px}
+  .actions{margin-top:9px}
+  #subsystems{margin-top:20px}
+  #subsystems .section-head{margin-bottom:9px}
+  .toolbar label{display:flex;gap:8px;align-items:center;white-space:nowrap}
+  .toolbar :is(input,select){height:35px;padding:5px 9px;font-size:13px}
+  .toolbar input{flex:1}
+  .filter-context{min-height:28px}
+}
+:where(section,header,article,h2,span,details,div,li)[tabindex="-1"]:focus{outline:none}
+.activity li>a:first-of-type{min-width:0}
