@@ -112,8 +112,9 @@
   const reveal=id=>{
     const target=document.getElementById(id);
     if(!target)return null;
-    if(target.closest('[data-filter-card].hidden'))setFilters();
     const row=target.closest('[data-progress-row]');
+    // The audit record and the filterable subsystem card share a row.
+    if(row?.hidden||target.closest('[data-filter-card].hidden'))setFilters();
     if(row)toggleRow(row,true);
     let parent=target;
     while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}
