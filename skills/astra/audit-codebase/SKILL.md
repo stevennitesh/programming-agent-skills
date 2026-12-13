@@ -30,12 +30,21 @@ the [audit packet](references/audit-packet.md) before investigating a subsystem.
 Recent changes can help prioritize investigation within scope. For authorized
 delegation, separate hypotheses or owners and retain attributable evidence.
 
-Trace accepted behavior through actual callers. Establish the affected set
-before calling a problem systemic. Check counterexamples and distinguish
-observations, measurements and predicted benefits. For systematic coverage,
-consider reliability, domain, design, simplification, coding practice and
-performance. Use [quality questions](references/quality-questions.md) where
-useful. Record only what you inspected.
+Trace accepted behavior through actual callers. Check counterexamples and
+distinguish observations, measurements and predicted benefits.
+
+When a failure could recur, follow the underlying requirement across ownership
+boundaries. Identify other implementations, callers and workflows that could
+fail for the same reason, even when the first defect looks local. Investigate
+each materially distinct case in scope. Revisit earlier subsystem conclusions
+if their evidence leaves this failure untested. Explain which cases are
+affected, which are protected and why, and which remain unverified. Flag
+relevant cases outside the requested scope without expanding it.
+
+For a systematic audit, including a single subsystem, consider reliability,
+domain, design, simplification, coding practice and performance. Use
+[quality questions](references/quality-questions.md) where useful. Record
+only what you inspected.
 
 ## Which improvements are supported?
 
@@ -59,6 +68,17 @@ For display labels alone, [edit presentation](references/maintenance.md#edit-pre
 published report. Its controls navigate or copy selections without executing them.
 
 ## Finish the requested scope
+
+Before publishing each subsystem audit and before concluding a systematic
+audit, check what could still overturn your conclusions. Compare the evidence
+with the material requirements, distinct execution paths, failure conditions
+and recurring patterns in scope, including paths unrelated to known findings.
+Revisit assumptions that rest on a sample or on tests that would pass even
+if the assumption were false. Answer remaining questions wherever authorized
+local checks can decide them. Identify any remaining gaps.
+
+Report investigation coverage separately from finding status. Passing tests
+or resolving every known finding does not establish full coverage.
 
 - For guided exploration, hand back once the user can choose the next scope.
 - For a whole-repository audit, account for every mapped subsystem and review
