@@ -30,7 +30,7 @@ missing section or removing an unlinked file, identify who needs the guidance
 and how they find it.
 
 - For instruction scope or authorized global setup, see
-  [Agent instruction files](../../repo-bootstrap/references/agent-instructions.md).
+  [Agent instruction files](agent-instructions.md).
 - For conflicting or replaced specs, plans, domain records or ADRs, use
   [Document reconciliation](../../shape-work/references/document-reconciliation.md).
   If a policy decision remains open, follow the project's domain route or

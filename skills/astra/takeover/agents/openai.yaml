@@ -1,6 +1,6 @@
 interface:
   display_name: "Takeover"
-  short_description: "Finish another person's or agent's work and preserve credit"
-  default_prompt: "Use $takeover to finish the work from the source I identified. Follow my latest decisions, check what is still running and who can edit, preserve contributor credit and stop at the requested outcome."
+  short_description: "Assess earlier work or continue it when asked"
+  default_prompt: "Use $takeover to reassess the work I identified. Recommend the next step without changing anything unless I explicitly ask you to continue."
 policy:
   allow_implicit_invocation: false

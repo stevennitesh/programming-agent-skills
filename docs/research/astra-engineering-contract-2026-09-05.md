@@ -16,7 +16,7 @@ Keep shared judgment in one repository-owned contract, facts and pointers in
 repository instructions, and setup procedure in repo-bootstrap. Global guidance
 should retain only cross-repository preferences and discovery.
 
-The candidate is [repo-bootstrap](../../skills/astra/repo-bootstrap/SKILL.md),
+The candidate is [repo-bootstrap](https://github.com/stevennitesh/programming-agent-skills/blob/fe3ed40c66bd7018ee6396748bf05c420efe0c07/skills/astra/repo-bootstrap/SKILL.md),
 with an [engineering contract seed](https://github.com/stevennitesh/programming-agent-skills/blob/9a8a37f2c2a3f78838eef9cca766830a08855aa7/.archive/skills/astra/repo-bootstrap/templates/engineering-contract.md).
 The existing active contract, custom package, installation, and global guidance
 remain unchanged. Astra is outside the current managed install set.

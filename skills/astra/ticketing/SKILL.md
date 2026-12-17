@@ -29,9 +29,10 @@ closure policy. Include pull or merge requests as work items only when the
 project does. Git hosting alone cannot identify the tracker.
 
 If conventions are unclear, continue independent work and return usable drafts
-or findings. Name the decision blocking a change. Route stale guidance to
-[context-hygiene](../context-hygiene/SKILL.md) and requested tracker setup to
-[repo-bootstrap](../repo-bootstrap/SKILL.md).
+or findings. Name the decision blocking a change. Use
+[context-hygiene](../context-hygiene/SKILL.md) for stale guidance or
+[tracker setup](../context-hygiene/references/tracker-setup.md) when
+explicitly requested.
 
 Use the [Work-item brief](references/work-item-brief.md) when writing a
 ticket or judging readiness. Verify that each required result is available

@@ -3,23 +3,29 @@
 Use before opening an authorized PR under Ultra routing or when the user
 requests this method. Honor the user's review arrangement.
 
-## Start with one independent review
+## Establish primary coverage
 
 Run relevant deterministic checks first. Give a fresh, read-only reviewer
-the candidate and base. Default to the Sol review route in
-[Shared model routing](../../controlled-delegation/references/model-policy.md).
+the candidate and base. Use the primary review route in
+[Shared model routing](../../controlled-delegation/references/model-policy.md)
+for the initial review and delegated rechecks.
 Follow [Change review](../../change-review/SKILL.md) for independence, findings
-and repair verification. For follow-ups, compare repairs against the version
-the reviewer last saw and revisit open findings.
+and repair verification. For any further rounds apply the [review budget
+and recheck rules](../../change-review/references/review-feedback.md#bounded-review-and-repair-loops)
+across reviewers and versions.
 
 ## Scope a second review to the risk
 
-After addressing initial findings, involve Astra only when a credible risk of
-consequential failure or an unresolved design question merits a second review.
-Choose a fresh reviewer independent of the design, implementation and integration
-under review. Give them the updated candidate, a specific question and the
-evidence to look for. For example, can a checkout replaced after the final
-status check still reach removal?
+Follow the shared policy for a selective T3 second opinion. In standalone
+Codex, use the primary review route for any authorized additional assessment.
+When a consequential risk is known up front, independent reviewers can work
+in parallel on the same candidate within staffing limits. If the risk emerges
+later, use a fresh assessment within the remaining rounds. Use the architecture
+route for adjudication or design advice.
+
+Choose a reviewer independent of design, implementation and integration.
+Give them a specific question and evidence to check. For example, can a
+checkout replaced after the final status check still reach removal?
 
 ## Finish on the delivery candidate
 

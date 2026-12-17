@@ -30,9 +30,9 @@ decision.
 - When interruptions or changes in direction could affect completion, use
   [Long-running instructions](references/long-running-instructions.md).
 
-[Repo bootstrap](../repo-bootstrap/SKILL.md) owns repository setup and its migration.
-[Context hygiene](../context-hygiene/SKILL.md) owns broader upkeep. Leave
-routine dispatch to the assigning workflow.
+[Context hygiene](../context-hygiene/SKILL.md) owns repository guidance
+maintenance and explicitly requested setup or migration. Leave routine
+dispatch to the assigning workflow.
 
 ## Check the result
 

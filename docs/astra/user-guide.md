@@ -58,6 +58,16 @@ you decide whether to proceed.
   to assess what first-time readers can verify. Name the README, report or
   demo you want improved. Publication needs a separate request.
 
+## Revisit earlier work
+
+Use [takeover](../../skills/astra/takeover/SKILL.md) for both requests.
+The agent starts by checking earlier decisions against current evidence.
+
+- `$takeover Is this branch still worth finishing after last week's release?`
+  returns a read-only recommendation. Unclear requests also stop here.
+- `$takeover Catch me up, then finish the import fix and leave it unstaged.`
+  continues through verification once the agent confirms who can edit.
+
 ## Set the delivery endpoint
 
 | Request | Where the agent stops |
@@ -80,12 +90,27 @@ This includes checking whether automation could merge the PR. If you want
 the agent to merge, sync your checkout and install the update, request each
 action so the agent can verify each destination.
 
+## Review a consequential change
+
+Expect separate conclusions on requirements, engineering and evidence. A
+reviewer can challenge a claim with a counterexample or independent calculation.
+If the real destination was unavailable, the assessment should say so.
+
+For an authorized review and repair loop, the default ceiling is three rounds,
+including the first. A specific high-consequence risk can justify up to five
+total. Give any different budget up front. A single review request still
+ends with the assessment.
+
 ## Maintain agent guidance
 
-Use [repo-bootstrap](../../skills/astra/repo-bootstrap/SKILL.md) for first
-setup or a requested migration. Use [context-hygiene](../../skills/astra/context-hygiene/SKILL.md)
-to reconcile existing guidance or review saved memories and agent sessions.
-Ask explicitly for any memory changes.
+Use [context-hygiene](../../skills/astra/context-hygiene/SKILL.md) to
+reconcile existing guidance, investigate past agent sessions or review
+saved memories. Ask explicitly for setup, migration or memory changes.
+
+- `$context-hygiene Set up guidance so a new agent can run the API tests from the repository root.`
+  establishes the reading path and checks the first safe action.
+- `Reconcile the conflicting test commands in our guides.` repairs the
+  affected instructions and preserves local exceptions.
 
 Use [writing-for-agents](../../skills/astra/writing-for-agents/SKILL.md) for a
 specific prompt, skill or continuation handoff. A handoff gives the next
@@ -99,18 +124,33 @@ Keep your selected lead and choose an arrangement if it matters to you.
 - [Controlled delegation](../../skills/astra/controlled-delegation/SKILL.md)
   gives one worker the change, with at most one active helper. The lead waits
   for checkpoints or blockers and reviews the entire result after release.
-  Give any budget or comparison target before dispatch.
+  Give any budget or comparison target before dispatch. A worker can finish
+  with concerns, need a decision or be blocked. The lead checks the evidence
+  and write access separately.
 - [Ultra model routing](../../skills/astra/ultra-model-routing/SKILL.md)
-  uses native delegation. Opening a requested PR gets independent Sol review
-  by default. A specific consequential risk or unresolved design question can
-  warrant focused Astra review. Local work and existing PRs alone skip that
-  sequence.
+  uses native delegation. Opening a requested PR gets independent review by
+  default. Local work and existing PRs alone skip that sequence.
+- [Parallel implementation](../../skills/astra/parallel-implement/SKILL.md)
+  coordinates active checkouts, integration and recovery.
 
-Both use [shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md).
-Request [parallel-implement](../../skills/astra/parallel-implement/SKILL.md)
-when active checkouts need coordinated access, integration or recovery.
+All three workflows use [shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md)
+for delegated work. Astra 6.3 uses Medium for mechanical tasks, High for
+coding and routine debugging, Extra High for difficult investigations,
+and Max for consequential design decisions and material disputes.
+
+Both clients use Astra 6.3 Extra High for primary independent reviews,
+audits and delegated repair checks. T3 skills can add Gemini 4 Neon Extra
+High through Antigravity for a focused second opinion on a consequential
+risk. The same privacy and access rules apply to every provider, including
+in private repositories. Honor explicit user and repository restrictions.
+Both reviewers share the staffing and review limits.
 
 ## Models and hosts
+
+In T3 Code with Codex, use the [T3 Extras](../../INSTALLATION.md#t3-code-and-standalone-codex)
+for the three orchestration workflows above. Open the `$` picker and search for `t3-`
+to find the installed entries. A direct implementation request, cleanup of
+finished branches or checking an existing PR can still proceed separately.
 
 [Installation and recovery](../../INSTALLATION.md) covers Codex. Other hosts
 need their own integration. Check [selection examples](selection-examples.md)

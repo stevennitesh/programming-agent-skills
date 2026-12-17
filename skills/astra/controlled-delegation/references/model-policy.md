@@ -1,51 +1,76 @@
 # Shared model routing
 
-Preserve the selected lead, effort and native mode. These defaults choose
-the model and effort for each authorized child assignment. The calling
-workflow owns delegation, write access, waiting, review and delivery.
+Preserve the selected lead, effort and delegation mode. These defaults apply
+to authorized child assignments. The calling workflow owns staffing, write
+access, waiting, review requirements and delivery.
 
 ## Choose the route
 
-| Assignment | Model | Effort |
-| --- | --- | --- |
-| Browser and desktop interaction, including computer use within substantive work | `gpt-6.1-terra` | `medium` |
-| Visual extraction, writing from supplied facts and data analysis with a defined method | `gpt-6.1-terra` | `medium` |
-| Routine execution, settled bulk work and implementation with settled behavior and design | `gpt-6.1-terra` | `medium` |
-| Substantive coding, reasoning, debugging, investigation and uncertain analysis | `gpt-6.2-sol` | `high` |
-| Architecture, design advice and candidate review | `gpt-6.2-sol` | `xhigh` |
+Carry the assignment and invoking workflow through shared references,
+replacements and rechecks. Classify the actual work, even when the lead
+uses a different provider.
 
-For **ultra-model-routing**, use `gpt-6.3-astra` at `xhigh` for architecture
-decisions or advice, codebase design and escalated [Ultra final review](../../ultra-model-routing/references/final-review.md).
-Default candidate review stays on `gpt-6.2-sol` at `xhigh`.
+| Assignment | Provider | Model | Effort |
+| --- | --- | --- | --- |
+| Consequential architecture, design advice and adjudication of material disagreements | Codex | `gpt-6.3-astra` | `max` |
+| Primary independent review, audit or delegated repair verification in either client | Codex | `gpt-6.3-astra` | `xhigh` |
+| Difficult investigation | Codex | `gpt-6.3-astra` | `xhigh` |
+| Selective independent second opinion under a T3 skill only | Antigravity | `gemini-4-neon` | `xhigh` |
+| Implementation, debugging and routine investigation (default) | Codex | `gpt-6.3-astra` | `high` |
+| Mechanical execution with fixed inputs, procedure and acceptance criteria | Codex | `gpt-6.3-astra` | `medium` |
 
-## Distinguish execution from judgment
+- Use Medium for repetitive edits, specified extraction, routine browser or
+  desktop actions and deterministic checks. Diagnosing a failed check or
+  implementing a feature with a settled design still calls for High.
+- Use Extra High for investigations that need to distinguish competing
+  causes across systems, reconcile conflicting evidence or reconstruct
+  subtle failures such as data leakage. Return to High for a separate
+  implementation assignment once the cause is established.
+- Keep routine choices and verification with the implementer. Use Max for
+  consequential decisions such as a hard-to-reverse migration or a change
+  to scientific meaning, and for resolving material disputes.
 
-- Route all browser and desktop interaction as above. Separately classify investigation,
-  design and review that use its results.
-- Settled work has clear inputs, rules and observable acceptance criteria.
-  Extracting specified fields from images, applying a known transformation
-  or running a defined check can qualify at any volume. Explaining a new
-  failure or deciding an unresolved behavior requires judgment even in a
-  small task.
-- For other mixed assignments, use the judgment the coherent task requires.
-  Keep routine steps and verification with the implementer. Ordinary coding
-  choices need no separate design adviser.
-- Advisers evaluate ownership, interfaces, reuse or migration. Reviewers
-  judge correctness. Collecting fixed evidence and testing one's own work
-  cannot establish independent review. The lead retains decisions within
-  scope and final acceptance.
+## Independent review
 
-## Changes and limits
+Use a fresh read-only Astra reviewer for the primary assessment and any
+delegated recheck in both clients. The lead owns acceptance. A worker's
+own tests cannot establish independent review.
 
-Use [Native spawning](native-spawning.md) to pass model and effort together.
-Apply explicit overrides only within their stated scope. When the work
-changes category, preserve useful context and evidence, then reassign under
-the workflow's write ownership and support limits if needed.
+Only an invoking `t3-` skill can add a Neon second opinion. Use it when
+authorized and a specific consequential risk warrants another independent
+check, such as backtest leakage, financial calculations, concurrency or
+asynchronous recovery, destructive operations, data migrations or a
+high-stakes disagreement. Give Neon a focused question to investigate.
+Keep adjudication with Astra Max. A routine change, recheck or unavailable
+primary reviewer does not trigger Neon.
 
-If a route is unavailable, identify the affected assignment and continue
-independent authorized work. Never silently substitute a family, version,
-alias or effort. Resolve missing inputs, access and tool failures at their
-source.
+Respect staffing and the [review budget](../../change-review/references/review-feedback.md#bounded-review-and-repair-loops).
+Both assessments count. Independent reviews in parallel on the same
+candidate share a round. A later opinion uses another round. Keep parallel
+briefs independent and preserve the same base and candidate.
+
+## Dispatch and limits
+
+Pass the model and effort together. For native Codex assignments use
+[Native spawning](native-spawning.md). For T3-managed tasks use the live
+provider contract. Put Codex effort in `target.options.reasoningEffort`
+and Antigravity effort in `target.options.thought_level`.
+
+Apply the same privacy, access and sensitive-data safeguards to every
+model provider. Respect explicit user and repository restrictions.
+Private repository status alone does not disqualify a configured provider.
+Before dispatch, check availability and the workspace access each provider
+would receive, including data outside the brief.
+
+If a planned optional opinion is unavailable or prohibited, disclose the
+omission and continue permitted work. A missing required opinion leaves
+the review incomplete.
+
+Apply explicit overrides only within their stated scope. When the assignment
+changes category, preserve context and evidence and transfer ownership safely
+if a different route is needed. If a route is unavailable, report the affected
+assignment and continue independent work. Never silently substitute a provider,
+model, version or effort. A required review stays outstanding.
 
 For a material budget, requested comparison or usage measurement, use
 [Telemetry](telemetry.md) before dispatch. Routing defaults alone establish

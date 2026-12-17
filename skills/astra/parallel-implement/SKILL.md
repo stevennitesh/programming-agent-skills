@@ -10,9 +10,11 @@ recovery and the combined result. Writes and external effects require authority.
 For a request to integrate or organize already-finished branches, use
 [git-cleanup](../git-cleanup/SKILL.md).
 
+Apply [shared model routing](../controlled-delegation/references/model-policy.md)
+to each authorized child, including independent reviewers.
 When explicitly combined with [controlled-delegation](../controlled-delegation/SKILL.md),
-preserve the agreed staffing, budget, [model routing](../controlled-delegation/references/model-policy.md)
-and final review. Shared routing alone imposes no staffing limits.
+preserve the agreed staffing, budget and final review. Shared routing alone
+imposes no staffing limits.
 
 ## Can the work run concurrently?
 
@@ -31,7 +33,8 @@ or checks could interfere. Integrate prerequisites before starting dependents.
 Use [Agent lanes](references/agent-lanes.md) to establish ownership of existing
 checkouts or choose a compatible worktree before creation. Verify readiness
 before assigning implementation. Give each worker the scope, acceptance criteria,
-checkout, base, write boundaries and checks to return.
+checkout, base, write boundaries and checks. Include the [worker return](../controlled-delegation/references/worker-assignment.md#worker-returns)
+in the brief so unfinished work and checkout release remain distinct.
 
 ## Is the change ready to integrate?
 

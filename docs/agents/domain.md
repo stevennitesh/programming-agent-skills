@@ -16,8 +16,8 @@ Missing domain records are not setup gaps. Astra
 clarification, settled decision capture, and reconciliation of affected domain
 records, ADRs, and guidance. Settled technical decisions can be recorded without
 another feature interview; unresolved architecture belongs to codebase-design.
-Context-hygiene owns broader context maintenance. Repo-bootstrap configures
-this route.
+[Context hygiene](../../skills/astra/context-hygiene/SKILL.md) maintains
+repository guidance and configures this route during requested setup.
 
 Suggest `$shape-work` when domain clarification or durable decision capture is
 needed; use it when the user requests that workflow. Reading existing domain records does not invoke it.

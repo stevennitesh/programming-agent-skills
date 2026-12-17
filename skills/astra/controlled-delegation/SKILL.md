@@ -17,13 +17,14 @@ and recovery. Keep the agreed staffing, routing, budget and final review.
   [Telemetry](references/telemetry.md) to check limits and establish a baseline.
 - Establish the starting revision and relevant existing local changes. Keep
   enough evidence to distinguish the full assignment from unrelated work.
-- Apply [Shared model routing](references/model-policy.md) and use
-  [Native spawning](references/native-spawning.md) for host controls.
+- Apply [Shared model routing](references/model-policy.md) to the primary
+  worker and any authorized support, including independent reviews.
 - Give the primary worker the outcome, scope, permissions, constraints,
   starting state, sources, write ownership and evidence to return. Include
   decisions the worker cannot retrieve. Allow at most one active helper.
-  Use [Worker assignment](references/worker-assignment.md) for support,
-  migrations, checkpoints or a transfer of write access.
+  Include the [worker return](references/worker-assignment.md#worker-returns)
+  in the brief. Use the same reference for support, migrations, checkpoints
+  or a transfer of write access.
 
 ## While the worker owns the change
 

@@ -60,6 +60,66 @@ and `--installed-root PATH` to validation. With `--extra`, the validator checks
 both source trees and requires the named installed copy and its manifest.
 It uses `AGENT_SKILLS_DIR` if set, otherwise `$HOME/.agents/skills`.
 
+## T3 Code and standalone Codex
+
+T3's Codex provider and standalone Codex can share the same installed skills.
+Use separate, explicit T3 entries when you want the picker to reflect the host.
+Keep Astra installed alongside them. The T3 entries use its model policy,
+review criteria and recovery references without duplicating its Python tools.
+
+| T3 Code Extra | Standalone Codex | When to choose it |
+| --- | --- | --- |
+| [t3-controlled-delegation](skills/extra/t3-controlled-delegation/SKILL.md) | `controlled-delegation` | Give a worker the migration and review all its changes after release. |
+| [t3-parallel-implement](skills/extra/t3-parallel-implement/SKILL.md) | `parallel-implement` | Have isolated workers verify their T3 checkouts before edits and integrate their results. |
+| [t3-ultra-model-routing](skills/extra/t3-ultra-model-routing/SKILL.md) | `ultra-model-routing` | Keep the lead, route child work and review an authorized PR. This does not enable Ultra. |
+
+Install each wanted [Extra](#install-one-extra) in the same directory as Astra.
+For example, preview, apply and verify the three packages in PowerShell.
+
+```powershell
+foreach ($name in 't3-controlled-delegation', 't3-parallel-implement', 't3-ultra-model-routing') {
+    python -m scripts.install_skills --extra $name --dry-run
+    if ($LASTEXITCODE) { break }
+    python -m scripts.install_skills --extra $name
+    if ($LASTEXITCODE) { break }
+    python -m scripts.validate_skills --extra $name
+    if ($LASTEXITCODE) { break }
+}
+```
+
+### Choose which entries appear
+
+The installer leaves host settings alone. For each installed pair, disable
+the T3 name in standalone [Codex skill settings](https://learn.chatgpt.com/docs/config-file/config-reference)
+and reverse that choice in [T3's Codex provider](https://t3.codes/docs/providers-codex)
+under Settings → Providers → Codex → Launch arguments.
+
+For one pair, add the following table to the end of the standalone Codex
+configuration, preserving other rules.
+
+```toml
+[[skills.config]]
+name = "t3-controlled-delegation"
+enabled = false
+```
+
+With no other rules, the corresponding T3 launch argument is
+
+```text
+-c 'skills.config=[{name="controlled-delegation",enabled=false},{name="t3-controlled-delegation",enabled=true}]'
+```
+
+A launch override can replace the entire array. Carry forward existing rules
+and merge each pair into the same array, keeping unrelated launch arguments.
+Check for conflicting environment or project skill filters. If both clients
+must share one selection, enable the T3 entry and hide its standalone counterpart
+in the shared rules. T3-only operations still require the T3 host.
+
+Check the enabled names in each client's skill picker in a fresh session.
+A disabled entry can still appear in the complete skill inventory. To undo
+the split, remove the added T3 launch rules and leave the T3 Extras disabled
+in the shared configuration. Restore any earlier rules you replaced.
+
 ## Validate the installed pack
 
 Validation checks pack structure and installed parity. It does not measure the
@@ -113,7 +173,7 @@ explicit exception. It applies across repositories using this Codex configuratio
 only while a delegated agent holds exclusive custody and an event-driven wait is
 available. Normal reporting resumes when custody returns or local work resumes.
 
-The installer and repo-bootstrap do not apply this personal setting. Edit it
+The installer and repository setup leave this personal setting to you. Edit it
 yourself, or explicitly authorize an agent to inspect and update the configuration.
 Invoking controlled-delegation alone does not grant that access. For assisted setup:
 

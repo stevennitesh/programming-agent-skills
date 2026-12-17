@@ -1,5 +1,27 @@
 # Worker assignment
 
+## Worker returns
+
+Include these distinctions in the assignment so a worker with a fresh
+context knows what to return. Use the host's existing reply or handoff.
+
+| State | What the lead needs |
+| --- | --- |
+| Complete | The outcome and evidence meeting the agreed checks. |
+| Complete with concerns | The finished work, remaining uncertainty and what it could affect. |
+| Needs decision | The unresolved choice, its owner and the work it prevents. |
+| Blocked | The concrete obstacle, attempted recovery and prerequisite for resuming. |
+
+Include the candidate revision or exact local changes, checks and results,
+missing proof, and whether write access was released. Identify any remaining
+writers or processes. Missing required verification keeps the task open even
+when the edits are finished. A decision request can leave custody with the
+worker. Never infer release or acceptance from a state label.
+
+Before accepting, verify the result and resolve material concerns. Resume
+only the affected work after a decision or recovery. Follow [Recovery](recovery.md)
+when custody or progress is uncertain.
+
 ## Migration
 
 Pass along the [design decision](../../codebase-design/SKILL.md), affected

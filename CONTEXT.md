@@ -17,8 +17,7 @@ models, tools and the user's work change. Each skill owns its execution rules.
 | Working commands and repository constraints | [AGENTS.md](AGENTS.md) |
 | Reviewing a single skill or resuming the review | [Skill audit and reusable prompt](docs/astra/skill-audit.md) |
 | Retention criteria, composition and migration direction | [Astra design brief](docs/astra/design-brief.md#what-earns-a-place) |
-| Initial guidance and requested setup migrations | [Repo bootstrap](skills/astra/repo-bootstrap/SKILL.md) |
-| Ongoing repository context, durable memory, and requested agent-session retrospectives | [Context hygiene](skills/astra/context-hygiene/SKILL.md) |
+| Repository guidance setup, migration and maintenance, durable memory and agent-session retrospectives | [Context hygiene](skills/astra/context-hygiene/SKILL.md) |
 | Selected agent-instruction artifacts | [Writing for agents](skills/astra/writing-for-agents/SKILL.md) |
 | Current work and conditional runbooks | [Plans index](docs/plans/README.md) |
 | Domain meaning and decision history | [Domain route](docs/agents/domain.md), then relevant ADRs |

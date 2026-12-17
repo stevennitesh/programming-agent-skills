@@ -29,7 +29,8 @@ I did not invent every good idea in this pack. It draws on public work from:
   reassessing old PRs before rebasing, explicit delivery endpoints, and bounded
   review feedback. These ideas are adapted into takeover and the existing
   delivery and review owners. Its watcher and fixed model or bot policies are not
-  included.
+  included. [Later Tstack workflows](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414)
+  informed takeover's read-only assessment and the limits on review and repair rounds.
 - [Andrej Karpathy's observations on coding agents](https://x.com/karpathy/status/2015883857489522876),
   especially the warnings about hidden assumptions, unnecessary abstractions,
   unrelated edits, and work that is never meaningfully verified.

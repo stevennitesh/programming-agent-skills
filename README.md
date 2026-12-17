@@ -111,7 +111,7 @@ covers updates, custom targets, migration and recovery.
 | Improve speed, cost, accuracy, reliability or quality through measured experiments | [$hillclimb](skills/astra/hillclimb/SKILL.md) | Request explicitly |
 | Review a code change for regressions or unmet requirements, or assess reviewer feedback | [$change-review](skills/astra/change-review/SKILL.md) | Automatic when relevant |
 | Open or refresh a PR, check status, follow CI and review, prepare for human merge or merge when authorized | [$pr-delivery](skills/astra/pr-delivery/SKILL.md) | Automatic when relevant |
-| Finish another person's or agent's work from a PR, branch or conversation | [$takeover](skills/astra/takeover/SKILL.md) | Request explicitly |
+| Reassess prior work read-only or explicitly ask to continue it | [$takeover](skills/astra/takeover/SKILL.md) | Request explicitly |
 | Audit or simplify a test suite while preserving regression coverage | [$test-cleanup](skills/astra/test-cleanup/SKILL.md) | Request explicitly |
 | Assess or clean up existing issues, draft tickets or publish tracker changes | [$ticketing](skills/astra/ticketing/SKILL.md) | Request explicitly |
 | Coordinate active branches or worktrees and verify the combined result | [$parallel-implement](skills/astra/parallel-implement/SKILL.md) | Request explicitly |
@@ -120,9 +120,8 @@ covers updates, custom targets, migration and recovery.
 | Inspect or resolve an active Git conflict during a merge, rebase, cherry-pick or revert | [$resolving-merge-conflicts](skills/astra/resolving-merge-conflicts/SKILL.md) | Automatic when relevant |
 | Decide which branches and worktrees to keep, retire or integrate | [$git-cleanup](skills/astra/git-cleanup/SKILL.md) | Request explicitly |
 | Audit or improve how a project's README, reports, charts or demos show external readers what the author built and what the evidence supports | [$portfolio-presentation](skills/astra/portfolio-presentation/SKILL.md) | Request explicitly |
-| Set up or migrate agent guidance for a repository or package | [$repo-bootstrap](skills/astra/repo-bootstrap/SKILL.md) | Request explicitly |
 | Write or audit reusable agent guidance, a consequential assignment, or a handoff | [$writing-for-agents](skills/astra/writing-for-agents/SKILL.md) | Automatic when relevant |
-| Maintain repository context and durable memory, or analyze agent sessions for reusable context and harness improvements | [$context-hygiene](skills/astra/context-hygiene/SKILL.md) | Automatic when relevant |
+| Maintain repository guidance, analyze sessions or review memory. Request setup, migration and memory changes explicitly. | [$context-hygiene](skills/astra/context-hygiene/SKILL.md) | Automatic when relevant |
 | Guide a private sign-in, prepare a credential-entry script or resume work after a human-only step | [$wizard](skills/astra/wizard/SKILL.md) | Request explicitly |
 
 </details>
@@ -131,6 +130,10 @@ For matching requests and realistic near-misses, see
 [selection examples](docs/astra/selection-examples.md). Current workflow rules live
 in each `skills/astra/*/SKILL.md`; the [design brief](docs/astra/design-brief.md)
 explains composition and evidence boundaries.
+
+For [T3 Code with Codex](INSTALLATION.md#t3-code-and-standalone-codex), optional
+Extras adapt controlled delegation, parallel implementation and Ultra routing
+to T3. You can show different entries in each client's skill picker.
 
 [Machine Learning Engineering](skills/extra/mle-workflow/SKILL.md) is an
 optional, explicitly invoked skill for reproducible experiments and production

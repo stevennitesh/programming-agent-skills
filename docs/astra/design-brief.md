@@ -55,8 +55,7 @@ whether the workaround still helps before applying it more broadly.
 | Decision or responsibility | Current owner |
 | --- | --- |
 | Local commands, facts, conditional pointers | Repository `AGENTS.md`, `CONTEXT.md`, and `docs/agents/` |
-| Initial repository guidance and requested setup migrations | [Repo bootstrap](../../skills/astra/repo-bootstrap/SKILL.md) |
-| Ongoing repository context, durable memory, and requested agent-session retrospectives | [Context hygiene](../../skills/astra/context-hygiene/SKILL.md) |
+| Repository guidance setup, migration and maintenance, durable memory and agent-session retrospectives | [Context hygiene](../../skills/astra/context-hygiene/SKILL.md) |
 | Selected instruction artifacts, skills, prompts, and handoffs | [Writing for agents](../../skills/astra/writing-for-agents/SKILL.md) |
 | User alignment, specifications, domain meaning, and durable decision capture | [Shape work](../../skills/astra/shape-work/SKILL.md), including affected document reconciliation |
 | Code reuse, ownership, simplification, integration, and retirement decisions and empirical feasibility | [Codebase design](../../skills/astra/codebase-design/SKILL.md) for the design decision and [prototype](../../skills/astra/prototype/SKILL.md) for a needed new observation |
@@ -64,11 +63,11 @@ whether the workaround still helps before applying it more broadly.
 | Tracker assessment/reconciliation, delivery decomposition, and authorized publication | [Ticketing](../../skills/astra/ticketing/SKILL.md), only when explicitly requested |
 | Controlled delegation, limited support, and quiet waiting during implementation | [Controlled delegation](../../skills/astra/controlled-delegation/SKILL.md), only when requested |
 | Native Ultra delegation and review before opening an authorized PR | [Ultra model routing](../../skills/astra/ultra-model-routing/SKILL.md), only when requested |
-| Shared child-model and effort routing for both execution workflows | [Shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md) |
+| Child models and effort for orchestration skills and their T3 Extras | [Shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md) |
 | Custody, readiness, and integration across active checkouts | [Parallel implement](../../skills/astra/parallel-implement/SKILL.md), only when requested |
 | Assess a selected change, supplied findings or proposed repairs | [Change review](../../skills/astra/change-review/SKILL.md) covers direct, independent and multiple-reviewer assessment |
 | PR creation, status, requested CI and hosted-review follow-through, authorized merge, and coordination of requested after-merge work | [PR delivery](../../skills/astra/pr-delivery/SKILL.md), for requested PR actions and status checks |
-| Taking responsibility for another person's or agent's unfinished work, including write ownership and contributor credit | [Takeover](../../skills/astra/takeover/SKILL.md), only when explicitly requested |
+| Reassessing earlier work read-only by default and continuing it on explicit request | [Takeover](../../skills/astra/takeover/SKILL.md), only when explicitly requested |
 | Auditing or simplifying a test suite, including its organization and execution cost | [Test cleanup](../../skills/astra/test-cleanup/SKILL.md), only when explicitly requested |
 | Visual codebase mapping and baseline improvement discovery, hard bugs, or measured optimization | [Audit codebase](../../skills/astra/audit-codebase/SKILL.md), [diagnosing bugs](../../skills/astra/diagnosing-bugs/SKILL.md), and [hillclimb](../../skills/astra/hillclimb/SKILL.md) |
 | Evidence gathering and guided procedures | [Research](../../skills/astra/research/SKILL.md) and [wizard](../../skills/astra/wizard/SKILL.md) |
@@ -105,9 +104,9 @@ would only reproduce settled work.
   failures. A reusable harness needs a demonstrated product interaction and
   a failure the caller can detect. Keep human-only input and output private
   even when a later product check is agent-visible.
-- **Guidance.** Bootstrap establishes a working entry point. Context hygiene
-  repairs an existing reading path. Authoring produces a selected artifact.
-  The same file can be involved in all three. A handoff explains how to
+- **Guidance.** Context hygiene repairs an existing reading path. Initial
+  setup, migration and memory changes each require an explicit request.
+  Writing for agents produces a selected artifact. A handoff explains how to
   resume work. Taking over requires a separate decision about who may write.
 
 ### What to preserve when consolidating
@@ -141,7 +140,8 @@ PR delivery covers stale PRs, monitoring, merge readiness and authorized
 merges. Reuse review evidence only for the work it covers. Check automation
 that could merge a PR the user wants left open.
 
-Takeover preserves local work, pending operations and contributor credit.
+Takeover checks what remains before acting. When asked to continue, it
+preserves local work, pending operations and contributor credit.
 Parallel implementation coordinates active checkouts. Git cleanup handles
 requested disposition of branches, worktrees and retained changes. Each
 needs to know which work is still in use and who has write access.
@@ -151,9 +151,11 @@ needs to know which work is still in use and who has write access.
 Keep the user's selected lead. Controlled delegation gives one primary worker
 custody while the lead waits, then checks the entire result against the
 starting state. Ultra routing uses native delegation and independent review
-before opening a requested PR. Both use [shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md)
-and [native spawning](../../skills/astra/controlled-delegation/references/native-spawning.md).
-Changing a model assignment alone grants no new permissions or team budget.
+before opening a requested PR. These workflows, parallel implementation and
+their T3 Extras use [shared model routing](../../skills/astra/controlled-delegation/references/model-policy.md).
+Both clients share the primary reviewer. Only T3 skills can add a cross-provider
+second opinion for a specific consequential risk. Changing a model assignment
+alone grants no new permissions or team budget.
 
 When a user correction affects work in flight, reconcile the decision with the
 execution owner using [active delivery revisions](../../skills/astra/shape-work/references/active-delivery-revisions.md).
