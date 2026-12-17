@@ -13,9 +13,7 @@ concurrency and write access. For one primary worker and a waiting lead, use
 ## Route assignments
 
 Use [Shared model routing](../controlled-delegation/references/model-policy.md)
-for each child assignment and
-[Native spawning](../controlled-delegation/references/native-spawning.md)
-for host controls, worker context and selection evidence.
+for each authorized child, including independent reviewers.
 
 Seek independent Astra design advice before implementation when a decision
 remains open and a poor choice could cause substantial rework.
@@ -24,9 +22,8 @@ remains open and a poor choice could cause substantial rework.
 
 Use [change-review](../change-review/SKILL.md) for assessment and repair
 verification. Before opening an authorized PR, complete
-[Final review](references/final-review.md) with one independent Sol reviewer
-by default. Apply this sequence elsewhere when requested. Honor the user's
-review arrangement.
+[Final review](references/final-review.md). Apply this sequence elsewhere
+when requested. Honor the user's review arrangement.
 
 The lead owns final acceptance. Report the result, evidence and material limits.
 Use [pr-delivery](../pr-delivery/SKILL.md) for authorized PR work. Routing

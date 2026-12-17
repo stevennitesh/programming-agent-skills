@@ -20,4 +20,4 @@ intact. Report what is incomplete and what would allow it to resume.
 
 Use [parallel recovery](../../parallel-implement/references/recovery.md)
 for parallel lanes and their replacements. Use [takeover](../../takeover/SKILL.md)
-only for a separate request to adopt another person's or agent's work.
+only for a separate request to reassess or adopt earlier work.

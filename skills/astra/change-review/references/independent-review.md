@@ -11,6 +11,9 @@ fresh context with the same version and comparison, accepted requirements,
 sources, checks, assigned scope, [Finding standards](finding-standards.md)
 and requested output. Omit preferred verdicts, lead suspicions and peer
 findings from general review. Present targeted hypotheses as unproven.
+Ask for separate conclusions on requirements, engineering and evidence.
+For consequential claims ask the reviewer to try to disprove one independently
+and return the input, expected outcome and observation or gap.
 
 Reviewers may inspect surrounding code and dependencies. They return
 findings, coverage and gaps without editing, publishing or delegating.
@@ -34,5 +37,5 @@ acceptance.
 Distinguish the author's synthesis from independent conclusions. If required
 reviewers, isolation or coverage were unavailable, say what remains incomplete.
 When repairs are authorized, follow [Review feedback](review-feedback.md).
-Reuse reviewers while they remain independent of the repair. Use fresh
-reviewers if needed to restore independence.
+Use a fresh task for each T3-delegated review or recheck. Elsewhere reuse
+reviewers only while independent of the repair and permitted by the host.

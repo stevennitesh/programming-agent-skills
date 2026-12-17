@@ -34,10 +34,19 @@ inputs, caller guarantees and contrary evidence. Omit disproved suspicions
 from new findings. For supplied feedback, explain why a claim fails.
 For duplication or design concerns, show the actual cost or risk of divergence.
 
-For consequential behavior, identify a plausible regression and check
-whether existing tests would catch it. When requesting a test, explain
-what it would detect that existing checks miss. Separate demonstrated
-defects, missing required evidence and optional improvements.
+## Challenge consequential claims
+
+Choose a realistic input or failure that could disprove the claimed outcome.
+Derive the expected result independently of the implementation. Check it
+through the affected consumer or trace the path if execution is unavailable
+or unsafe. For example, move a data release just beyond the decision time
+and check whether the earlier prediction changes. A test using the same
+calculation for its expected value can reproduce the same mistake.
+
+Stay within existing access and review authority. Use safe fixtures for
+stateful actions. Give the observed result or the exact verification gap.
+When requesting a test, explain which reachable regression existing checks
+miss. Separate demonstrated defects, missing proof and optional improvements.
 
 ## When relevant
 
@@ -55,8 +64,11 @@ defects, missing required evidence and optional improvements.
 
 Order findings by priority. Give a precise clickable location, reachable
 trigger, evidence, consequence and proportionate correction or proof request.
-Identify the version and comparison, checks performed and important gaps.
-Use the caller's format when specified. If no findings qualify, say
+Identify the version and comparison. Give separate conclusions on the
+requested outcomes, engineering correctness and evidence at the intended
+destination. Name any unverified requirement, checks performed and limits.
+A short assessment can cover all three in the caller's format.
+If no findings qualify, say
 "No actionable findings" and identify any incomplete required coverage.
 Give a gate verdict only when requested or required.
 

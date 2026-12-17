@@ -38,12 +38,29 @@ evidence, including after editorial changes that preserve requirements.
 
 ## Bounded review and repair loops
 
-Respect the user's budget. If none is set, choose a round or cost limit
-suited to the risk. Report usage only when available. Finish when required
-review is complete, each finding has a supported decision and required
-in-scope repairs are verified.
+A single review stays a single review unless follow-through is authorized.
+Honor explicit budgets and stricter limits. Otherwise allow up to three
+rounds, including the initial assessment. Extend to at most five total only
+when a specific high-consequence risk justifies more evidence, such as data
+loss or materially incorrect financial results. Explain why before extending.
+Parallel opinions on the same candidate form one round. A new reviewer or
+a repair does not reset the count.
 
-If the budget runs out, a dispute repeats without new evidence or a required
-reviewer is unavailable, report outstanding items and limits. None of these
-conditions grants approval. Continue other authorized work where possible
-and use Finding standards for any required gate verdict.
+- Before another round, compare the change to its original scope. Isolate
+  unrelated work. If a repair would expand the agreed behavior materially,
+  resolve that decision with the owner before expanding it.
+- Recheck only open findings, changed behavior and affected dependencies.
+  Send the old and new versions, findings, repairs, objections and evidence.
+  Require a disposition for each open ID. Revisit broader coverage only when
+  the change invalidates it. Stop when required coverage is complete and only
+  optional polish remains.
+- For a repeated material disagreement, isolate the deciding fact. When
+  authorized and within budget, use the calling workflow's adjudication
+  route for a focused decision. Count that assessment within the limit.
+  Do not repeat an unchanged argument or delegate an owner's risk decision.
+
+Report rounds used, significant scope growth, decisions, verified repairs
+and outstanding gaps. Report costs only when observed. An exhausted budget,
+unavailable reviewer or unresolved dispute cannot establish approval.
+Use Finding standards for a required verdict and continue independent
+authorized work.
